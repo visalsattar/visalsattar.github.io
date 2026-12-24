@@ -93,7 +93,8 @@ function build() {
       for (let yy = H - bh + 8; yy < H - 6; yy += 11 + L * 2) for (let xx = q + 6; xx < q + bw - 10; xx += 10 + L * 2) if (R() < .2) { x.fillStyle = ["#19d9f2", "#ff4fa3", "#ffc46b", "#19d9f2"][Math.floor(R() * 4)]; x.globalAlpha = .25 + R() * .5; x.fillRect(xx, yy, 4 + L, 5 + L); x.globalAlpha = 1; } q += bw; }
     return c; });
   // one tinted copy of the skyline per sky, so night and storm cool the buildings without touching the sky
-  tinted = SKIES.map(sk => layers.map(c => { if (sk.tint === "#ffffff") return c; const t2 = document.createElement("canvas"); t2.width = c.width; t2.height = c.height; const x = t2.getContext("2d");
+  tinted = SKIES.map(sk => layers.map(c => { if (sk.tint === "#ffffff" || !c.width || !c.height) return c;   // a hidden hero (recruiter view) has zero-size layers, which drawImage rejects
+    const t2 = document.createElement("canvas"); t2.width = c.width; t2.height = c.height; const x = t2.getContext("2d");
     x.drawImage(c, 0, 0); x.globalCompositeOperation = "multiply"; x.fillStyle = sk.tint; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = "destination-in"; x.drawImage(c, 0, 0); return t2; }));
 }
 function draw(now = performance.now()) {
