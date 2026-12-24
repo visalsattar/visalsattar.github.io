@@ -270,11 +270,11 @@
   <div class="wrap">
     <header class="b-head">
       <div class="b-sun" aria-hidden="true"><img src="/assets/samurai/s/18.webp" alt="" width="600" height="600" decoding="async"></div>
-      <p class="b-prompt" aria-hidden="true">visal@sec:~$ whoami</p>
+      <p class="b-prompt" aria-hidden="true">visal@sec:~$ <span class="b-typed">whoami</span></p>
       <h1>Visal Sattar</h1>
       <p class="b-role">Computer Science Graduate · Cybersecurity · Focused on Offensive Security &amp; AI Red Teaming</p>
       <p class="b-meta">Peshawar, Pakistan · Open to entry-level security and IT roles: on-site in Pakistan, remote, or relocating abroad</p>
-      <p class="b-links"><a class="btn" href="/assets/Visal_Sattar_CV.pdf" download>Download CV ↓</a><a class="btn ghost" href="mailto:visalsattar.dev@gmail.com">Email</a><a class="btn ghost" href="https://github.com/visalsattar" target="_blank" rel="noopener">GitHub ↗</a><a class="btn ghost" href="https://linkedin.com/in/visalsattar" target="_blank" rel="noopener">LinkedIn ↗</a></p>
+      <p class="b-links"><a class="btn" href="/assets/Visal_Sattar_CV.pdf" download>Download CV ↓</a><a class="btn ghost" href="mailto:visalsattar.dev@gmail.com">Email</a><button type="button" class="btn ghost" id="bCopy">Copy email</button><button type="button" class="btn ghost" id="bPrint">Save as PDF</button><a class="btn ghost" href="https://github.com/visalsattar" target="_blank" rel="noopener">GitHub ↗</a><a class="btn ghost" href="https://linkedin.com/in/visalsattar" target="_blank" rel="noopener">LinkedIn ↗</a></p>
       <p class="b-mail">visalsattar.dev@gmail.com</p>
     </header>
 
@@ -286,15 +286,21 @@
     </ul>
     <p class="b-source">Measured on my intrusion detection system. F1 is on a held-out CICIDS2017 split of 45,149 flows, DDoS traffic only.</p>
 
+    <nav class="b-tabs" aria-label="Recruiter view sections">
+      <a href="#b-proj">Projects</a><a href="#b-exp">Experience</a><a href="#b-edu">Education</a><a href="#b-skills">Skills</a>
+      <span class="b-filter" hidden><span class="b-filter-text"></span><button type="button" class="b-clear" aria-label="Clear the skill filter">✕</button></span>
+    </nav>
+    <p class="sr-only" id="bLive" aria-live="polite"></p>
+
     <section class="b-sec" aria-labelledby="b-proj">
       <h2 id="b-proj">Projects</h2>
-        <div class="b-entry">
+        <div class="b-entry" data-skills="network traffic analysis,intrusion detection,packet capture,tcp/ip,scapy,npcap,geoip and abuseipdb enrichment,windows,docker,docker compose,git/github,python,scikit-learn,tensorflow/keras,random forest,autoencoder,flask,redis streams,socket.io,react" data-name="AI-based IDS">
           <div class="b-row"><h3>AI-based intrusion detection system</h3><span class="b-date">Jan 2025 – Oct 2026</span></div>
           <p class="b-where">Final-year project · sole developer on a three-person team (227 commits); teammates wrote the thesis</p>
           <ul><li>Live pipeline: Scapy capture, 78 rebuilt flow features, a Random Forest and an Autoencoder, alerts on a React dashboard.</li><li>Fixed three feature-extractor mismatches: replay recall rose from 52% to 99.4%. This proves the live features match training, not that it catches new attacks.</li><li>Models missed a real flood from my phone, so I added a connection-rate rule that caught it in under 1 second.</li><li>Unconfirmed anomaly alerts are capped at MEDIUM so a guess can never trigger blocking.</li></ul><p class="b-chips"><span>Python</span><span>Scapy</span><span>scikit-learn</span><span>TensorFlow</span><span>Flask</span><span>Redis Streams</span><span>React</span><span>Docker</span></p>
           <p class="b-code"><a href="https://github.com/visalsattar/AI-Based-Intrusion-Detection-System-for-Real-Time-Threat-Detection" target="_blank" rel="noopener">Read the code ↗</a></p>
         </div>
-        <div class="b-entry">
+        <div class="b-entry" data-skills="python,yolov8,pytorch,flask,git/github" data-name="Underwater trash detection">
           <div class="b-row"><h3>Underwater trash detection</h3><span class="b-date">Feb – Dec 2024</span></div>
           <p class="b-where">Side project</p>
           <ul><li>Fine-tuned YOLOv8s-seg on the TrashCan dataset (22 classes): 0.712 box mAP@50, 0.690 mask mAP@50 after a 10-epoch baseline.</li><li>Served it through a Flask app with filename sanitisation and a file-type allowlist.</li></ul><p class="b-chips"><span>Python</span><span>YOLOv8</span><span>PyTorch</span><span>OpenCV</span><span>Flask</span></p>
@@ -304,7 +310,7 @@
 
     <section class="b-sec" aria-labelledby="b-exp">
       <h2 id="b-exp">Experience</h2>
-        <div class="b-entry">
+        <div class="b-entry" data-skills="javascript,sql,html/css,bootstrap" data-name="Web development internship">
           <div class="b-row"><h3>Web Development &amp; Database Intern</h3><span class="b-date">Jun – Dec 2023</span></div>
           <p class="b-where">Bureau of Agriculture Information KP, Peshawar</p>
           <ul><li>Built responsive intranet pages (HTML, CSS, JavaScript, Bootstrap) for phones, tablets and desktops.</li><li>Designed the SQL schemas and queries behind the department's internal reports.</li><li>Wrote a JavaScript time-tracking tool that staff used internally.</li></ul>
@@ -329,12 +335,13 @@
 
     <section class="b-sec" aria-labelledby="b-skills">
       <h2 id="b-skills">Skills</h2>
+      <p class="b-hint">Tap a skill to highlight where I used it.</p>
       <dl class="b-skills">
-        <div><dt>Security &amp; networking</dt><dd>Network traffic analysis, intrusion detection, packet capture, TCP/IP, Scapy, Npcap, GeoIP and AbuseIPDB enrichment</dd></div>
-        <div><dt>Systems &amp; tools</dt><dd>Linux, Windows, PowerShell, Docker, Docker Compose, Git/GitHub</dd></div>
-        <div><dt>Programming</dt><dd>Python, SQL, JavaScript</dd></div>
-        <div><dt>Machine learning</dt><dd>scikit-learn, TensorFlow/Keras, Random Forest, Autoencoder, YOLOv8, PyTorch</dd></div>
-        <div><dt>Backend &amp; web</dt><dd>Flask, Redis Streams, Socket.IO, React, HTML/CSS, Bootstrap</dd></div>
+        <div><dt>Security &amp; networking</dt><dd><button type="button" class="b-skill" data-skill="network traffic analysis" aria-pressed="false">Network traffic analysis</button><button type="button" class="b-skill" data-skill="intrusion detection" aria-pressed="false">intrusion detection</button><button type="button" class="b-skill" data-skill="packet capture" aria-pressed="false">packet capture</button><button type="button" class="b-skill" data-skill="tcp/ip" aria-pressed="false">TCP/IP</button><button type="button" class="b-skill" data-skill="scapy" aria-pressed="false">Scapy</button><button type="button" class="b-skill" data-skill="npcap" aria-pressed="false">Npcap</button><button type="button" class="b-skill" data-skill="geoip and abuseipdb enrichment" aria-pressed="false">GeoIP and AbuseIPDB enrichment</button></dd></div>
+        <div><dt>Systems &amp; tools</dt><dd><button type="button" class="b-skill" data-skill="linux" aria-pressed="false">Linux</button><button type="button" class="b-skill" data-skill="windows" aria-pressed="false">Windows</button><button type="button" class="b-skill" data-skill="powershell" aria-pressed="false">PowerShell</button><button type="button" class="b-skill" data-skill="docker" aria-pressed="false">Docker</button><button type="button" class="b-skill" data-skill="docker compose" aria-pressed="false">Docker Compose</button><button type="button" class="b-skill" data-skill="git/github" aria-pressed="false">Git/GitHub</button></dd></div>
+        <div><dt>Programming</dt><dd><button type="button" class="b-skill" data-skill="python" aria-pressed="false">Python</button><button type="button" class="b-skill" data-skill="sql" aria-pressed="false">SQL</button><button type="button" class="b-skill" data-skill="javascript" aria-pressed="false">JavaScript</button></dd></div>
+        <div><dt>Machine learning</dt><dd><button type="button" class="b-skill" data-skill="scikit-learn" aria-pressed="false">scikit-learn</button><button type="button" class="b-skill" data-skill="tensorflow/keras" aria-pressed="false">TensorFlow/Keras</button><button type="button" class="b-skill" data-skill="random forest" aria-pressed="false">Random Forest</button><button type="button" class="b-skill" data-skill="autoencoder" aria-pressed="false">Autoencoder</button><button type="button" class="b-skill" data-skill="yolov8" aria-pressed="false">YOLOv8</button><button type="button" class="b-skill" data-skill="pytorch" aria-pressed="false">PyTorch</button></dd></div>
+        <div><dt>Backend &amp; web</dt><dd><button type="button" class="b-skill" data-skill="flask" aria-pressed="false">Flask</button><button type="button" class="b-skill" data-skill="redis streams" aria-pressed="false">Redis Streams</button><button type="button" class="b-skill" data-skill="socket.io" aria-pressed="false">Socket.IO</button><button type="button" class="b-skill" data-skill="react" aria-pressed="false">React</button><button type="button" class="b-skill" data-skill="html/css" aria-pressed="false">HTML/CSS</button><button type="button" class="b-skill" data-skill="bootstrap" aria-pressed="false">Bootstrap</button></dd></div>
         <div><dt>Languages</dt><dd>English (B2), Urdu (C1), Pashto (native)</dd></div>
       </dl>
     </section>
