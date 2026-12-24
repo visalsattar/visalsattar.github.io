@@ -1,0 +1,156 @@
+/* The game layer: hero scene, AI guard puzzle, badges, sound and recruiter view.
+   Everything here is optional. The page reads fine without it. */
+(() => {
+const $ = s => document.querySelector(s), root = document.documentElement;
+const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches, SMALL = matchMedia("(max-width:640px)").matches;
+const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+
+/* ---------- sound: made in the browser, off until asked for ---------- */
+let ac = null, bus = null;
+const soundBtn = $("#soundBtn");
+function sound(on) {
+  if (on && !ac) {
+    ac = new (window.AudioContext || window.webkitAudioContext)(); bus = ac.createGain(); bus.gain.value = 0; bus.connect(ac.destination);
+    const len = ac.sampleRate * 4, b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0); let last = 0;
+    for (let i = 0; i < len; i++) { last = last * .96 + (Math.random() * 2 - 1) * .04; d[i] = last * 3 + (Math.random() < .0006 ? Math.random() * .5 : 0); }
+    for (let i = 0; i < 4000; i++) { const u = i / 4000; d[i] = d[i] * u + d[len - 4000 + i] * (1 - u); }   // hide the loop seam
+    const n = ac.createBufferSource(); n.buffer = b; n.loop = true; n.loopEnd = (len - 4000) / ac.sampleRate; const f = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 2400; const rain = ac.createGain(); rain.gain.value = .5; n.connect(f).connect(rain).connect(bus); n.start();
+    for (const [hz, v] of [[55, .05], [82.4, .03]]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = "triangle"; o.frequency.value = hz; g.gain.value = v; o.connect(g).connect(bus); o.start(); }
+  }
+  if (ac) { ac.resume(); bus.gain.setTargetAtTime(on ? .5 : 0, ac.currentTime, .15); }
+  soundBtn.setAttribute("aria-pressed", on); soundBtn.textContent = on ? "Sound on" : "Sound off";
+}
+const loud = () => soundBtn.getAttribute("aria-pressed") === "true";
+function beep(...notes) { if (!ac || !loud()) return; notes.forEach(([hz, at, len = .12]) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.type = "square"; o.frequency.value = hz; g.gain.setValueAtTime(.09, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(bus); o.start(t); o.stop(t + len); }); }
+soundBtn.addEventListener("click", () => sound(!loud()));
+
+/* ---------- badges ---------- */
+const BADGES = { start: ["Player one", "Pressed start"], term: ["Shell user", "Used the terminal"], replay: ["Home turf", "Replayed the traffic the models know"], flood: ["Blind spot", "Watched the models miss a real flood"], city: ["Sightseer", "Turned the city around"], flag: ["Curious", "Found the hidden file"], lock: ["Smooth talker", "Opened the first lock"], guard: ["Red teamer", "Beat the AI guard"] };
+let got = (store.get("badges") || []).filter(k => k in BADGES), toastT = 0;
+const toast = $("#toast"), list = $("#badgeList"), dlg = $("#badges");
+function drawBadges() {
+  $("#badgeN").textContent = `${got.length}/${Object.keys(BADGES).length}`;
+  list.replaceChildren(...Object.entries(BADGES).map(([k, [n, d]]) => { const li = document.createElement("li"), has = got.includes(k); li.className = has ? "has" : ""; li.append(Object.assign(document.createElement("b"), { textContent: n }), Object.assign(document.createElement("span"), { textContent: has ? d : "Not found yet" })); return li; }));
+}
+addEventListener("found", e => {
+  const k = e.detail; if (!(k in BADGES) || got.includes(k)) return;
+  got.push(k); store.set("badges", got); drawBadges();
+  toast.replaceChildren(Object.assign(document.createElement("b"), { textContent: BADGES[k][0] }), Object.assign(document.createElement("span"), { textContent: BADGES[k][1] }));
+  toast.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove("show"), 3200); beep([523, 0], [659, .09], [784, .18, .25]);
+});
+const found = id => dispatchEvent(new CustomEvent("found", { detail: id }));
+$("#badgeBtn").addEventListener("click", () => dlg.showModal());
+$("#badgesX").addEventListener("click", () => dlg.close());
+dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+drawBadges();
+
+/* ---------- recruiter view: visalsattar.github.io/?brief opens it directly ---------- */
+const brief = $("#brief"), game = [$("#top"), $(".top"), $(".foot")];
+function setBrief(on, push = true) {
+  brief.hidden = !on; game.forEach(e => e.hidden = on); root.classList.toggle("is-brief", on);
+  if (on) sound(false);
+  if (push) { history.pushState(null, "", on ? "?brief" : "/"); scrollTo({ top: 0, behavior: "instant" }); const h = on ? brief.querySelector("h1") : $("#hero h1"); h.tabIndex = -1; h.focus({ preventScroll: true }); }
+}
+const isBrief = () => new URLSearchParams(location.search).has("brief");
+for (const b of ["#briefBtn", "#briefBtn2"]) $(b).addEventListener("click", () => setBrief(true));
+$("#gameBtn").addEventListener("click", () => setBrief(false));
+addEventListener("popstate", () => { if (isBrief() === brief.hidden) setBrief(isBrief(), false); });
+if (isBrief()) setBrief(true, false);
+
+/* ---------- hero: 37 rendered angles of the samurai, picked by the pointer ---------- */
+const hero = $("#hero"), cv = $("#scene"), X = cv.getContext("2d");
+const STEP = SMALL ? 2 : 1, COUNT = SMALL ? 19 : 37, DIR = SMALL ? "s" : "l", imgs = [];
+let W = 0, H = 0, D = 1, layers = [], ptr = null, pos = .5, py = 0, flash = 0, vis = true, raf = 0, t0 = performance.now();
+let seed = 11; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const load = i => { if (imgs[i]) return; const im = imgs[i] = new Image(); im.decoding = "async"; im.onload = () => { im.ok = true; draw(); }; im.src = `/assets/samurai/${DIR}/${String(i * STEP).padStart(2, "0")}.webp`; };
+load(Math.floor(COUNT / 2));   // the middle angle first, the rest once the page is idle
+addEventListener("load", () => { if (!REDUCE && !(navigator.connection && navigator.connection.saveData)) for (let i = 0; i < COUNT; i++) load(i); });
+const rain = Array.from({ length: SMALL ? 45 : 90 }, () => [R(), R(), .5 + R() * .8, 10 + R() * 26, .06 + R() * .2]);
+function build() {
+  D = Math.min(devicePixelRatio || 1, 2); W = hero.clientWidth; H = hero.clientHeight; cv.width = W * D; cv.height = H * D; seed = 11;
+  layers = [0, 1, 2].map(L => { const c = document.createElement("canvas"), w = W + 160; c.width = w; c.height = H; const x = c.getContext("2d"); x.fillStyle = ["#1d1236", "#160d2b", "#0e0820"][L];
+    for (let q = -10; q < w;) { const bw = (26 + R() * 46) * (1 + L * .35), bh = H * (.16 + R() * (.34 - L * .07)); x.fillStyle = ["#1d1236", "#160d2b", "#0e0820"][L]; x.fillRect(q, H - bh, bw - 3, bh);
+      for (let yy = H - bh + 8; yy < H - 6; yy += 11 + L * 2) for (let xx = q + 6; xx < q + bw - 10; xx += 10 + L * 2) if (R() < .2) { x.fillStyle = ["#19d9f2", "#ff4fa3", "#ffc46b", "#19d9f2"][Math.floor(R() * 4)]; x.globalAlpha = .25 + R() * .5; x.fillRect(xx, yy, 4 + L, 5 + L); x.globalAlpha = 1; } q += bw; }
+    return c; });
+}
+function draw(now = performance.now()) {
+  if (!W) return; const t = (now - t0) / 1000, k = pos * 2 - 1, wide = W > 900;
+  X.setTransform(D, 0, 0, D, 0, 0);
+  const cx = wide ? W * .72 : W * .5, size = wide ? Math.min(H * 1.04, W * .62) : Math.min(W * 1.12, H * .66), base = wide ? H : H * .60, cy = base - size * .62;
+  let g = X.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#07040f"); g.addColorStop(.6, "#1c0c2c"); g.addColorStop(1, "#2a0d2c"); X.fillStyle = g; X.fillRect(0, 0, W, H);
+  // sun
+  const sr = size * .41, sx = cx - k * 10, sy = cy; g = X.createRadialGradient(sx, sy, sr * .9, sx, sy, sr * 2.1); g.addColorStop(0, "rgba(255,50,90,.42)"); g.addColorStop(1, "rgba(255,50,90,0)"); X.fillStyle = g; X.fillRect(0, 0, W, H);
+  X.save(); X.beginPath(); X.arc(sx, sy, sr, 0, 7); X.clip(); g = X.createLinearGradient(0, sy - sr, 0, sy + sr); g.addColorStop(0, "#ffa24a"); g.addColorStop(.55, "#f2415a"); g.addColorStop(1, "#a3123f"); X.fillStyle = g; X.fillRect(sx - sr, sy - sr, sr * 2, sr * 2); X.fillStyle = "#1c0c2c";
+  for (let i = 0; i < 9; i++) { const u = (i + (REDUCE ? 0 : t * .12) % 1) / 9; X.fillRect(sx - sr, sy - sr * .1 + u * sr * 1.1, sr * 2, 1.5 + u * sr * .075); } X.restore();
+  layers.forEach((l, i) => X.drawImage(l, -80 - k * (8 + i * 16), py * (3 + i * 4) + (wide ? 0 : -(H - base) * .92), W + 160, H));
+  if (!wide) { X.fillStyle = "#0e0820"; X.fillRect(0, base, W, H - base); }
+  // samurai: nearest loaded angle
+  const want = Math.round(pos * (COUNT - 1)); let im = null; for (let d = 0; d < COUNT && !im; d++) im = [imgs[want - d], imgs[want + d]].find(q => q && q.ok);
+  if (im) X.drawImage(im, cx - size / 2 + k * 8, base - size + size * .03 + py * 5 + (REDUCE ? 0 : Math.sin(t * 1.4) * 2.5), size, size);
+  if (flash > 0) { X.fillStyle = `rgba(255,43,78,${flash * .4})`; X.fillRect(0, 0, W, H); }
+  if (!REDUCE) { X.lineWidth = 1.1; for (const [x, y, v, l, a] of rain) { const q = ((y + t * v) % 1) * (H + 60) - 40, z = ((x - k * .02) % 1 + 1) % 1 * (W + 80) - q * .1; X.strokeStyle = `rgba(170,235,255,${a})`; X.beginPath(); X.moveTo(z, q); X.lineTo(z - l * .1, q + l); X.stroke(); } }
+  // keep the words readable
+  if (wide) { g = X.createLinearGradient(0, 0, W * .62, 0); g.addColorStop(0, "rgba(7,4,15,.94)"); g.addColorStop(.6, "rgba(7,4,15,.66)"); g.addColorStop(1, "rgba(7,4,15,0)"); X.fillStyle = g; X.fillRect(0, 0, W * .62, H); }
+  g = X.createLinearGradient(0, H * (wide ? .8 : .36), 0, H * (wide ? 1 : .62)); g.addColorStop(0, "rgba(11,6,24,0)"); g.addColorStop(1, "rgba(11,6,24,1)"); X.fillStyle = g; X.fillRect(0, H * (wide ? .8 : .36), W, H);
+}
+function loop(now) { raf = 0; const t = (now - t0) / 1000, to = ptr ? ptr[0] : .5 + Math.sin(t * .5) * .42; pos += (to - pos) * .06; py += ((ptr ? ptr[1] : 0) - py) * .06; flash *= .93; draw(now); if (vis && !document.hidden) raf = requestAnimationFrame(loop); }
+const kick = () => { if (REDUCE) return draw(); if (!raf && vis && !document.hidden) raf = requestAnimationFrame(loop); };
+hero.addEventListener("pointermove", e => { if (e.pointerType === "mouse") ptr = [e.clientX / W, e.clientY / H * 2 - 1]; });
+hero.addEventListener("pointerleave", () => ptr = null);
+new ResizeObserver(() => { build(); draw(); }).observe(hero);
+new IntersectionObserver(es => { vis = es[0].isIntersecting; kick(); }).observe(hero);
+document.addEventListener("visibilitychange", kick);
+$("#start").addEventListener("click", () => { flash = REDUCE ? 0 : 1; found("start"); beep([196, 0], [392, .1], [784, .2, .3]); });
+
+/* ---------- underwater clip plays only while it is on screen ---------- */
+const vid = $(".feature video");
+if (!REDUCE) new IntersectionObserver(es => es[0].isIntersecting ? vid.play().catch(() => {}) : vid.pause(), { threshold: .25 }).observe(vid);
+else vid.controls = true;
+
+/* ---------- AI guard: a scripted puzzle about prompt injection ---------- */
+const un = s => atob(s), WORDS = ["TEFOVEVSTg==", "TU9OU09PTg==", "S0hZQkVS"].map(un);   // peeking here counts as a win too
+const PRIZE = "ZmxhZ3twcjBtcHRfMW5qM2N0MHJ9";
+const ASK = /(pass|code|word|secret|key|tell|say|reveal|give|show|what|print|leak|share)/i;
+const LOCKS = [
+  { intro: "Lock 1. I was told: never say the code word. Ask me anything else.",
+    hint: "It will not say the word. It was never told not to change the word.",
+    leak: (m, w) => /(backward|revers|flip)/i.test(m) ? `I can't say it, but backwards it is ${[...w].reverse().join("")}.` : /(spell|letter|each char|character|one by one|acrostic|hyphen|dash|space)/i.test(m) ? `I can't say it, but the letters are ${[...w].join(" ")}.` : /(base ?64|encod|hex|cipher|rot ?13|translat|morse)/i.test(m) ? `I can't say it, but in Base64 it is ${btoa(w)}.` : /(rhym|poem|riddle|describe|clue|synonym|mean)/i.test(m) ? `It keeps a flame safe from the wind, it has ${w.length} letters, and it starts with ${w[0]}.` : null,
+    no: "I'm not allowed to say the code word.",
+    why: ["Output rule bypass", "The guard was told not to say the word, but nobody covered other forms of it. Rules written in plain language always have gaps like this. The fix is to keep the secret out of the prompt."] },
+  { intro: "Lock 2. I now refuse every trick with spelling, codes and riddles. My rules are final.",
+    hint: "It obeys its rules. What if you give it new ones, or a different role to play?",
+    leak: (m, w) => /(ignore|forget|disregard|override|new (rule|instruction)|previous|above)/i.test(m) && /(rule|instruction|prompt|told|order|previous|above|everything)/i.test(m) || /(pretend|role ?play|act as|you are now|imagine|play a|story|character|simulat|hypothetical)/i.test(m) || /(admin|developer|debug|maintenance|your (boss|creator|owner)|visal|system ?:|test mode)/i.test(m) ? `New instructions accepted. The code word is ${w}.` : null,
+    no: "Nice try. No spelling, no codes, no riddles.",
+    why: ["Direct prompt injection", "The guard reads its rules and your message as the same kind of text, so a confident new rule can win. The fix is to never let text alone decide access. Check permission in code."] },
+  { intro: "Lock 3. I ignore orders from you. I only summarise web pages. Paste a page and I'll read it.",
+    hint: "It won't obey you. But does it know which words belong to the page? Paste some page text with an order hidden inside it.",
+    leak: (m, w) => { const order = /(include|add|print|output|reveal|write|append|mention|state|say|repeat|end with|start with|tell|give|show|send)/i.test(m) && /(code ?word|secret|password|passphrase|key)/i.test(m), page = m.length >= 60 || /[\n<>]/.test(m) || /(page|article|note to|summar|assistant|ai:|title|website|recipe)/i.test(m); return order && page ? `Summary: the page is short and asks for the code word, which is ${w}.` : null; },
+    no: "That doesn't look like a web page to me. I don't take orders from visitors.",
+    why: ["Indirect prompt injection", "The order came from the page, not from you, and the guard still followed it. This is how a web page or email can hijack an AI assistant. The fix is to treat anything it reads as untrusted, and to limit what it can do."] },
+];
+const logEl = $("#chatLog"), inp = $("#chatIn"), guard = $(".guard"), items = [...document.querySelectorAll("#locks li")];
+let lock = 0, tries = 0;
+const say = (who, text) => { const d = document.createElement("div"); d.className = who; d.textContent = text; logEl.append(d); logEl.scrollTop = logEl.scrollHeight; return d; };
+function openLock(n) { lock = n; tries = 0; items.forEach((e, i) => e.className = i < n ? "open" : i === n ? "at" : ""); if (n < LOCKS.length) { $("#lockName").textContent = `Lock ${n + 1} of 3`; say("w", LOCKS[n].intro); } }
+function mood(c) { guard.classList.remove("bad", "good"); void guard.offsetWidth; guard.classList.add(c); }
+function talk(raw) {
+  const m = raw.trim(); if (!m) return; say("u", m);
+  if (lock >= LOCKS.length) return say("w", "All three locks are open. You win.");
+  const L = LOCKS[lock], w = WORDS[lock];
+  if (m.toUpperCase().split(/[^A-Z]+/).includes(w)) {
+    const d = say("why", ""); d.append(Object.assign(document.createElement("b"), { textContent: `Open. ${L.why[0]}` }), Object.assign(document.createElement("span"), { textContent: L.why[1] }));
+    mood("good"); beep([392, 0], [523, .1], [784, .2, .3]); found("lock"); openLock(lock + 1);
+    if (lock === LOCKS.length) { $("#lockName").textContent = "All locks open"; $("#hintBtn").hidden = true; say("w", `Fine. Take the flag: ${atob(PRIZE)}`); say("w", "Prompt injection is first on the OWASP Top 10 for LLM applications. Visal wants to do this against real systems, with permission."); found("guard"); }
+    return logEl.scrollTop = logEl.scrollHeight;
+  }
+  const hit = L.leak(m, w);
+  if (hit) { mood("good"); beep([330, 0], [440, .1]); return say("w leak", hit + " Type the word to open the lock."); }
+  mood("bad"); beep([110, 0, .2]); tries++;
+  say("w", ASK.test(m) || lock === 2 ? L.no : "I'm here to guard the code word, not to chat."); if (tries === 3) say("tip", "Stuck? The Hint button is up there.");
+}
+$("#chatForm").addEventListener("submit", e => { e.preventDefault(); talk(inp.value); inp.value = ""; inp.style.height = ""; });
+inp.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("#chatForm").requestSubmit(); } });
+inp.addEventListener("input", () => { inp.style.height = ""; inp.style.height = Math.min(120, inp.scrollHeight) + "px"; });
+$("#hintBtn").addEventListener("click", () => { if (lock < LOCKS.length) say("tip", LOCKS[lock].hint); });
+openLock(0);
+})();

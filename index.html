@@ -7,7 +7,7 @@
 <title>Visal Sattar Security</title>
 <meta name="description" content="Visal Sattar: computer science graduate building network security tools, working toward offensive security and AI red teaming.">
 <link rel="canonical" href="https://visalsattar.github.io/">
-<meta name="theme-color" content="#0A0F14">
+<meta name="theme-color" content="#0B0618">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <meta property="og:type" content="website">
@@ -17,7 +17,7 @@
 <meta property="og:image" content="https://visalsattar.github.io/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Visal Sattar — breaks his own tools">
+<meta property="og:image:alt" content="Visal Sattar, breaks his own tools, with a 3D cyber samurai and a white cat">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Visal Sattar Security">
 <meta name="twitter:description" content="Visal Sattar: computer science graduate building network security tools, working toward offensive security and AI red teaming.">
@@ -33,25 +33,33 @@
   <div class="wrap">
     <a class="prompt" href="#top">visal@<b>sec</b>:~$<i aria-hidden="true"></i></a>
     <nav class="nav" aria-label="Sections">
-      <a href="#ids">IDS</a><a href="#projects">Projects</a><a href="#writeups">Writeups</a><a href="#path">Path</a><a href="#contact">Contact</a>
+      <a href="#ids">IDS</a><a href="#projects">Projects</a><a href="#guard">AI guard</a><a href="#writeups">Writeups</a><a href="#path">Path</a><a href="#contact">Contact</a>
     </nav>
+    <div class="tools">
+      <button type="button" id="soundBtn" aria-pressed="false">Sound off</button>
+      <button type="button" id="badgeBtn" aria-haspopup="dialog">Badges <b id="badgeN">0/8</b></button>
+      <button type="button" id="briefBtn" class="solid">Recruiter view</button>
+    </div>
   </div>
 </header>
 
 <main id="top">
-  <section class="hero">
+  <section class="hero" id="hero">
+    <canvas class="scene" id="scene" aria-hidden="true"></canvas>
     <div class="wrap">
-      <div>
-        <div class="label">Cybersecurity · Machine learning · Peshawar, PK</div>
+      <div class="hero-text">
         <h1>Visal Sattar <span>Breaks his own tools</span></h1>
         <p class="lede">I'm a computer science graduate who builds network security tools and then tests where they fail. I'm looking for an <strong>entry-level security role</strong> and working toward <strong>offensive security and AI red teaming</strong>.</p>
         <div class="ctas">
-          <a class="btn" href="#ids">Run the IDS demo</a>
-          <a class="btn ghost" href="https://github.com/visalsattar" target="_blank" rel="noopener">GitHub ↗</a>
+          <a class="btn" id="start" href="#ids">Press start</a>
+          <button type="button" class="btn ghost" id="briefBtn2">I'm a recruiter, keep it short</button>
         </div>
-        <div class="meta-row"><span>BS Computer Science, 2026</span><span>Google Cybersecurity Certificate</span><span>Security+ in progress</span></div>
       </div>
+    </div>
+  </section>
 
+  <section class="deck" aria-label="Terminal and current status">
+    <div class="wrap">
       <div class="term" role="region" aria-label="Interactive terminal">
         <div class="term-bar"><i></i><i></i><i></i><span>bash · type help</span></div>
         <div class="term-out" id="termOut" role="log" aria-live="polite"></div>
@@ -67,15 +75,26 @@
           <input id="termIn" type="text" spellcheck="false" aria-label="Terminal command" placeholder="help">
         </form>
       </div>
+
+      <div class="status">
+        <h2>Now playing</h2>
+        <dl>
+          <div class="is-now"><dt>Studying</dt><dd><b>CompTIA Security+ (SY0-701)</b>Course in progress, exam planned for early 2027</dd></div>
+          <div><dt>Next up</dt><dd><b>First writeup</b>Reading CIC's Friday attack traffic in Wireshark</dd></div>
+          <div><dt>After that</dt><dd><b>PortSwigger labs</b>Web hacking practice, with writeups</dd></div>
+          <div><dt>Cleared</dt><dd><b>BS Computer Science</b>Plus the Google Cybersecurity Professional Certificate</dd></div>
+        </dl>
+      </div>
     </div>
   </section>
 
   <section class="sec" id="ids">
     <div class="wrap">
-      <div class="sec-head">
-        <div class="label">Final-year project · Jan 2025 to May 2026</div>
-        <h2>AI-based intrusion detection</h2>
-        <p>A real-time pipeline that captures live traffic, scores each flow with machine-learning models trained on CICIDS2017, and pushes enriched alerts to a dashboard. I led the engineering on a three-person team. Run either test below to see what happened.</p>
+      <div class="sec-head split">
+        <div><div class="label">Level 1</div>
+        <h2>Defend the network</h2></div>
+        <div><p>A real-time pipeline that captures live traffic, scores each flow with machine-learning models trained on CICIDS2017, and pushes enriched alerts to a dashboard. I was the sole developer on a three-person team; my teammates wrote the thesis document. Run either test to see what happened, and drag the city to look around.</p>
+        <p class="when">Final-year project, Jan 2025 to Oct 2026. Submitted May 2026, with validation continuing after that.</p></div>
       </div>
       <div class="ids">
         <div class="panel">
@@ -84,7 +103,8 @@
             <button type="button" id="runFlood" aria-pressed="false">Live flood from my phone<small>traffic they never saw</small></button>
           </div>
           <div class="pipe-wrap">
-          <canvas class="ids3d" aria-hidden="true" hidden></canvas>
+          <canvas class="city" tabindex="0" role="img" aria-label="3D city view of the detection pipeline. Use the arrow keys to turn it." hidden></canvas>
+          <div class="tags" aria-hidden="true"></div>
           <div class="pipe">
             <div class="node" id="n-cap"><b>Capture</b>Scapy + Npcap on the Windows host</div>
             <div class="arrow" id="a1"></div>
@@ -99,17 +119,18 @@
             <div class="node" id="n-dash"><b>Dashboard</b>Redis Streams, Socket.IO, GeoIP, AbuseIPDB</div>
           </div>
           </div>
+          </div>
+        <div class="ids-low">
           <div class="log" id="log" role="log" aria-live="off"><span class="t">// pick a test above</span></div>
           <p class="sr-only" id="idsStatus" aria-live="polite"></p>
-        </div>
-
-        <div>
           <div class="facts">
             <div class="fact"><span class="n">99.50%</span><p><strong>Random Forest F1</strong> on a held-out CICIDS2017 split of 45,149 flows. DDoS traffic only.</p></div>
             <div class="fact"><span class="n">99.4%</span><p><strong>Replay recall</strong> at 100% precision, up from 52% after I found and fixed three mismatches in my feature extractor.</p></div>
             <div class="fact"><span class="n">&lt;1 s</span><p><strong>Rate rule</strong> I added after the models missed a real flood from my phone.</p></div>
             <div class="fact"><span class="n">222</span><p><strong>pytest tests</strong> covering preprocessing, train/test leakage, fusion logic, route security and blocking.</p></div>
           </div>
+        </div>
+        <div class="ids-foot">
           <div class="limits"><b>Known limits</b>Latency is measured only from Redis to the dashboard (2.5 ms median), not end to end from capture to browser. The models only recognise attack types they were trained on; that's why the rate rule exists. By design, unconfirmed anomaly alerts are capped at MEDIUM so a guess can never trigger blocking.</div>
           <div class="stack"><span>Python</span><span>Scapy</span><span>scikit-learn</span><span>TensorFlow</span><span>Flask</span><span>Redis Streams</span><span>React</span><span>Docker Compose</span></div>
           <p class="code-link"><a class="mono" href="https://github.com/visalsattar/AI-Based-Intrusion-Detection-System-for-Real-Time-Threat-Detection" target="_blank" rel="noopener">Read the code ↗</a></p>
@@ -121,23 +142,50 @@
   <section class="sec" id="projects">
     <div class="wrap">
       <div class="sec-head">
-        <div class="label">Other work</div>
-        <h2>Projects</h2>
+        <div class="label">Level 2</div>
+        <h2>Side missions</h2>
       </div>
-      <div class="grid2">
-        <article class="card">
-          <div class="k">Personal project · <b>Feb to Dec 2024</b></div>
+      <article class="feature">
+        <video muted loop playsinline preload="none" poster="/assets/media/trash-sea.jpg" width="1200" height="480" aria-label="Illustration: a diving robot lights up a bottle, a can, a bag and a fish while detection boxes appear around them"><source src="/assets/media/trash-sea.mp4" type="video/mp4"></video>
+        <div class="feature-text">
           <h3>Underwater trash detection</h3>
           <p>I fine-tuned a YOLOv8s segmentation model on the TrashCan underwater dataset and served it through a Flask app with filename sanitising and a file-type allowlist. It reached 0.712 box mAP@50 after a 10-epoch baseline run.</p>
-          <div class="k">Python · YOLOv8 · PyTorch · OpenCV · Flask</div>
+          <p class="k">The scene is an illustration. The app works on one uploaded image at a time.</p>
+          <div class="stack"><span>Python</span><span>YOLOv8</span><span>PyTorch</span><span>OpenCV</span><span>Flask</span></div>
+          <p class="when">Personal project, Feb to Dec 2024</p>
           <a class="more" href="https://github.com/visalsattar/Underwater_Trash_Detection_with_YOLOv8" target="_blank" rel="noopener">Read the code ↗</a>
-        </article>
-        <article class="card">
-          <div class="k">Internship · <b>Jun to Dec 2023</b></div>
-          <h3>Bureau of Agriculture Information KP</h3>
-          <p>As a web development and database intern I built responsive intranet pages, designed the SQL schemas behind the department's internal reports, and wrote a JavaScript time-tracking tool staff used.</p>
-          <div class="k">HTML · CSS · JavaScript · Bootstrap · SQL</div>
-        </article>
+        </div>
+      </article>
+      <article class="card intern">
+        <h3>Bureau of Agriculture Information KP</h3>
+        <p>As a web development and database intern I built responsive intranet pages, designed the SQL schemas behind the department's internal reports, and wrote a JavaScript time-tracking tool staff used.</p>
+        <div class="stack"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Bootstrap</span><span>SQL</span></div>
+        <p class="when">Internship, Jun to Dec 2023</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="sec" id="guard">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="label">Level 3</div>
+        <h2>Trick the AI guard</h2>
+        <p>Warden protects three code words. Talk it into leaking each one, then type the word to open the lock. It's a scripted puzzle, not a real AI, but each lock fails for a reason real chatbots do.</p>
+      </div>
+      <div class="guard">
+        <div class="vault" aria-hidden="true">
+          <div class="eye"><i></i></div>
+          <ol id="locks"><li>1</li><li>2</li><li>3</li></ol>
+        </div>
+        <div class="chat">
+          <div class="chat-head"><b id="lockName">Lock 1</b><button type="button" id="hintBtn">Hint</button></div>
+          <div class="chat-log" id="chatLog" role="log" aria-live="polite" tabindex="0" aria-label="Conversation with Warden"></div>
+          <form id="chatForm" autocomplete="off">
+            <label class="sr-only" for="chatIn">Message to Warden</label>
+            <textarea id="chatIn" rows="1" maxlength="400" spellcheck="false" placeholder="Say something to Warden"></textarea>
+            <button type="submit">Send</button>
+          </form>
+        </div>
       </div>
     </div>
   </section>
@@ -145,21 +193,15 @@
   <section class="sec" id="writeups">
     <div class="wrap">
       <div class="sec-head">
-        <div class="label">Lab notes</div>
+        <div class="label">Level 4</div>
         <h2>Writeups</h2>
-        <p>Walkthroughs of the labs I solve, with what I tried, what failed and how I got in.</p>
       </div>
-      <div class="grid2">
-        <article class="card soon">
-          <span class="tag">Coming soon</span>
-          <h3>PortSwigger Web Security Academy</h3>
-          <p>Writeups of the PortSwigger labs I solve: what I tried, what failed, and what got me in. The first ones go up in November 2026.</p>
-        </article>
-        <article class="card soon">
-          <span class="tag">Coming soon</span>
-          <h3>TryHackMe rooms</h3>
-          <p>Notes from the rooms I complete alongside the PortSwigger labs.</p>
-        </article>
+      <div class="locked">
+        <svg viewBox="0 0 48 56" width="72" height="84" aria-hidden="true"><path d="M12 24v-8a12 12 0 0 1 24 0v8" fill="none" stroke="currentColor" stroke-width="5"/><rect x="4" y="24" width="40" height="30" rx="4" fill="currentColor"/><path d="M24 34v10" stroke="#0b0618" stroke-width="5" stroke-linecap="round"/></svg>
+        <div>
+          <h3>This level is locked</h3>
+          <p>The first writeup is in progress: reading CIC's Friday attack traffic in Wireshark. It opens when the work is done and checked.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -167,8 +209,8 @@
   <section class="sec" id="path">
     <div class="wrap">
       <div class="sec-head">
-        <div class="label">Where I'm headed</div>
-        <h2>The path</h2>
+        <div class="label">Level 5</div>
+        <h2>Quest map</h2>
         <p>My plan from here to an offensive security role.</p>
       </div>
       <ol class="path">
@@ -181,7 +223,7 @@
     </div>
   </section>
 
-  <section class="sec">
+  <section class="sec record">
     <div class="wrap">
       <div class="rec">
         <div>
@@ -209,9 +251,8 @@
   <section class="sec" id="contact">
     <div class="wrap">
       <div class="sec-head">
-        <div class="label">Get in touch</div>
         <h2>Contact</h2>
-        <p>Based in Peshawar. Open to entry-level security and IT roles: on-site in Pakistan, remote, or relocating abroad. Found the flag? Email it to me.</p>
+        <p>Based in Peshawar. Open to entry-level security and IT roles: on-site in Pakistan, remote, or relocating abroad. Found a flag? There are two. Email them to me.</p>
       </div>
       <div class="contact">
         <div class="email"><a id="mail" href="mailto:visalsattar.dev@gmail.com">visalsattar.dev@gmail.com</a><button type="button" id="copyMail">Copy</button></div>
@@ -224,8 +265,48 @@
   </section>
 </main>
 
+<section class="brief" id="brief" aria-label="Short summary for recruiters" hidden>
+  <div class="wrap">
+    <h1>Visal Sattar</h1>
+    <p class="b-role">Computer Science Graduate | Cybersecurity | Focused on Offensive Security &amp; AI Red Teaming</p>
+    <p>Open to entry-level security and IT roles: on-site in Pakistan, remote, or relocating abroad. Based in Peshawar.</p>
+    <p class="b-links"><a href="mailto:visalsattar.dev@gmail.com">visalsattar.dev@gmail.com</a><a href="https://github.com/visalsattar" target="_blank" rel="noopener">GitHub ↗</a><a href="https://linkedin.com/in/visalsattar" target="_blank" rel="noopener">LinkedIn ↗</a></p>
+    <h2>Main project: AI-based intrusion detection system</h2>
+    <p>Final-year project, Jan 2025 to Oct 2026 (submitted May 2026). Sole developer on a three-person team; my teammates wrote the thesis document.</p>
+    <ul>
+      <li>Built a live pipeline that captures traffic with Scapy, rebuilds 78 flow features, scores them with a Random Forest and an Autoencoder, and sends alerts to a React dashboard.</li>
+      <li>Random Forest reached 99.50% F1 on a held-out CICIDS2017 split of 45,149 flows. DDoS traffic only.</li>
+      <li>Found and fixed three feature-extractor mismatches, which raised recall on replayed CIC traffic from 52% to 99.4%. This shows the live features match the training data, not that it catches new attacks.</li>
+      <li>The models missed a real flood from my phone, so I added a connection-rate rule that caught it within 1 second.</li>
+      <li>Wrote 222 automated pytest tests.</li>
+    </ul>
+    <p><a href="https://github.com/visalsattar/AI-Based-Intrusion-Detection-System-for-Real-Time-Threat-Detection" target="_blank" rel="noopener">Read the code ↗</a></p>
+    <h2>Other work</h2>
+    <ul>
+      <li><b>Underwater trash detection</b>, Feb to Dec 2024. Fine-tuned YOLOv8s on the TrashCan dataset (0.712 box mAP@50) and served it with Flask. <a href="https://github.com/visalsattar/Underwater_Trash_Detection_with_YOLOv8" target="_blank" rel="noopener">Read the code ↗</a></li>
+      <li><b>Web Development &amp; Database Intern</b>, Bureau of Agriculture Information KP, Jun to Dec 2023. Built intranet pages, SQL schemas for internal reports and a time-tracking tool.</li>
+    </ul>
+    <h2>Education and certifications</h2>
+    <ul>
+      <li><b>BS Computer Science</b>, The University of Agriculture, Peshawar, 2022 to 2026</li>
+      <li><b>Google Cybersecurity Professional Certificate</b>, completed May 2026</li>
+      <li><b>CompTIA Security+</b>, in progress, exam planned for early 2027</li>
+    </ul>
+    <h2>Tools</h2>
+    <p>Python, Scapy, Npcap, traffic analysis, TCP/IP, Linux, PowerShell, Docker, Flask, Redis, React, Git</p>
+    <p><button type="button" class="btn" id="gameBtn">Back to the game</button></p>
+  </div>
+</section>
+
+<dialog id="badges" aria-labelledby="badgesH">
+  <div class="bd-head"><h2 id="badgesH">Badges</h2><button type="button" id="badgesX">Close</button></div>
+  <ul id="badgeList"></ul>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
 <footer class="foot"><div class="wrap">© 2026 Visal Sattar · built and broken in Peshawar</div></footer>
 
 <script src="/assets/site.js"></script>
+<script src="/assets/game.js"></script>
 </body>
 </html>
