@@ -126,12 +126,14 @@ console.log("%cvisal@sec", "color:#00E5FF;font:700 16px monospace", "\nLooking a
   const head = document.querySelector(".top"); let lit = null, queued = false;
   const update = () => {
     queued = false;
+    if (document.documentElement.classList.contains("is-brief")) return; // the recruiter view owns the page and its ?brief address
     const line = head.getBoundingClientRect().bottom + 24; // just under the sticky header, whose height differs on phones
     let i = secs.findLastIndex(s => s && s.getBoundingClientRect().top <= line);
     if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1; // a short last section never reaches the line
     const a = links[i] || null;
     if (a === lit) return;
     lit = a; links.forEach(b => b === a ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"));
+    history.replaceState(history.state, "", a ? a.getAttribute("href") : location.pathname + location.search); // address follows the scroll without adding history entries
     if (a) { const n = a.parentElement; n.scrollTo({ left: a.offsetLeft - n.offsetLeft - (n.clientWidth - a.offsetWidth) / 2, behavior: REDUCE ? "auto" : "smooth" }); }
   };
   addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
