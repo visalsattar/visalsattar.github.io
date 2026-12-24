@@ -1,19 +1,22 @@
 const $ = s => document.querySelector(s);
+// game.js listens for this to hand out badges
+const found = id => dispatchEvent(new CustomEvent("found", { detail: id }));
 const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- terminal ---------- */
 // base64 of the flag; decoding it is the challenge
 const FLAG_B64 = "ZmxhZ3t2MXNhbF9zNHlzX2gzbGwwfQ==";
 const CMDS = {
-  help: () => [["h","commands:"],"  whoami     who I am","  projects   what I've built","  certs      certifications","  path       where I'm headed","  contact    how to reach me","  clear      clear the screen"],
+  help: () => [["h","commands:"],"  whoami     who I am","  projects   what I've built","  certs      certifications","  path       where I'm headed","  contact    how to reach me","  guard      try to trick the AI guard","  clear      clear the screen"],
   whoami: () => ["Visal Sattar. CS graduate (BS, 2026), Peshawar.","I build network security tools and test where they break.","Looking for an entry-level security role.","Working toward offensive security and AI red teaming."],
   projects: () => [["h","[1] AI-based intrusion detection"],"    live capture, Random Forest + Autoencoder, 99.50% F1 (DDoS)",["h","[2] Underwater trash detection"],"    YOLOv8s segmentation, 0.712 box mAP@50","scroll down to run the IDS demo."],
   certs: () => ["Google Cybersecurity Professional Certificate  [done, May 2026]","CompTIA Security+                             [in progress, early 2027]"],
   path: () => ["foundations  [done]","web hacking  [now]","certs -> AI red teaming -> real-world proof"],
   contact: () => ["email     visalsattar.dev@gmail.com","github    github.com/visalsattar","linkedin  linkedin.com/in/visalsattar"],
   ls: a => a === "-a" || a === "-la" ? ["about.txt  projects/  writeups/  .flag.b64"] : ["about.txt  projects/  writeups/"],
-  cat: a => a === ".flag.b64" ? [FLAG_B64, ["h","decode it, then send it to me."]]
+  cat: a => a === ".flag.b64" ? (found("flag"), [FLAG_B64, ["h","decode it, then send it to me."]])
           : a === "about.txt" ? CMDS.whoami() : [["e",`cat: ${a || "missing file"}: no such file`]],
+  guard: () => { $("#guard").scrollIntoView(); return ["opening level 3..."]; },
   sudo: () => [["e","nice try. this incident will be reported."]],
 };
 const out = $("#termOut");
@@ -34,8 +37,8 @@ function run(raw){
   const f = CMDS[cmd.toLowerCase()];
   print(f ? f(arg) : [["e",`${cmd}: command not found. type help`]]);
 }
-$("#termForm").addEventListener("submit", e => { e.preventDefault(); const i = $("#termIn"); run(i.value); i.value = ""; });
-document.querySelectorAll(".chips button").forEach(b => b.addEventListener("click", () => run(b.dataset.cmd)));
+$("#termForm").addEventListener("submit", e => { e.preventDefault(); const i = $("#termIn"); if (i.value.trim()) found("term"); run(i.value); i.value = ""; });
+document.querySelectorAll(".chips button").forEach(b => b.addEventListener("click", () => { found("term"); run(b.dataset.cmd); }));
 print([["h","boot: capture interface up · models loaded · 0 alerts"]]);
 run("whoami");
 
@@ -84,6 +87,7 @@ function play(key, btn){
     if (++i < steps.length) timer = REDUCE ? (step(), null) : setTimeout(step, 650);
     else {
       btns.forEach(b => b.setAttribute("aria-disabled", false));
+      found(key);
       // the target-less steps are the conclusion; announce only those, not every log line
       status.textContent = steps.filter(s => !s[0]).map(s => s[1]).join(" ");
     }
@@ -94,15 +98,15 @@ btns[0].addEventListener("click", () => play("replay", btns[0]));
 btns[1].addEventListener("click", () => play("flood", btns[1]));
 
 // 3D view: fetched only after the page has loaded and the pipeline scrolls into view.
-// ids3d.js reads the classes play() sets on the nodes above, so it has no scenario logic of its own.
+// city.js reads the classes play() sets on the nodes above, so it has no scenario logic of its own.
 addEventListener("load", () => {
   const wrap = $(".pipe-wrap");
   if (!wrap || !("IntersectionObserver" in window)) return;
   const io = new IntersectionObserver(es => {
     if (!es.some(e => e.isIntersecting)) return;
     io.disconnect();
-    const s = document.createElement("script"); s.src = "/assets/ids3d.js"; document.body.appendChild(s);
-  });
+    import("/assets/city.js").catch(() => {});   // on failure the 2D pipeline stays
+  }, { rootMargin: "400px" });
   io.observe(wrap);
 });
 
