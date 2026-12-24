@@ -61,6 +61,9 @@ if (isBrief()) setBrief(true, false);
 const hero = $("#hero"), cv = $("#scene"), X = cv.getContext("2d");
 const STEP = SMALL ? 2 : 1, COUNT = SMALL ? 19 : 37, DIR = SMALL ? "s" : "l", imgs = [];
 let W = 0, H = 0, D = 1, layers = [], ptr = null, pos = .5, py = 0, flash = 0, vis = true, raf = 0, t0 = performance.now();
+// per angle, as fractions of the image: blade tip x,y, blade base x,y, then each eye slit x,y,width (found from the renders)
+const PTS = [[.846,.210,.846,.738,.455,.414,.053,.536,.416,.037],[.870,.207,.861,.732,.454,.414,.057,.535,.415,.040],[.871,.190,.855,.763,.452,.413,.053,.533,.415,.043],[.878,.197,.867,.734,.450,.413,.057,.532,.414,.040],[.872,.200,.858,.737,.449,.413,.053,.530,.414,.043],[.886,.197,.869,.734,.448,.412,.053,.529,.413,.043],[.879,.203,.863,.740,.445,.412,.053,.526,.413,.043],[.888,.200,.864,.776,.445,.412,.053,.527,.412,.043],[.896,.193,.871,.739,.443,.412,.053,.525,.412,.047],[.889,.190,.869,.742,.442,.412,.053,.523,.412,.043],[.892,.183,.871,.744,.440,.412,.050,.521,.413,.047],[.905,.190,.873,.745,.439,.412,.053,.520,.412,.047],[.907,.183,.872,.750,.436,.412,.050,.519,.413,.047],[.899,.180,.873,.747,.436,.413,.050,.518,.413,.047],[.900,.187,.872,.751,.433,.413,.050,.517,.413,.050],[.903,.177,.869,.792,.433,.414,.050,.515,.414,.047],[.915,.177,.871,.753,.432,.414,.047,.514,.415,.050],[.916,.180,.868,.756,.429,.415,.050,.513,.415,.050],[.907,.167,.870,.758,.428,.415,.047,.511,.416,.047],[.918,.167,.865,.758,.428,.417,.047,.510,.416,.050],[.908,.167,.867,.761,.425,.416,.047,.510,.416,.050],[.908,.167,.865,.764,.424,.417,.047,.506,.418,.050],[.908,.160,.863,.763,.424,.418,.047,.506,.418,.050],[.905,.173,.860,.767,.424,.419,.043,.506,.418,.050],[.916,.163,.852,.769,.422,.419,.047,.503,.419,.050],[.915,.157,.849,.772,.420,.419,.043,.503,.419,.050],[.903,.163,.850,.772,.420,.419,.043,.501,.419,.053],[.903,.153,.845,.780,.420,.420,.043,.499,.419,.050],[.909,.150,.838,.774,.417,.419,.043,.498,.419,.053],[.896,.157,.838,.775,.417,.419,.043,.498,.419,.053],[.904,.150,.827,.774,.416,.419,.040,.497,.418,.053],[.901,.140,.823,.776,.416,.419,.040,.495,.418,.053],[.887,.147,.823,.777,.415,.419,.040,.494,.418,.053],[.893,.137,.811,.779,.413,.418,.040,.494,.417,.057],[.889,.137,.806,.779,.412,.418,.040,.492,.417,.053],[.884,.137,.799,.779,.412,.417,.040,.491,.416,.053],[.880,.130,.793,.781,.410,.416,.037,.490,.416,.057]];
+let sweep = -1, blinkAt = 3, glintAt = 4;
 let seed = 11; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 const load = i => { if (imgs[i]) return; const im = imgs[i] = new Image(); im.decoding = "async"; im.onload = () => { im.ok = true; draw(); }; im.src = `/assets/samurai/${DIR}/${String(i * STEP).padStart(2, "0")}.webp`; };
 load(Math.floor(COUNT / 2));   // the middle angle first, the rest once the page is idle
@@ -85,8 +88,28 @@ function draw(now = performance.now()) {
   layers.forEach((l, i) => X.drawImage(l, -80 - k * (8 + i * 16), py * (3 + i * 4) + (wide ? 0 : -(H - base) * .92), W + 160, H));
   if (!wide) { X.fillStyle = "#0e0820"; X.fillRect(0, base, W, H - base); }
   // samurai: nearest loaded angle
-  const want = Math.round(pos * (COUNT - 1)); let im = null; for (let d = 0; d < COUNT && !im; d++) im = [imgs[want - d], imgs[want + d]].find(q => q && q.ok);
-  if (im) X.drawImage(im, cx - size / 2 + k * 8, base - size + size * .03 + py * 5 + (REDUCE ? 0 : Math.sin(t * 1.4) * 2.5), size, size);
+  const want = Math.round(pos * (COUNT - 1)); let im = null, idx = 0; for (let d = 0; d < COUNT && !im; d++) for (const j of [want - d, want + d]) if (!im && imgs[j] && imgs[j].ok) { im = imgs[j]; idx = j; }
+  if (im) {
+    const br = REDUCE ? 0 : Math.sin(t * 1.1) * .006, sh = size * (1 + br);   // breathing: a slight stretch upward from the feet
+    const ix = cx - size / 2 + k * 8, iy = base - size + size * .03 + py * 5 + (REDUCE ? 0 : Math.sin(t * 1.4) * 2.5) - size * br;
+    X.drawImage(im, ix, iy, size, sh);
+    const P = PTS[idx * STEP], at = (x, y) => [ix + x * size, iy + y * sh], tip = at(P[0], P[1]), hilt = at(P[2], P[3]);
+    // blinks: cover each eye slit with the visor just below it for a moment
+    if (!REDUCE && t > blinkAt) { if (t > blinkAt + .14) blinkAt = t + 2.5 + Math.random() * 4.5; else for (let e = 4; e < 10; e += 3) {
+      const ew = P[e + 2] * 1.5 + .012, eh = .026, sx = (P[e] - ew / 2) * im.width, sy = (P[e + 1] - eh / 2) * im.height;
+      X.drawImage(im, sx, sy + eh * im.height * 1.1, ew * im.width, eh * im.height, ix + (P[e] - ew / 2) * size, iy + (P[e + 1] - eh / 2) * sh, ew * size, eh * sh); } }
+    // katana: a soft glow that breathes, and a bright sweep down the blade now and then, or when he is tapped
+    if (!REDUCE && sweep < 0 && t > glintAt) { sweep = now; glintAt = t + 6 + Math.random() * 4; }
+    X.save(); X.globalCompositeOperation = "lighter"; X.lineCap = "round";
+    const glow = REDUCE ? .1 : .09 + .07 * Math.sin(t * 2.3);
+    X.strokeStyle = `rgba(60,220,255,${glow})`; X.lineWidth = size * .026; X.beginPath(); X.moveTo(...tip); X.lineTo(...hilt); X.stroke();
+    X.strokeStyle = `rgba(150,245,255,${glow * 1.4})`; X.lineWidth = size * .011; X.stroke();
+    if (sweep >= 0) { const u = (now - sweep) / 650; if (u > 1) sweep = -1; else {
+      const s0 = Math.max(0, u - .18), q0 = [tip[0] + (hilt[0] - tip[0]) * s0, tip[1] + (hilt[1] - tip[1]) * s0], q1 = [tip[0] + (hilt[0] - tip[0]) * u, tip[1] + (hilt[1] - tip[1]) * u];
+      X.strokeStyle = `rgba(230,255,255,${.85 * (1 - u * .6)})`; X.lineWidth = size * .014; X.beginPath(); X.moveTo(...q0); X.lineTo(...q1); X.stroke();
+      const g2 = X.createRadialGradient(...q1, 0, ...q1, size * .09); g2.addColorStop(0, "rgba(200,255,255,.7)"); g2.addColorStop(1, "rgba(200,255,255,0)"); X.fillStyle = g2; X.fillRect(q1[0] - size * .09, q1[1] - size * .09, size * .18, size * .18); } }
+    X.restore();
+  }
   if (flash > 0) { X.fillStyle = `rgba(255,43,78,${flash * .4})`; X.fillRect(0, 0, W, H); }
   if (!REDUCE) { X.lineWidth = 1.1; for (const [x, y, v, l, a] of rain) { const q = ((y + t * v) % 1) * (H + 60) - 40, z = ((x - k * .02) % 1 + 1) % 1 * (W + 80) - q * .1; X.strokeStyle = `rgba(170,235,255,${a})`; X.beginPath(); X.moveTo(z, q); X.lineTo(z - l * .1, q + l); X.stroke(); } }
   // keep the words readable
@@ -96,11 +119,16 @@ function draw(now = performance.now()) {
 function loop(now) { raf = 0; const t = (now - t0) / 1000, to = ptr ? ptr[0] : .5 + Math.sin(t * .5) * .42; pos += (to - pos) * .06; py += ((ptr ? ptr[1] : 0) - py) * .06; flash *= .93; draw(now); if (vis && !document.hidden) raf = requestAnimationFrame(loop); }
 const kick = () => { if (REDUCE) return draw(); if (!raf && vis && !document.hidden) raf = requestAnimationFrame(loop); };
 hero.addEventListener("pointermove", e => { if (e.pointerType === "mouse") ptr = [e.clientX / W, e.clientY / H * 2 - 1]; });
-hero.addEventListener("pointerleave", () => ptr = null);
+// phones: swipe sideways to turn him; a vertical swipe still scrolls the page (.hero has touch-action: pan-y)
+let drag = null;
+hero.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") drag = [e.clientX, pos]; if (!REDUCE && !e.target.closest("a,button")) { sweep = performance.now(); kick(); } });
+hero.addEventListener("pointermove", e => { if (drag && e.pointerType !== "mouse") { ptr = [Math.min(1, Math.max(0, drag[1] - (e.clientX - drag[0]) / W * 1.6)), 0]; kick(); } });
+for (const ev of ["pointerup", "pointercancel"]) hero.addEventListener(ev, e => { if (e.pointerType !== "mouse") { drag = null; setTimeout(() => { if (!drag) ptr = null; }, 1500); } });
+hero.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") ptr = null; });
 new ResizeObserver(() => { build(); draw(); }).observe(hero);
 new IntersectionObserver(es => { vis = es[0].isIntersecting; kick(); }).observe(hero);
 document.addEventListener("visibilitychange", kick);
-$("#start").addEventListener("click", () => { flash = REDUCE ? 0 : 1; found("start"); beep([196, 0], [392, .1], [784, .2, .3]); });
+$("#start").addEventListener("click", () => { flash = REDUCE ? 0 : 1; sweep = REDUCE ? -1 : performance.now(); found("start"); beep([196, 0], [392, .1], [784, .2, .3]); });
 
 /* ---------- underwater clip plays only while it is on screen ---------- */
 const vid = $(".feature video");
