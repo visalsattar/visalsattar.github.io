@@ -237,13 +237,12 @@ openLock(0);
   // section tabs: jump smoothly, and mark the section in view
   const tabs = [...B.querySelectorAll(".b-tabs a")], heads = tabs.map(a => $(a.getAttribute("href")));
   tabs.forEach((a, i) => a.addEventListener("click", e => { e.preventDefault(); heads[i].scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "start" }); heads[i].tabIndex = -1; heads[i].focus({ preventScroll: true }); }));
-  // light the tab of the last heading you've scrolled past; at the page bottom, the last one (short sections never reach the top)
+  // light the tab of the last heading you've scrolled past; the last section has a min-height so every heading can reach the bar
   const bar = B.querySelector(".b-tabs"), row = B.querySelector(".b-tablinks"); let litTab, queued = false;
   const spy = () => {
     queued = false; if (B.hidden) return;
-    const line = bar.getBoundingClientRect().bottom + 24;
+    const line = bar.getBoundingClientRect().bottom + 32; // where a tab click parks its heading (h2 scroll-margin-top 84px = 54px bar + 30)
     let i = heads.findLastIndex(h => h.getBoundingClientRect().top <= line);
-    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = heads.length - 1;
     const a = tabs[i] || null; if (a === litTab) return; litTab = a;
     tabs.forEach(t => t === a ? t.setAttribute("aria-current", "true") : t.removeAttribute("aria-current"));
     if (a) row.scrollTo({ left: a.offsetLeft - row.offsetLeft - (row.clientWidth - a.offsetWidth) / 2, behavior: REDUCE ? "auto" : "smooth" }); // phones: tabs scroll sideways

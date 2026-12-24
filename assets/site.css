@@ -302,7 +302,8 @@ h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:
 .b-filter-text{overflow:hidden;text-overflow:ellipsis}
 .b-clear{font:700 13px/1 var(--f-mono);color:var(--bg);background:rgba(11,6,24,.15);border:0;border-radius:50%;width:26px;height:26px;cursor:pointer}
 .b-hint{color:var(--dim);font-size:13px;margin:10px 0 4px}
-.brief h2{scroll-margin-top:84px}   /* clear the sticky tab bar when jumping to a section */
+.brief h2{scroll-margin-top:84px}
+@media screen{.brief .b-sec:last-of-type{min-height:calc(100vh - 90px)}} /* lets the last heading scroll up to the tab bar */   /* clear the sticky tab bar when jumping to a section */
 .b-skills dd{display:flex;flex-wrap:wrap;gap:6px}
 .b-skill{font:500 12.5px/1 var(--f-mono);color:var(--fg);background:var(--panel-2);border:1px solid var(--line);border-radius:999px;padding:7px 11px;min-height:28px;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
 .b-skill:hover{border-color:var(--cyan);color:var(--cyan)}
