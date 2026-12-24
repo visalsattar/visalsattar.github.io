@@ -242,15 +242,35 @@ h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:
 
 /* recruiter view */
 [hidden]{display:none!important}
-.brief{background:#fff;color:#1b1726;padding-block:48px 64px;min-height:100vh}
-.is-brief body{background:#fff}.is-brief body::after{display:none}.is-brief{color-scheme:light}
-.brief .wrap{max-width:780px}
-.brief h1{font-size:42px;outline:0}.brief h2{font-size:21px;margin:30px 0 8px;padding-top:18px;border-top:1px solid #ddd6ea}
-.brief p{margin:0 0 10px}.brief .b-role{font-weight:600;font-size:18px;margin-top:6px}
-.brief ul{margin:0;padding-left:20px}.brief li{margin-bottom:6px}
-.brief a{color:#0a5a78}.b-links{display:flex;flex-wrap:wrap;gap:6px 22px}
-.brief .btn{margin-top:22px;background:#1b1726;border-color:#1b1726;color:#fff}.brief .btn:hover{background:#fff;color:#1b1726}
-@media print{.brief .btn{display:none}.brief{padding:0}}
+/* recruiter view (?brief): the same night world, calmer, in cards; prints as a plain white page */
+.is-brief body::after{display:none}
+.brief{position:relative;padding-block:40px 64px;min-height:100vh;background:radial-gradient(900px 520px at 88% -8%,rgba(255,106,77,.20),transparent 62%),radial-gradient(820px 560px at -12% 30%,rgba(25,217,242,.13),transparent 60%),linear-gradient(rgba(51,37,79,.22) 1px,transparent 1px) 0 0/100% 46px,var(--bg)}
+.brief .wrap{max-width:920px;display:flex;flex-direction:column;gap:18px}
+.b-card{background:rgba(19,12,38,.82);border:1px solid var(--line);border-radius:14px;padding:24px 26px;box-shadow:0 18px 50px -30px rgba(0,0,0,.8)}
+.b-head{border-top:3px solid var(--cyan);background:linear-gradient(120deg,rgba(25,217,242,.10),rgba(19,12,38,.86) 45%)}
+.brief h1{font-size:clamp(36px,6vw,56px);line-height:1;margin:6px 0 0;outline:0}
+.brief h2{font-size:22px;line-height:1.2;margin:4px 0 6px}
+.b-label{font:600 12px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin:0}
+.b-sub{margin-top:16px;color:var(--gold)}
+.b-role{font-weight:600;font-size:18px;color:var(--gold);margin:10px 0 6px}
+.b-meta{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 18px;color:var(--muted);font-size:15px}
+.b-meta span:first-child::before{content:"● ";color:var(--ok)}
+.b-when{font:500 13px/1.5 var(--f-mono);color:var(--dim);margin:0 0 10px}
+.brief p{margin:0 0 10px}.brief ul{margin:6px 0 12px;padding-left:20px}.brief li{margin-bottom:6px;color:var(--muted)}.brief li b{color:var(--fg)}
+.brief a:not(.btn){color:var(--cyan-ink)}
+.b-links{display:flex;flex-wrap:wrap;gap:10px;margin:0}.b-links .btn{padding:12px 16px;font-size:13px}
+.b-stats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.b-stats li{background:rgba(19,12,38,.82);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0;font-size:13px;line-height:1.45}
+.b-stats b{display:block;font:700 28px/1 var(--f-display);color:var(--cyan);margin-bottom:8px}
+.b-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.b-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.b-chips span{font:500 12px/1 var(--f-mono);color:var(--fg);background:var(--panel-2);border:1px solid var(--line);border-radius:999px;padding:7px 10px}
+.brief .b-plain{list-style:none;padding:0}.b-plain li{margin-bottom:14px}.b-plain li b{display:block;margin-bottom:2px}
+.b-skills{margin:8px 0 0;display:grid;gap:10px}.b-skills div{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;align-items:start}
+.b-skills dt{font-weight:600;color:var(--fg);padding-top:6px}.b-skills dd{margin:0}.b-skills .b-chips{margin:0}
+.b-back{margin:6px 0 0}
+@media (max-width:720px){.b-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.b-two{grid-template-columns:minmax(0,1fr)}.b-skills div{grid-template-columns:minmax(0,1fr);gap:4px}.b-card{padding:20px}}
+@media print{.is-brief{color-scheme:light}.is-brief body{background:#fff}.brief{background:#fff;color:#111;padding:0}.brief .wrap{gap:10px}.b-card,.b-stats li{background:#fff;border-color:#ccc;box-shadow:none}.brief li,.b-meta,.b-when{color:#333}.b-role,.b-label,.b-stats b,.brief a:not(.btn){color:#0a5a78}.b-chips span{background:#fff;color:#111;border-color:#bbb}.brief .b-stats b{color:#0a5a78}.brief li b,.b-skills dt,.brief h1,.brief h2{color:#111}.b-links .btn,.b-back{display:none}.b-links .btn[href^="mailto"]{display:inline-flex;color:#111;background:#fff;border:0;padding:0}}
 
 /* badges */
 #badges{width:min(560px,calc(100vw - 32px));max-height:86vh;padding:0;color:var(--fg);background:var(--panel);border:1px solid var(--gold)}
