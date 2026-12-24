@@ -306,7 +306,7 @@ h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:
   .det .node::after{content:"";position:absolute;left:-5px;top:50%;margin-top:-4px;border:4px solid transparent;border-left-color:var(--line)}
   .det .node.on::before{background:var(--cyan)}
   .det .node.on::after{border-left-color:var(--cyan)}
-  .fact{grid-template-columns:78px minmax(0,1fr)}
+  .fact{grid-template-columns:96px minmax(0,1fr);gap:12px}   /* "99.50%" is 94px wide */
   /* one compact header row on phones: nav scrolls sideways instead of wrapping */
   .top .wrap{gap:4px 6px;padding-block:8px}
   .prompt{width:100%}
