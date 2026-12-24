@@ -214,4 +214,48 @@ inp.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !
 inp.addEventListener("input", () => { inp.style.height = ""; inp.style.height = Math.min(120, inp.scrollHeight) + "px"; });
 $("#hintBtn").addEventListener("click", () => { if (lock < LOCKS.length) say("tip", LOCKS[lock].hint); });
 openLock(0);
+
+/* ---------- recruiter view: skill filter, section tabs, counting numbers, copy email, save as PDF ---------- */
+{
+  const B = $("#brief"), entries = [...B.querySelectorAll(".b-entry[data-skills]")], skills = [...B.querySelectorAll(".b-skill")];
+  const box = B.querySelector(".b-filter"), boxText = B.querySelector(".b-filter-text"), live = $("#bLive");
+  let active = null;
+  const setFilter = key => {
+    active = key; B.classList.toggle("is-filtering", !!key); box.hidden = !key;
+    skills.forEach(b => b.setAttribute("aria-pressed", b.dataset.skill === key));
+    const hits = entries.filter(e => key && e.dataset.skills.split(",").includes(key));
+    entries.forEach(e => e.classList.toggle("is-match", hits.includes(e)));
+    if (!key) { live.textContent = "Skill filter cleared."; return; }
+    const name = skills.find(b => b.dataset.skill === key).textContent;
+    const msg = hits.length ? `${name}: used in ${hits.map(e => e.dataset.name).join(", ")}` : `${name}: a general skill, not tied to one project here`;
+    boxText.textContent = msg; live.textContent = msg;
+  };
+  skills.forEach(b => b.addEventListener("click", () => setFilter(active === b.dataset.skill ? null : b.dataset.skill)));
+  B.querySelector(".b-clear").addEventListener("click", () => setFilter(null));
+  addEventListener("keydown", e => { if (e.key === "Escape" && active) setFilter(null); });
+
+  // section tabs: jump smoothly, and mark the section in view
+  const tabs = [...B.querySelectorAll(".b-tabs a")], heads = tabs.map(a => $(a.getAttribute("href")));
+  tabs.forEach((a, i) => a.addEventListener("click", e => { e.preventDefault(); heads[i].scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "start" }); heads[i].tabIndex = -1; heads[i].focus({ preventScroll: true }); }));
+  const spy = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) tabs.forEach((a, i) => a.toggleAttribute("aria-current", heads[i] === x.target)); }), { rootMargin: "-70px 0px -60% 0px" });
+  heads.forEach(h => spy.observe(h));
+
+  // key numbers count up once, when they first scroll into view
+  const nums = [...B.querySelectorAll(".b-stats b")].map(el => { const m = el.textContent.match(/^([\d.]+)(.*)$/); return m && { el, to: +m[1], dp: (m[1].split(".")[1] || "").length, rest: m[2] }; }).filter(Boolean);
+  const count = () => { const t0 = performance.now(); const step = now => { const u = Math.min(1, (now - t0) / 1100), e = 1 - (1 - u) ** 3;
+    nums.forEach(n => n.el.textContent = (n.to * e).toFixed(n.dp) + n.rest); if (u < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
+  if (!REDUCE) { const statIo = new IntersectionObserver(es => { if (es[0].isIntersecting) { statIo.disconnect(); count(); } }, { threshold: .5 }); statIo.observe(B.querySelector(".b-stats")); }
+
+  // the whoami prompt types itself once, the first time the view opens
+  const typed = B.querySelector(".b-typed"), word = typed.textContent;
+  if (!REDUCE) { typed.textContent = ""; const typeIo = new IntersectionObserver(es => { if (!es[0].isIntersecting) return; typeIo.disconnect(); let i = 0;
+    const t = setInterval(() => { typed.textContent = word.slice(0, ++i); if (i >= word.length) clearInterval(t); }, 110); }); typeIo.observe(typed); }
+
+  // copy email, and save the view as a PDF through the print dialog (prints as a plain white page)
+  $("#bCopy").addEventListener("click", async e => { const b = e.currentTarget;
+    try { await navigator.clipboard.writeText("visalsattar.dev@gmail.com"); b.textContent = "Copied ✓"; } catch { b.textContent = "visalsattar.dev@gmail.com"; }
+    setTimeout(() => b.textContent = "Copy email", 1800); });
+  // site.js declares its own global print() for the terminal, which replaces window.print, so call the browser's own
+  $("#bPrint").addEventListener("click", () => Window.prototype.print.call(window));
+}
 })();
