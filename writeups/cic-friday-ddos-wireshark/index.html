@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- DRAFT: fill every [bracket] from your notes, then remove the robots line below and link this page from the Writeups section on the homepage -->
+<meta name="robots" content="noindex">
+<title>Finding the DDoS in CIC's Friday capture with Wireshark · Visal Sattar Security</title>
+<meta name="description" content="[One sentence: which traffic you isolated, the filter that did it, and what made it stand out.]">
+<link rel="canonical" href="https://visalsattar.github.io/writeups/cic-friday-ddos-wireshark/">
+<meta name="theme-color" content="#0B0618">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Finding the DDoS in CIC's Friday capture with Wireshark · Visal Sattar Security">
+<meta property="og:description" content="[One sentence: which traffic you isolated, the filter that did it, and what made it stand out.]">
+<meta property="og:url" content="https://visalsattar.github.io/writeups/cic-friday-ddos-wireshark/">
+<meta property="og:image" content="https://visalsattar.github.io/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="prompt" href="/">visal@<b>sec</b>:~$<i aria-hidden="true"></i></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="/#ids">IDS</a><a href="/#projects">Projects</a><a href="/#guard">AI guard</a><a href="/#writeups">Writeups</a><a href="/#path">Path</a><a href="/#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <article class="wu">
+    <div class="wrap">
+      <header class="sec-head">
+        <div class="label">Writeup #1 · Traffic analysis · December 2026</div>
+        <h1>Finding the DDoS in CIC's Friday capture with Wireshark</h1>
+        <p>[One paragraph: the capture, what you were looking for, the filter or view that exposed the attack, and the one number that proves it.]</p>
+      </header>
+
+      <section>
+        <h2>Lab</h2>
+        <dl class="wu-meta">
+          <dt>Data</dt><dd>CIC-IDS2017, Friday capture (Canadian Institute for Cybersecurity)</dd>
+          <dt>Source</dt><dd><a href="https://www.unb.ca/cic/datasets/ids-2017.html" target="_blank" rel="noopener">CIC-IDS2017 dataset ↗</a></dd>
+          <dt>Category</dt><dd>Network traffic analysis · DDoS</dd>
+          <dt>Tool</dt><dd>Wireshark [version]</dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2>Goal</h2>
+        <p>[What you set out to find, in one or two sentences.]</p>
+      </section>
+
+      <section>
+        <h2>Recon</h2>
+        <p>[Your first look: Statistics → Protocol Hierarchy and Conversations, the top talkers, the time window, anything that stood out. Add a screenshot.]</p>
+      </section>
+
+      <section>
+        <h2>What I tried</h2>
+        <ol>
+          <li>[First filter or view you tried, and why.]</li>
+          <li>[Next one.]</li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>What failed</h2>
+        <p>[Filters or ideas that didn't isolate the attack, and what they showed instead.]</p>
+      </section>
+
+      <section>
+        <h2>What worked (filter)</h2>
+        <p>[Why this filter separates the attack from normal traffic. Add a screenshot.]</p>
+        <pre><code>[your Wireshark display filter]</code></pre>
+      </section>
+
+      <section>
+        <h2>Fix / mitigation</h2>
+        <p>[How a network team would stop or limit this traffic, and how it would be detected.]</p>
+      </section>
+
+      <section>
+        <h2>Takeaway</h2>
+        <p>[The one thing you'll look at first next time you open a capture.]</p>
+      </section>
+
+      <p class="code-link"><a class="mono" href="/#writeups">← All writeups</a></p>
+    </div>
+  </article>
+</main>
+
+<footer class="foot"><div class="wrap">© 2026 Visal Sattar · built and broken in Peshawar</div></footer>
+</body>
+</html>
