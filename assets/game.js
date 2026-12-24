@@ -68,6 +68,23 @@ let seed = 11; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 const load = i => { if (imgs[i]) return; const im = imgs[i] = new Image(); im.decoding = "async"; im.onload = () => { im.ok = true; draw(); }; im.src = `/assets/samurai/${DIR}/${String(i * STEP).padStart(2, "0")}.webp`; };
 load(Math.floor(COUNT / 2));   // the middle angle first, the rest once the page is idle
 addEventListener("load", () => { if (!REDUCE && !(navigator.connection && navigator.connection.saveData)) for (let i = 0; i < COUNT; i++) load(i); });
+// the sky cycles sunset -> night -> storm and back: 14 s each, with 4 s blends between them
+const SKIES = [
+  { sky: ["#07040f", "#1c0c2c", "#2a0d2c"], halo: [255, 50, 90, .42], orb: ["#ffa24a", "#f2415a", "#a3123f"], tint: "#ffffff", rain: [.6, 1] },
+  { sky: ["#02030b", "#06102a", "#0d1a3a"], halo: [140, 170, 255, .22], orb: ["#f2f5ff", "#c9d4ef", "#8e9cc4"], tint: "#9fb2ff", rain: [.35, .8] },
+  { sky: ["#040507", "#0f131c", "#1a1f2b"], halo: [140, 160, 200, .08], orb: ["#c9d0de", "#9aa3b6", "#6b7387"], tint: "#a7adbb", rain: [1, 1.7] },
+];
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), blend = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u);
+const css = c => `rgb(${c.map(Math.round)})`;
+function skyAt(t) {
+  if (REDUCE) return { w: [1, 0, 0], ...SKIES[0] };
+  const L = 18, q = (t % (L * 3)) / L, i = Math.floor(q), u = Math.min(1, Math.max(0, (q - i - 14 / 18) / (4 / 18))), j = (i + 1) % 3, e = u * u * (3 - 2 * u);
+  const A = SKIES[i], B = SKIES[j], w = [0, 0, 0]; w[i] += 1 - e; w[j] += e;
+  return { w, sky: A.sky.map((c, k) => css(blend(rgb(c), rgb(B.sky[k]), e))), halo: blend(A.halo, B.halo, e), orb: A.orb.map((c, k) => css(blend(rgb(c), rgb(B.orb[k]), e))),
+    tint: css(blend(rgb(A.tint), rgb(B.tint), e)), rain: blend(A.rain, B.rain, e) };
+}
+const stars = Array.from({ length: 70 }, () => [Math.random(), Math.random() * .55, .4 + Math.random() * 1.2, Math.random() * 6]);
+let boltAt = 0, bolt = null, tinted = [];
 const rain = Array.from({ length: SMALL ? 45 : 90 }, () => [R(), R(), .5 + R() * .8, 10 + R() * 26, .06 + R() * .2]);
 function build() {
   D = Math.min(devicePixelRatio || 1, 2); W = hero.clientWidth; H = hero.clientHeight; cv.width = W * D; cv.height = H * D; seed = 11;
@@ -75,17 +92,32 @@ function build() {
     for (let q = -10; q < w;) { const bw = (26 + R() * 46) * (1 + L * .35), bh = H * (.16 + R() * (.34 - L * .07)); x.fillStyle = ["#1d1236", "#160d2b", "#0e0820"][L]; x.fillRect(q, H - bh, bw - 3, bh);
       for (let yy = H - bh + 8; yy < H - 6; yy += 11 + L * 2) for (let xx = q + 6; xx < q + bw - 10; xx += 10 + L * 2) if (R() < .2) { x.fillStyle = ["#19d9f2", "#ff4fa3", "#ffc46b", "#19d9f2"][Math.floor(R() * 4)]; x.globalAlpha = .25 + R() * .5; x.fillRect(xx, yy, 4 + L, 5 + L); x.globalAlpha = 1; } q += bw; }
     return c; });
+  // one tinted copy of the skyline per sky, so night and storm cool the buildings without touching the sky
+  tinted = SKIES.map(sk => layers.map(c => { if (sk.tint === "#ffffff") return c; const t2 = document.createElement("canvas"); t2.width = c.width; t2.height = c.height; const x = t2.getContext("2d");
+    x.drawImage(c, 0, 0); x.globalCompositeOperation = "multiply"; x.fillStyle = sk.tint; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = "destination-in"; x.drawImage(c, 0, 0); return t2; }));
 }
 function draw(now = performance.now()) {
   if (!W) return; const t = (now - t0) / 1000, k = pos * 2 - 1, wide = W > 900;
   X.setTransform(D, 0, 0, D, 0, 0);
   const cx = wide ? W * .72 : W * .5, size = wide ? Math.min(H * 1.04, W * .62) : Math.min(W * 1.12, H * .66), base = wide ? H : H * .60, cy = base - size * .62;
-  let g = X.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#07040f"); g.addColorStop(.6, "#1c0c2c"); g.addColorStop(1, "#2a0d2c"); X.fillStyle = g; X.fillRect(0, 0, W, H);
-  // sun
-  const sr = size * .41, sx = cx - k * 10, sy = cy; g = X.createRadialGradient(sx, sy, sr * .9, sx, sy, sr * 2.1); g.addColorStop(0, "rgba(255,50,90,.42)"); g.addColorStop(1, "rgba(255,50,90,0)"); X.fillStyle = g; X.fillRect(0, 0, W, H);
-  X.save(); X.beginPath(); X.arc(sx, sy, sr, 0, 7); X.clip(); g = X.createLinearGradient(0, sy - sr, 0, sy + sr); g.addColorStop(0, "#ffa24a"); g.addColorStop(.55, "#f2415a"); g.addColorStop(1, "#a3123f"); X.fillStyle = g; X.fillRect(sx - sr, sy - sr, sr * 2, sr * 2); X.fillStyle = "#1c0c2c";
+  const S = skyAt(t), [wSun, wNight, wStorm] = S.w;
+  let g = X.createLinearGradient(0, 0, 0, H); g.addColorStop(0, S.sky[0]); g.addColorStop(.6, S.sky[1]); g.addColorStop(1, S.sky[2]); X.fillStyle = g; X.fillRect(0, 0, W, H);
+  // stars, at night
+  if (wNight > .01) for (const [x, y, r, ph] of stars) { X.fillStyle = `rgba(220,230,255,${wNight * (.35 + .35 * Math.sin(t * 1.3 + ph))})`; X.fillRect(x * W, y * H, r, r); }
+  // sun by day, moon at night; clouds swallow it in the storm
+  const sr = size * .41 * (1 - .42 * (wNight + wStorm)), sx = cx - k * 10, sy = cy - size * .1 * (wNight + wStorm), [hr, hg, hb, ha] = S.halo;
+  g = X.createRadialGradient(sx, sy, sr * .9, sx, sy, sr * 2.1); g.addColorStop(0, `rgba(${hr | 0},${hg | 0},${hb | 0},${ha})`); g.addColorStop(1, `rgba(${hr | 0},${hg | 0},${hb | 0},0)`); X.fillStyle = g; X.fillRect(0, 0, W, H);
+  X.save(); X.globalAlpha = 1 - wStorm * .85; X.beginPath(); X.arc(sx, sy, sr, 0, 7); X.clip(); g = X.createLinearGradient(0, sy - sr, 0, sy + sr); g.addColorStop(0, S.orb[0]); g.addColorStop(.55, S.orb[1]); g.addColorStop(1, S.orb[2]); X.fillStyle = g; X.fillRect(sx - sr, sy - sr, sr * 2, sr * 2);
+  X.globalAlpha *= wSun; X.fillStyle = S.sky[1];   // the retro stripes belong to the sun only
   for (let i = 0; i < 9; i++) { const u = (i + (REDUCE ? 0 : t * .12) % 1) / 9; X.fillRect(sx - sr, sy - sr * .1 + u * sr * 1.1, sr * 2, 1.5 + u * sr * .075); } X.restore();
-  layers.forEach((l, i) => X.drawImage(l, -80 - k * (8 + i * 16), py * (3 + i * 4) + (wide ? 0 : -(H - base) * .92), W + 160, H));
+  // lightning in the storm
+  if (!REDUCE && wStorm > .7 && t > boltAt) { const x0 = W * (.08 + Math.random() * .84), pts = [[x0, 0]]; while (pts[pts.length - 1][1] < H * .5) { const [px, py0] = pts[pts.length - 1]; pts.push([px + (Math.random() - .5) * 60, py0 + 20 + Math.random() * 30]); } bolt = { t, pts }; boltAt = t + 3 + Math.random() * 5; }
+  const strike = bolt ? Math.max(0, 1 - (t - bolt.t) / .45) : 0;
+  if (strike > 0) { X.fillStyle = `rgba(200,215,255,${strike * .28})`; X.fillRect(0, 0, W, H); if (t - bolt.t < .22) { X.strokeStyle = `rgba(235,240,255,${strike})`; X.lineWidth = 2.2; X.beginPath(); bolt.pts.forEach(([x, y], n) => n ? X.lineTo(x, y) : X.moveTo(x, y)); X.stroke(); } }
+  // skyline: the main sky's copy in full, the next one blended over it (two half-opaque copies would let the sky show through)
+  const order = [0, 1, 2].filter(n => S.w[n] > .01 && tinted[n]).sort((m, n) => S.w[n] - S.w[m]);
+  order.forEach((s2, n) => { X.globalAlpha = n ? S.w[s2] : 1; tinted[s2].forEach((l, i) => X.drawImage(l, -80 - k * (8 + i * 16), py * (3 + i * 4) + (wide ? 0 : -(H - base) * .92), W + 160, H)); });
+  X.globalAlpha = 1;
   if (!wide) { X.fillStyle = "#0e0820"; X.fillRect(0, base, W, H - base); }
   // samurai: nearest loaded angle
   const want = Math.round(pos * (COUNT - 1)); let im = null, idx = 0; for (let d = 0; d < COUNT && !im; d++) for (const j of [want - d, want + d]) if (!im && imgs[j] && imgs[j].ok) { im = imgs[j]; idx = j; }
@@ -111,7 +143,7 @@ function draw(now = performance.now()) {
     X.restore();
   }
   if (flash > 0) { X.fillStyle = `rgba(255,43,78,${flash * .4})`; X.fillRect(0, 0, W, H); }
-  if (!REDUCE) { X.lineWidth = 1.1; for (const [x, y, v, l, a] of rain) { const q = ((y + t * v) % 1) * (H + 60) - 40, z = ((x - k * .02) % 1 + 1) % 1 * (W + 80) - q * .1; X.strokeStyle = `rgba(170,235,255,${a})`; X.beginPath(); X.moveTo(z, q); X.lineTo(z - l * .1, q + l); X.stroke(); } }
+  if (!REDUCE) { X.lineWidth = 1.1; const [rn, ra] = S.rain, nDrops = Math.round(rain.length * rn); for (const [x, y, v, l, a0] of rain.slice(0, nDrops)) { const a = Math.min(.6, a0 * ra); const q = ((y + t * v) % 1) * (H + 60) - 40, z = ((x - k * .02) % 1 + 1) % 1 * (W + 80) - q * .1; X.strokeStyle = `rgba(170,235,255,${a})`; X.beginPath(); X.moveTo(z, q); X.lineTo(z - l * .1, q + l); X.stroke(); } }
   // keep the words readable
   if (wide) { g = X.createLinearGradient(0, 0, W * .62, 0); g.addColorStop(0, "rgba(7,4,15,.94)"); g.addColorStop(.6, "rgba(7,4,15,.66)"); g.addColorStop(1, "rgba(7,4,15,0)"); X.fillStyle = g; X.fillRect(0, 0, W * .62, H); }
   g = X.createLinearGradient(0, H * (wide ? .8 : .36), 0, H * (wide ? 1 : .62)); g.addColorStop(0, "rgba(11,6,24,0)"); g.addColorStop(1, "rgba(11,6,24,1)"); X.fillStyle = g; X.fillRect(0, H * (wide ? .8 : .36), W, H);
