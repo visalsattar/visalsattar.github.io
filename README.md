@@ -31,6 +31,7 @@ assets/samurai/          pre-rendered angles (l for laptops, s for phones)
 assets/media/            underwater clip
 assets/vendor/           trimmed three.js and its license
 assets/fonts/            self-hosted fonts
+assets/Visal_Sattar_CV.pdf  public CV (no phone number; the full one goes to employers directly)
 writeups/_template/      starting point for a new writeup
 favicon.svg, favicon.ico, og-image.png
 ```
