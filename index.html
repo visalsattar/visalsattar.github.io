@@ -268,34 +268,89 @@
 
 <section class="brief" id="brief" aria-label="Short summary for recruiters" hidden>
   <div class="wrap">
-    <h1>Visal Sattar</h1>
-    <p class="b-role">Computer Science Graduate | Cybersecurity | Focused on Offensive Security &amp; AI Red Teaming</p>
-    <p>Open to entry-level security and IT roles: on-site in Pakistan, remote, or relocating abroad. Based in Peshawar.</p>
-    <p class="b-links"><a href="mailto:visalsattar.dev@gmail.com">visalsattar.dev@gmail.com</a><a href="/assets/Visal_Sattar_CV.pdf" download>Download CV ↓</a><a href="https://github.com/visalsattar" target="_blank" rel="noopener">GitHub ↗</a><a href="https://linkedin.com/in/visalsattar" target="_blank" rel="noopener">LinkedIn ↗</a></p>
-    <h2>Main project: AI-based intrusion detection system</h2>
-    <p>Final-year project, Jan 2025 to Oct 2026 (submitted May 2026). Sole developer on a three-person team; my teammates wrote the thesis document.</p>
-    <ul>
-      <li>Built a live pipeline that captures traffic with Scapy, rebuilds 78 flow features, scores them with a Random Forest and an Autoencoder, and sends alerts to a React dashboard.</li>
-      <li>Random Forest reached 99.50% F1 on a held-out CICIDS2017 split of 45,149 flows. DDoS traffic only.</li>
-      <li>Found and fixed three feature-extractor mismatches, which raised recall on replayed CIC traffic from 52% to 99.4%. This shows the live features match the training data, not that the system catches new attacks.</li>
-      <li>The models missed a real flood from my phone, so I added a connection-rate rule that caught it within 1 second.</li>
-      <li>Wrote 222 automated pytest tests.</li>
+    <header class="b-card b-head">
+      <p class="b-label">Recruiter view · the short version</p>
+      <h1>Visal Sattar</h1>
+      <p class="b-role">Computer Science Graduate | Cybersecurity | Focused on Offensive Security &amp; AI Red Teaming</p>
+      <p class="b-meta"><span>Peshawar, Pakistan</span><span>Open to entry-level security and IT roles: on-site in Pakistan, remote, or relocating abroad</span></p>
+      <p class="b-links"><a class="btn" href="/assets/Visal_Sattar_CV.pdf" download>Download CV ↓</a><a class="btn ghost" href="mailto:visalsattar.dev@gmail.com">visalsattar.dev@gmail.com</a><a class="btn ghost" href="https://github.com/visalsattar" target="_blank" rel="noopener">GitHub ↗</a><a class="btn ghost" href="https://linkedin.com/in/visalsattar" target="_blank" rel="noopener">LinkedIn ↗</a></p>
+    </header>
+
+    <ul class="b-stats" aria-label="Key results from the intrusion detection system">
+      <li><b>99.50%</b>Random Forest F1 on a held-out CICIDS2017 split (DDoS only)</li>
+      <li><b>99.4%</b>recall at 100% precision on replayed CIC traffic, up from 52%</li>
+      <li><b>&lt;1 s</b>for the rate rule to catch a real flood the models missed</li>
+      <li><b>222</b>automated pytest tests</li>
     </ul>
-    <p><a href="https://github.com/visalsattar/AI-Based-Intrusion-Detection-System-for-Real-Time-Threat-Detection" target="_blank" rel="noopener">Read the code ↗</a></p>
-    <h2>Other work</h2>
-    <ul>
-      <li><b>Underwater trash detection</b>, Feb to Dec 2024. Fine-tuned YOLOv8s on the TrashCan dataset (0.712 box mAP@50) and served it with Flask. <a href="https://github.com/visalsattar/Underwater_Trash_Detection_with_YOLOv8" target="_blank" rel="noopener">Read the code ↗</a></li>
-      <li><b>Web Development &amp; Database Intern</b>, Bureau of Agriculture Information KP, Jun to Dec 2023. Built intranet pages, SQL schemas for internal reports and a time-tracking tool.</li>
-    </ul>
-    <h2>Education and certifications</h2>
-    <ul>
-      <li><b>BS Computer Science</b>, The University of Agriculture, Peshawar, 2022 to 2026</li>
-      <li><b>Google Cybersecurity Professional Certificate</b>, completed May 2026. <a href="https://www.credly.com/go/uoRYycZS" target="_blank" rel="noopener">Verify on Credly ↗</a></li>
-      <li><b>CompTIA Security+</b>, in progress, exam planned for early 2027</li>
-    </ul>
-    <h2>Tools</h2>
-    <p>Python, Scapy, Npcap, traffic analysis, TCP/IP, Linux, PowerShell, Docker, Flask, Redis, React, Git</p>
-    <p><button type="button" class="btn" id="gameBtn">Back to the game</button></p>
+
+    <article class="b-card">
+      <p class="b-label">Main project</p>
+      <h2>AI-based intrusion detection system</h2>
+      <p class="b-when">Final-year project · Jan 2025 to Oct 2026 · submitted May 2026</p>
+      <p>Sole developer on a three-person team (227 commits); my teammates wrote the thesis document.</p>
+      <ul>
+        <li>Built a live pipeline that captures traffic with Scapy, rebuilds 78 flow features, scores them with a Random Forest and an Autoencoder, and sends alerts to a React dashboard.</li>
+        <li>Found and fixed three feature-extractor mismatches, which raised recall on replayed CIC traffic from 52% to 99.4%. This shows the live features match the training data, not that the system catches new attacks.</li>
+        <li>The models missed a real flood from my phone, so I added a connection-rate rule that caught it within 1 second.</li>
+        <li>Unconfirmed anomaly alerts are capped at MEDIUM so they can never trigger blocking.</li>
+      </ul>
+      <p class="b-chips"><span>Python</span><span>Scapy</span><span>scikit-learn</span><span>TensorFlow/Keras</span><span>Flask</span><span>Redis Streams</span><span>Socket.IO</span><span>React</span><span>Docker Compose</span></p>
+      <p><a href="https://github.com/visalsattar/AI-Based-Intrusion-Detection-System-for-Real-Time-Threat-Detection" target="_blank" rel="noopener">Read the code ↗</a></p>
+    </article>
+
+    <div class="b-two">
+      <article class="b-card">
+        <p class="b-label">Side project</p>
+        <h2>Underwater trash detection</h2>
+        <p class="b-when">Personal project · Feb to Dec 2024</p>
+        <ul>
+          <li>Fine-tuned YOLOv8s-seg on the TrashCan dataset (22 classes), reaching 0.712 box mAP@50 and 0.690 mask mAP@50 after a 10-epoch baseline run.</li>
+          <li>Served it through a Flask app with filename sanitisation and a file-type allowlist.</li>
+        </ul>
+        <p class="b-chips"><span>Python</span><span>YOLOv8</span><span>PyTorch</span><span>OpenCV</span><span>Flask</span></p>
+        <p><a href="https://github.com/visalsattar/Underwater_Trash_Detection_with_YOLOv8" target="_blank" rel="noopener">Read the code ↗</a></p>
+      </article>
+      <article class="b-card">
+        <p class="b-label">Experience</p>
+        <h2>Web Development &amp; Database Intern</h2>
+        <p class="b-when">Bureau of Agriculture Information KP · Jun to Dec 2023</p>
+        <ul>
+          <li>Built responsive intranet pages in HTML, CSS, JavaScript and Bootstrap so staff could use internal tools on phones and tablets as well as desktops.</li>
+          <li>Designed relational SQL schemas and wrote the queries behind the department's internal reports.</li>
+          <li>Wrote a time-tracking tool in JavaScript that staff used internally.</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="b-two">
+      <article class="b-card">
+        <p class="b-label">Education</p>
+        <h2>BS Computer Science</h2>
+        <p class="b-when">The University of Agriculture, Peshawar · Dec 2022 to Oct 2026</p>
+        <p class="b-label b-sub">Languages</p>
+        <p>English (B2), Urdu (C1), Pashto (native)</p>
+      </article>
+      <article class="b-card">
+        <p class="b-label">Certifications</p>
+        <ul class="b-plain">
+          <li><b>Google Cybersecurity Professional Certificate</b>Completed May 2026 · <a href="https://www.credly.com/go/uoRYycZS" target="_blank" rel="noopener">Verify on Credly ↗</a></li>
+          <li><b>CompTIA Security+</b>In progress, exam planned for early 2027</li>
+        </ul>
+      </article>
+    </div>
+
+    <article class="b-card">
+      <p class="b-label">Skills</p>
+      <dl class="b-skills">
+        <div><dt>Security &amp; networking</dt><dd><p class="b-chips"><span>Network traffic analysis</span><span>Intrusion detection</span><span>Packet capture</span><span>TCP/IP</span><span>Scapy</span><span>Npcap</span><span>GeoIP and AbuseIPDB enrichment</span></p></dd></div>
+        <div><dt>Systems &amp; tools</dt><dd><p class="b-chips"><span>Linux</span><span>Windows</span><span>PowerShell</span><span>Docker</span><span>Docker Compose</span><span>Git/GitHub</span></p></dd></div>
+        <div><dt>Programming</dt><dd><p class="b-chips"><span>Python</span><span>SQL</span><span>JavaScript</span></p></dd></div>
+        <div><dt>Machine learning</dt><dd><p class="b-chips"><span>scikit-learn</span><span>TensorFlow/Keras</span><span>Random Forest</span><span>Autoencoder</span><span>YOLOv8</span><span>PyTorch</span></p></dd></div>
+        <div><dt>Backend &amp; web</dt><dd><p class="b-chips"><span>Flask</span><span>Redis Streams</span><span>Socket.IO</span><span>React</span><span>HTML/CSS</span><span>Bootstrap</span></p></dd></div>
+      </dl>
+    </article>
+
+    <p class="b-back"><button type="button" class="btn ghost" id="gameBtn">← Back to the game</button></p>
   </div>
 </section>
 
