@@ -295,6 +295,9 @@ h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:
 .b-tabs{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:22px -8px 0;padding:10px 8px;background:rgba(11,6,24,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .b-tabs a{font:600 13px/1 var(--f-mono);color:var(--muted);text-decoration:none;padding:9px 12px;border-radius:999px;border:1px solid transparent}
 .b-tabs a:hover,.b-tabs a[aria-current]{color:var(--fg);border-color:var(--line);background:var(--panel-2)}.b-tabs a[aria-current]{color:var(--cyan);border-color:var(--cyan)}
+.b-langs{margin:12px 0 0;color:var(--muted)}
+.b-tablinks{display:flex;flex-wrap:wrap;gap:4px 6px}
+@media (max-width:640px){.b-tablinks{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.b-tablinks::-webkit-scrollbar{display:none}.b-tablinks a{white-space:nowrap}.b-filter{margin-left:0}}
 .b-filter{margin-left:auto;display:inline-flex;align-items:center;gap:8px;max-width:100%;font-size:13px;color:var(--bg);background:var(--gold);border-radius:999px;padding:5px 6px 5px 12px}
 .b-filter-text{overflow:hidden;text-overflow:ellipsis}
 .b-clear{font:700 13px/1 var(--f-mono);color:var(--bg);background:rgba(11,6,24,.15);border:0;border-radius:50%;width:26px;height:26px;cursor:pointer}

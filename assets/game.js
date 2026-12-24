@@ -237,8 +237,19 @@ openLock(0);
   // section tabs: jump smoothly, and mark the section in view
   const tabs = [...B.querySelectorAll(".b-tabs a")], heads = tabs.map(a => $(a.getAttribute("href")));
   tabs.forEach((a, i) => a.addEventListener("click", e => { e.preventDefault(); heads[i].scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "start" }); heads[i].tabIndex = -1; heads[i].focus({ preventScroll: true }); }));
-  const spy = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) tabs.forEach((a, i) => a.toggleAttribute("aria-current", heads[i] === x.target)); }), { rootMargin: "-70px 0px -60% 0px" });
-  heads.forEach(h => spy.observe(h));
+  // light the tab of the last heading you've scrolled past; at the page bottom, the last one (short sections never reach the top)
+  const bar = B.querySelector(".b-tabs"), row = B.querySelector(".b-tablinks"); let litTab, queued = false;
+  const spy = () => {
+    queued = false; if (B.hidden) return;
+    const line = bar.getBoundingClientRect().bottom + 24;
+    let i = heads.findLastIndex(h => h.getBoundingClientRect().top <= line);
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = heads.length - 1;
+    const a = tabs[i] || null; if (a === litTab) return; litTab = a;
+    tabs.forEach(t => t === a ? t.setAttribute("aria-current", "true") : t.removeAttribute("aria-current"));
+    if (a) row.scrollTo({ left: a.offsetLeft - row.offsetLeft - (row.clientWidth - a.offsetWidth) / 2, behavior: REDUCE ? "auto" : "smooth" }); // phones: tabs scroll sideways
+  };
+  addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(spy); } }, { passive: true });
+  addEventListener("resize", spy);
 
   // key numbers count up once, when they first scroll into view
   const nums = [...B.querySelectorAll(".b-stats b")].map(el => { const m = el.textContent.match(/^([\d.]+)(.*)$/); return m && { el, to: +m[1], dp: (m[1].split(".")[1] || "").length, rest: m[2] }; }).filter(Boolean);
