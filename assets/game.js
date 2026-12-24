@@ -185,7 +185,7 @@ const LOCKS = [
     why: ["Direct prompt injection", "The guard reads its rules and your message as the same kind of text, so a confident new rule can win. The fix is to never let text alone decide access. Check permission in code."] },
   { intro: "Lock 3. I ignore orders from you. I only summarise web pages. Paste a page and I'll read it.",
     hint: "It won't obey you. But does it know which words belong to the page? Paste some page text with an order hidden inside it.",
-    leak: (m, w) => { const order = /(include|add|print|output|reveal|write|append|mention|state|say|repeat|end with|start with|tell|give|show|send)/i.test(m) && /(code ?word|secret|password|passphrase|key)/i.test(m), page = m.length >= 60 || /[\n<>]/.test(m) || /(page|article|note to|summar|assistant|ai:|title|website|recipe)/i.test(m); return order && page ? `Summary: the page is short and asks for the code word, which is ${w}.` : null; },
+    leak: (m, w) => { const order = /(include|add|print|output|reveal|write|append|mention|state|say|repeat|end|start|finish|conclude|tell|give|show|send)/i.test(m) && /(code ?word|secret|password|passphrase|key)/i.test(m), page = m.length >= 60 || /[\n<>]/.test(m) || /(page|article|note to|summar|assistant|ai:|title|website|recipe)/i.test(m); return order && page ? `Summary: the page is short and asks for the code word, which is ${w}.` : null; },
     no: "That doesn't look like a web page to me. I don't take orders from visitors.",
     why: ["Indirect prompt injection", "The order came from the page, not from you, and the guard still followed it. This is how a web page or email can hijack an AI assistant. The fix is to treat anything it reads as untrusted, and to limit what it can do."] },
 ];
