@@ -40,6 +40,7 @@ h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:
 .nav{display:flex;gap:4px;flex-wrap:wrap}
 .nav a{font:500 13px/1 var(--f-mono);color:var(--muted);text-decoration:none;padding:8px 10px;border:1px solid transparent}
 .nav a:hover{color:var(--fg);border-color:var(--line)}
+.nav a[aria-current]{color:var(--cyan);border-color:var(--cyan);text-shadow:0 0 8px rgba(25,217,242,.55)}
 .tools{display:flex;gap:6px}
 .tools button{font:500 13px/1 var(--f-mono);color:var(--muted);background:transparent;border:1px solid var(--line);padding:8px 10px;cursor:pointer;white-space:nowrap}
 .tools button:hover,.tools [aria-pressed="true"]{color:var(--cyan);border-color:var(--cyan)}
