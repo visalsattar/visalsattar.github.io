@@ -29,7 +29,7 @@ assets/site.js           terminal and IDS demo
 assets/game.js           AI guard, badges, sound, recruiter view
 assets/scenes.js         all pixel art scenes
 assets/theme.js          day and night, runs before the page is drawn
-assets/media/            page wallpaper for day and night, and a still picture of the room for visitors without JavaScript
+assets/media/            page wallpaper and footer pictures for day and night, and a still picture of the room for visitors without JavaScript
 assets/fonts/            self-hosted fonts
 assets/Visal_Sattar_CV.pdf  public CV (no phone number; the full one goes to employers directly)
 writeups/_template/      starting point for a new writeup
