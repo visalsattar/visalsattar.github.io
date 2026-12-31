@@ -390,10 +390,15 @@ document.querySelector("#windowBtn").addEventListener("click", () => {
   birds = reduce.matches ? clock - 2.5 : clock; if (reduce.matches) { still(); setTimeout(() => { birds = -9; still(); }, 3000); } dispatchEvent(new CustomEvent("found", { detail: "city" }));
 });
 // three quick taps anywhere on the room open the window page
-let taps = 0, tapped = 0;
-cv.parentElement.addEventListener("click", e => {
-  taps = e.timeStamp - tapped < 800 ? taps + 1 : 1; tapped = e.timeStamp;
-  if (taps === 3) { taps = 0; location.href = "/window/"; }   // back to 0, because Back can bring this page back as it was
-});
+const room = cv.parentElement; let taps = 0, tapped = 0;
+const tap = e => {
+  if (!e.isPrimary && e.type === "pointerup" || room.classList.contains("opening")) return;   // more taps while it opens would start the load again
+  taps = e.timeStamp - tapped < 1200 ? taps + 1 : 1; tapped = e.timeStamp;
+  if (taps === 1) fetch("/window/").catch(() => {});   // gets the page ready, so the third tap opens it faster
+  if (taps === 3) { room.classList.add("opening"); location.href = "/window/"; }
+};
+room.addEventListener("pointerup", tap);   // not click: phones drop some clicks when taps are fast
+room.addEventListener("click", e => { if (!e.detail) tap(e); });   // the keyboard
+addEventListener("pageshow", () => { taps = 0; room.classList.remove("opening"); });   // Back can bring this page back as it was
 window.roomAt = t => { clock = t; still(); };   // lets a test or a picture export ask for one exact moment
 })();
