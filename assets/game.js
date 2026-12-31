@@ -5,18 +5,27 @@ const $ = s => document.querySelector(s), root = document.documentElement;
 const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
-/* ---------- sound: rain on the window and somebody typing, made in the browser, off until asked for ---------- */
+/* ---------- sound: a slow lo-fi piano piece written for this site, played by the browser, off until asked for ---------- */
 let ac = null, bus = null;
 const soundBtn = $("#soundBtn"), vol = $("#vol");
-vol.value = store.get("volume") ?? 50;
-function ambience() {
-  const rate = ac.sampleRate, len = rate * 24, fade = rate / 2, raw = new Float32Array(len + fade); let last = 0;
-  for (let i = 0; i < raw.length; i++) { last = last * .97 + (Math.random() * 2 - 1) * .03; raw[i] = last * .25 + (Math.random() < .0004 ? Math.random() * .06 : 0); }
-  const key = (at, loud) => { const f = 130 + Math.random() * 70; for (let i = 0, n = rate * .09, s = Math.floor(at * rate); i < n; i++) { const t = i / rate; raw[s + i] += loud * ((Math.random() * 2 - 1) * Math.exp(-t / .004) + .7 * Math.sin(2 * Math.PI * f * t) * Math.exp(-t / .016)); } };
-  // a few words, then a pause to think; the typing stays clear of the loop seam
-  for (let t = 1; t < 21;) { for (let w = 2 + Math.random() * 4; w > 0; w--) { for (let k = 3 + Math.random() * 5; k > 0 && t < 23; k--) { const v = .1 + Math.random() * .08; key(t, v); key(t + .07, v * .35); t += .1 + Math.random() * .11; } t += .15 + Math.random() * .25; } t += 1.5 + Math.random() * 2.5; }
-  const b = ac.createBuffer(1, len, rate), d = b.getChannelData(0); d.set(raw.subarray(0, len));
-  for (let i = 0; i < fade; i++) { const u = i / fade; d[i] = raw[i] * Math.sqrt(u) + raw[len + i] * Math.sqrt(1 - u); }   // hide the loop seam
+vol.value = store.get("volume") ?? 40;
+// one minute of music, drawn once and then looped; the low sample rate keeps that quick, and nothing above 2 kHz is heard anyway
+const CHORDS = [[48, 55, 64, 71], [47, 55, 62, 67], [52, 55, 59, 66], [50, 57, 62, 66], [48, 55, 64, 71], [45, 55, 60, 64], [43, 55, 59, 66], [50, 55, 57, 64]];   // one a bar, bass note first
+const TUNE = [[1, 71], [2, 74], [3.5, 76], [6, 74], [9, 71], [10, 67], [11.5, 69], [14, 66], [17, 71], [18, 74], [19.5, 79], [22, 76], [25, 74], [26, 71], [28, 69], [30.5, 67],
+  [33, 76], [34.5, 74], [36, 71], [41, 74], [42, 78], [43.5, 76], [46, 69], [49, 79], [50.5, 76], [52, 72], [57, 71], [58, 69], [59.5, 66], [62, 67]];   // [beat, note]
+async function music() {
+  const rate = 16000, beat = .9, len = Math.round(64 * beat * rate), tail = rate * 6, o = new OfflineAudioContext(1, len + tail, rate);
+  const mix = o.createGain(), room = o.createConvolver(), wet = o.createGain(), ir = o.createBuffer(1, rate * 1.8, rate), d = ir.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / rate / .45);
+  room.buffer = ir; wet.gain.value = .5; mix.connect(o.destination); mix.connect(room).connect(wet).connect(o.destination);
+  const tone = (at, hz, v, fall, to = hz) => { const s = o.createOscillator(), a = o.createGain(); s.frequency.setValueAtTime(hz, at); if (to !== hz) s.frequency.exponentialRampToValueAtTime(to, at + .09); a.gain.setValueAtTime(0, at); a.gain.linearRampToValueAtTime(v, at + .012); a.gain.setTargetAtTime(0, at + .012, fall); s.connect(a).connect(mix); s.start(at); s.stop(at + fall * 6); };
+  const piano = (at, note, v) => { const hz = 440 * 2 ** ((note - 69) / 12); tone(at, hz, v, .75); tone(at, hz * 2, v * .22, .35); tone(at, hz * 3, v * .07, .16); };
+  for (let bar = 0; bar < 16; bar++) CHORDS[bar % 8].forEach((n, i) => piano((bar * 4 + i * .12) * beat, n, i ? .13 : .24));
+  for (const [b, n] of TUNE) piano(b * beat + .02, n, .2);
+  for (let b = 0; b < 64; b++) tone(b * beat, 120, b % 2 ? .13 : .22, .09, 58);   // the soft low beat
+  const all = (await o.startRendering()).getChannelData(0), b = ac.createBuffer(1, len, rate), out = b.getChannelData(0); let top = 0;
+  for (let i = 0; i < len; i++) { out[i] = all[i] + (i < tail ? all[len + i] : 0); top = Math.max(top, Math.abs(out[i])); }   // the last notes ring on over the start, so the loop has no seam
+  for (let i = 0; i < len; i++) out[i] *= .5 / top;
   return b;
 }
 const loud = () => soundBtn.getAttribute("aria-pressed") === "true";
@@ -24,7 +33,7 @@ const level = () => { if (ac) bus.gain.setTargetAtTime(loud() ? (vol.value / 100
 function sound(on) {
   if (on && !ac) {
     ac = new (window.AudioContext || window.webkitAudioContext)(); bus = ac.createGain(); bus.gain.value = 0; bus.connect(ac.destination);
-    const n = ac.createBufferSource(), f = ac.createBiquadFilter(); n.buffer = ambience(); n.loop = true; f.type = "lowpass"; f.frequency.value = 1800; n.connect(f).connect(bus); n.start();
+    const n = ac.createBufferSource(), f = ac.createBiquadFilter(); n.loop = true; f.type = "lowpass"; f.frequency.value = 1800; n.connect(f).connect(bus); music().then(b => { n.buffer = b; n.start(); });
   }
   if (ac) ac.resume();
   soundBtn.setAttribute("aria-pressed", on); level();
