@@ -7,8 +7,8 @@
 <title>Visal Sattar Security</title>
 <meta name="description" content="Visal Sattar: computer science graduate building network security tools, working toward offensive security and AI red teaming.">
 <link rel="canonical" href="https://visalsattar.github.io/">
-<meta name="theme-color" content="#f5f8f6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#161f2a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fcf4e6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a2133" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.svg?v=8ce68b35" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico?v=bf2e15e7" sizes="48x48">
 <meta property="og:type" content="website">
@@ -26,7 +26,7 @@
 <link rel="preload" href="/assets/fonts/jersey-10.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/assets/theme.js?v=201ce188"></script>
-<link rel="stylesheet" href="/assets/site.css?v=4d6ebf17">
+<link rel="stylesheet" href="/assets/site.css?v=45f238c6">
 <!-- recruiter? the terminal answers questions. hacker? there's more than one file in that directory. -->
 </head>
 <body>
@@ -94,17 +94,22 @@
 
   <section class="sec" id="ids">
     <div class="wrap">
+      <div class="ids-top">
+        <div>
       <div class="sec-head">
         <h2>Defend the network</h2>
         <p>My main project: a real-time pipeline that captures live traffic, scores each flow with machine-learning models trained on CICIDS2017, and pushes enriched alerts to a dashboard. I was the sole developer on a three-person team; my teammates wrote the thesis document.</p>
         <p class="when">Final-year project, Jan 2025 to Oct 2026. Submitted May 2026, with validation continuing after that.</p>
         <p class="needs-js">Each room below is one step. Run a test and watch the lights turn on as the traffic moves from Capture to Dashboard.</p>
       </div>
-      <div class="ids">
         <div class="scen needs-js" role="group" aria-label="Choose a test">
           <button type="button" id="runReplay" aria-pressed="false">Replay CIC's Friday pcap<small>traffic the models were trained on</small></button>
           <button type="button" id="runFlood" aria-pressed="false">Live flood from my phone<small>traffic they never saw</small></button>
         </div>
+        </div>
+        <div class="log needs-js" id="log" tabindex="0" role="region" aria-label="Test log">Press a test to see it run here, line by line: what gets captured, what each detector decides and what reaches the dashboard.</div>
+      </div>
+      <div class="ids">
         <div class="pipe">
           <div class="node" id="n-cap"><canvas data-scene="cap" aria-hidden="true"></canvas><p><b>Capture</b>Scapy + Npcap on the Windows host</p></div>
           <div class="arrow" id="a1"></div>
@@ -119,7 +124,6 @@
           <div class="node" id="n-dash"><canvas data-scene="dash" aria-hidden="true"></canvas><p><b>Dashboard</b>Redis Streams, Socket.IO, GeoIP, AbuseIPDB</p></div>
         </div>
         <div>
-          <div class="log needs-js" id="log" tabindex="0" role="region" aria-label="Test log">Pick a test above.</div>
           <p class="sr-only" id="idsStatus" aria-live="polite"></p>
           <div class="facts">
             <div class="fact"><span class="n">99.50%</span><p><strong>Random Forest F1</strong> on a held-out CICIDS2017 split of 45,149 flows. DDoS traffic only.</p></div>
