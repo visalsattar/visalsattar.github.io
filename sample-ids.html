@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Sample: IDS demo</title>
+<script src="/assets/theme.js"></script>
+<link rel="stylesheet" href="/assets/pixel.css">
+<link rel="stylesheet" href="/assets/rooms.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="/sample.html">Visal Sattar</a>
+  <nav aria-label="Sections"><a href="#ids">IDS</a><a href="#projects">Projects</a><a href="#guard">AI guard</a><a href="#writeups">Writeups</a><a href="#path">Path</a><a href="#contact">Contact</a></nav>
+  <button type="button" id="themeBtn"><svg class="sun" viewBox="0 0 12 12" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 3h4v1h1v4H8v1H4V8H3V4h1zM5 0h2v2H5zM5 10h2v2H5zM0 5h2v2H0zM10 5h2v2h-2zM1 1h2v1H1zM1 2h1v1H1zM9 1h2v1H9zM10 2h1v1h-1zM1 10h2v1H1zM1 9h1v1H1zM9 10h2v1H9zM10 9h1v1h-1z"/></svg><svg class="moon" viewBox="0 0 12 12" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 1h3v1H6v1H5v3h1v1h1v1h3V7h1v2h-1v1H9v1H4v-1H3V9H2V8H1V4h1V3h1V2h1z"/></svg></button>
+</header>
+<main class="demo" id="ids">
+  <h1>Defend the network</h1>
+  <p>Each room is one step of my intrusion detection system. Run a test and watch the lights turn on as the traffic moves from Capture to Dashboard.</p>
+  <div class="scen" role="group" aria-label="Choose a test">
+    <button type="button" id="runReplay" aria-pressed="false">Replay CIC's Friday pcap<small>traffic the models were trained on</small></button>
+    <button type="button" id="runFlood" aria-pressed="false">Live flood from my phone<small>traffic they never saw</small></button>
+  </div>
+  <div class="pipe">
+    <div class="node" id="n-cap"><canvas aria-hidden="true"></canvas><p><b>Capture</b>Scapy + Npcap on the Windows host</p></div>
+    <div class="arrow" id="a1"></div>
+    <div class="node" id="n-feat"><canvas aria-hidden="true"></canvas><p><b>Features</b>78 CICFlowMeter flow features</p></div>
+    <div class="arrow fan" id="a2"></div>
+    <div class="det">
+      <div class="node" id="n-rf"><canvas aria-hidden="true"></canvas><p><b>Random Forest</b>known attack patterns</p></div>
+      <div class="node" id="n-ae"><canvas aria-hidden="true"></canvas><p><b>Autoencoder</b>anomaly score</p></div>
+      <div class="node" id="n-rule"><canvas aria-hidden="true"></canvas><p><b>Rate rule</b>connections per second</p></div>
+    </div>
+    <div class="arrow fan" id="a3"></div>
+    <div class="node" id="n-dash"><canvas aria-hidden="true"></canvas><p><b>Dashboard</b>Redis Streams, Socket.IO, GeoIP, AbuseIPDB</p></div>
+  </div>
+  <div class="log" id="log" tabindex="0" role="region" aria-label="Test log">Pick a test above.</div>
+  <p class="sr" id="idsStatus" role="status"></p>
+</main>
+<script src="/assets/rooms.js"></script>
+</body>
+</html>
