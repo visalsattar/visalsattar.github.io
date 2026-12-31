@@ -1,6 +1,7 @@
 const $ = s => document.querySelector(s);
 // game.js listens for this to hand out badges
 const found = id => dispatchEvent(new CustomEvent("found", { detail: id }));
+const step = Math.min(7, Math.max(1, Math.round(typeof STEP === "undefined" ? 1 : STEP) || 1)), steps = [...document.querySelectorAll(".path li")];   // STEP comes from /step.js
 const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- terminal ---------- */
@@ -11,7 +12,7 @@ const CMDS = {
   whoami: () => ["Visal Sattar. CS graduate (BS, 2026), Peshawar.","I build network security tools and test where they break.","Looking for an entry-level security role.","Working toward offensive security and AI red teaming."],
   projects: () => [["h","[1] AI-based intrusion detection"],"    live capture, Random Forest + Autoencoder, 99.50% F1 (DDoS)",["h","[2] Underwater trash detection"],"    YOLOv8s segmentation, 0.712 box mAP@50",["h","[3] DecodeLabs internship projects"],"    phishing triage, Caesar cipher cracker, password checker","scroll down to run the IDS demo."],
   certs: () => ["Google Cybersecurity Professional Certificate  [done, May 2026]","CompTIA Security+                             [in progress, early 2027]"],
-  path: () => ["foundations  [done]","web hacking  [now]","-> certification -> AI red teaming","-> real-world proof -> offensive security"],
+  path: () => steps.map((li, i) => li.querySelector("b").textContent + (i < step - 1 ? "  [done]" : i === step - 1 ? "  [now]" : "")),
   contact: () => ["email     visalsattar.dev@gmail.com","github    github.com/visalsattar","linkedin  linkedin.com/in/visalsattar"],
   ls: a => a === "-a" || a === "-la" ? ["about.txt  projects/  writeups/  .flag.b64"] : ["about.txt  projects/  writeups/"],
   cat: a => a === ".flag.b64" ? (found("flag"), [FLAG_B64, ["h","decode it, then send it to me."]])
@@ -106,6 +107,8 @@ $("#copyMail").addEventListener("click", async e => {
 /* ---------- quest map: the line fills when the map first comes into view ---------- */
 {
   const p = $(".path"); p.classList.add("wait");
+  steps.forEach((li, i) => { li.classList.toggle("done", i < step - 1); if (i === step - 1) { li.classList.add("now"); li.setAttribute("aria-current", "step"); } });
+  p.style.setProperty("--done", Math.min(100, (step - .5) / 6 * 100) + "%"); p.style.setProperty("--walk", 1 + step * 1.5 + "s");
   const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); p.classList.remove("wait"); } }, { threshold: .3 }); io.observe(p);
 }
 

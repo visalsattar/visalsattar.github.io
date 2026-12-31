@@ -267,15 +267,15 @@ const ART = {
   fg(t) {
     r(c - 42, F - 13, 34, 3, "woodD"); r(c - 41, F - 16, 16, 4, "paper"); r(c - 24, F - 16, 16, 4, "paper"); r(c - 25, F - 15, 1, 4, "paperS"); const k = t % 9; for (let i = 0; i < 2; i++) { r(c - 39, F - 15 + i * 2, clamp(k * 3 - i * 12, 0, 11), 1, "metal"); r(c - 22, F - 15 + i * 2, clamp(k * 3 - 24 - i * 12, 0, 11), 1, "metal"); } r(c - 6, F - 11, 9, 1, "yellow"); r(c + 3, F - 11, 1, 1, "ink"); cat(c + 5, F - 10, 1, "nap", t);
   } },
-  // the quest: six flags on the way up, one for each step in the list below it. The first time the map is in view, the walk to the current step plays once. Moving on a step: change NOW, and .now and the line width in the page
-  path: { min: [200, 74], NOW: 1, bg() {
+  // the quest: six flags on the way up, one for each step in the list below it. The first time the map is in view, the walk to the current step plays once. The step comes from /step.js
+  path: { min: [200, 74], bg() {
     bands(["sky1", "sky2", "sky3", "sky4"], H * .8); orb(Math.round(W * .06) + 8, 15);
     for (let x = 0; x < W; x++) { const y = Math.round(H * .5 - x / W * 12 - Math.sin(x * .05) * 5 - Math.sin(x * .021 + 2) * 6); r(x, y, 1, H, "far"); } for (let x = 0; x < W; x++) { const y = hill(x); r(x, y, 1, H, "leaf"); r(x, y, 1, 2, "leafL"); if (x % 4 < 3) r(x, y + 5, 1, 3, "floorL"); if (hash(x) > .93) r(x, y + 12 + hash(x, 2) * 8, 2, 1, "leafL"); }
     for (let i = 0; i < 6; i++) { const x = Math.round(W * (i + .9) / 6), y = hill(x); r(x, y - 7, 2, 8, "woodD"); r(x - 4, y - 14, 10, 6, "rug"); r(x - 3, y - 18, 8, 5, "rugL"); r(x - 1, y - 21, 4, 3, "rug"); }
   }, fg(t, s) {
     stars(H * .4, t); clouds(t, H * .5);
     if (s.start === undefined && s.el.getBoundingClientRect().top < innerHeight * .6) s.start = t;
-    const go = reduce.matches ? 99 : s.start === undefined ? 0 : t - s.start, u = clamp((go - .4) / 4, 0, 1), now = ART.path.NOW, end = Math.round(W * now / 6) + 21, x = Math.round(-18 + (end + 18) * u), walk = u > 0 && u < 1;
+    const go = reduce.matches ? 99 : s.start === undefined ? 0 : t - s.start, u = clamp((go - .4) / (1 + step * 1.5), 0, 1), now = step - 1, end = Math.round(W * Math.min(now, 5) / 6) + 21, x = Math.round(-18 + (end + 18) * u), walk = u > 0 && u < 1;
     for (let q = 0; q < x + 8; q++) if (q % 4 < 3) r(q, hill(q) + 5, 1, 3, "yellow");
     for (let i = 0; i < 6; i++) { const f = Math.round(W * i / 6) + 10, y = hill(f), up = clamp((x + 12 - f) / 14, 0, 1), k = i > now ? "metalL" : i === now ? "yellow" : "leafL", top = y - 8 - Math.round(14 * up);
       r(f, y - 22, 1, 23, "dark"); for (let q = 0; q < 11; q++) r(f + 1 + q, top + Math.round(Math.sin(q * .7 - t * 3) * (q / 11)), 1, 7, k);

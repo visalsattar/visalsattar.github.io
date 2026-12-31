@@ -24,6 +24,7 @@ Plain HTML, CSS and JavaScript with no framework and no build step. GitHub Pages
 
 ```
 index.html               the homepage
+step.js                  the step I am on in the quest map
 assets/site.css          shared styles (homepage and writeups)
 assets/site.js           terminal and IDS demo
 assets/game.js           AI guard, badges, sound, recruiter view
@@ -41,6 +42,10 @@ favicon.svg, favicon.ico, og-image.png
 1. Copy `writeups/_template/` to `writeups/<lab-name>/`.
 2. Fill in every `[bracket]`, then delete the `robots` noindex line and set the canonical and `og:url` to the new address.
 3. Add a card for the new page to the Writeups section of the homepage.
+
+## Moving the quest map on
+
+When a step is done, add 1 to the number in `step.js`. The walk, the flags, the labels under the map and the terminal's `path` command all follow it.
 
 ## Running it locally
 
