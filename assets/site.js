@@ -1,7 +1,7 @@
 const $ = s => document.querySelector(s);
 // game.js listens for this to hand out badges
 const found = id => dispatchEvent(new CustomEvent("found", { detail: id }));
-const step = Math.min(7, Math.max(1, Math.round(typeof STEP === "undefined" ? 1 : STEP) || 1)), steps = [...document.querySelectorAll(".path li")];   // STEP comes from /step.js
+let step = PLAN.known()?.step || Math.min(7, Math.max(1, Math.round(typeof STEP === "undefined" ? 1 : STEP) || 1)); const steps = [...document.querySelectorAll(".path li")];   // STEP comes from /step.js, PLAN from plan.js
 const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- terminal ---------- */
@@ -107,8 +107,12 @@ $("#copyMail").addEventListener("click", async e => {
 /* ---------- quest map: the line fills when the map first comes into view ---------- */
 {
   const p = $(".path"); p.classList.add("wait");
-  steps.forEach((li, i) => { li.classList.toggle("done", i < step - 1); if (i === step - 1) { li.classList.add("now"); li.setAttribute("aria-current", "step"); } });
-  p.style.setProperty("--done", Math.min(100, (step - .5) / 6 * 100) + "%"); p.style.setProperty("--walk", 1 + step * 1.5 + "s");
+  const mark = () => {
+    steps.forEach((li, i) => { li.classList.toggle("done", i < step - 1); li.classList.toggle("now", i === step - 1); i === step - 1 ? li.setAttribute("aria-current", "step") : li.removeAttribute("aria-current"); });
+    p.style.setProperty("--done", Math.min(100, (step - .5) / 6 * 100) + "%"); p.style.setProperty("--walk", 1 + step * 1.5 + "s");
+  };
+  mark();
+  PLAN.load(600000).then(q => { if (!q || q.step === step) return; step = q.step; mark(); dispatchEvent(new Event("quest")); }).catch(() => {});   // without GitHub the map shows the last step it knows
   const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); p.classList.remove("wait"); } }, { threshold: .3 }); io.observe(p);
 }
 
