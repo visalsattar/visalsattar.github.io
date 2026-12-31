@@ -71,7 +71,7 @@ function setBrief(on, push = true) {
 }
 const isBrief = () => new URLSearchParams(location.search).has("brief");
 $("#briefBtn").addEventListener("click", e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); setBrief(true); });
-$("#gameBtn").addEventListener("click", () => setBrief(false));
+brief.querySelectorAll("#gameBtn,.b-full").forEach(b => b.addEventListener("click", () => setBrief(false)));
 addEventListener("popstate", () => { if (isBrief() === brief.hidden) setBrief(isBrief(), false); });
 if (isBrief()) setBrief(true, false);
 
@@ -144,17 +144,17 @@ openLock(0);
   addEventListener("keydown", e => { if (e.key === "Escape" && active) setFilter(null); });
 
   // section tabs: jump smoothly, and mark the section in view
-  const tabs = [...B.querySelectorAll(".b-tabs a")], heads = tabs.map(a => $(a.getAttribute("href")));
+  const tabs = [...B.querySelectorAll(".nav a")], heads = tabs.map(a => $(a.getAttribute("href")));
   tabs.forEach((a, i) => a.addEventListener("click", e => { e.preventDefault(); picked = i; spy(); heads[i].scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "start" }); heads[i].tabIndex = -1; heads[i].focus({ preventScroll: true }); }));
   // light the tab of the last heading you've scrolled past; over the last screen the line slides down to the bottom edge, so the short last sections get their turn
-  const bar = B.querySelector(".b-tabs"), row = B.querySelector(".b-tablinks"); let litTab, queued = false, picked = -1;
+  const bar = B.querySelector(".top"), row = B.querySelector(".nav"); let litTab, queued = false, picked = -1;
   const mark = sideMarker(tabs, B);
   // a clicked tab stays lit until the reader scrolls again
   ["wheel", "touchmove", "pointerdown", "keydown"].forEach(t => addEventListener(t, () => { picked = -1; }, { passive: true }));
   const spy = () => {
     queued = false; if (B.hidden) return;
     const top = bar.getBoundingClientRect().bottom + 32, left = document.documentElement.scrollHeight - innerHeight - scrollY;
-    const line = Math.max(top, innerHeight - Math.max(0, left)); // where a tab click parks its heading (h2 scroll-margin-top 84px = 54px bar + 30)
+    const line = Math.max(top, innerHeight - Math.max(0, left)); // where a tab click parks its heading
     const i = picked >= 0 ? picked : heads.findLastIndex(h => h.getBoundingClientRect().top <= line);
     const a = tabs[i] || null; if (a === litTab) return; litTab = a; mark(i);
     tabs.forEach(t => t === a ? t.setAttribute("aria-current", "true") : t.removeAttribute("aria-current"));

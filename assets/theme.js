@@ -10,7 +10,8 @@
   root.dataset.paper = papers[Math.floor(Math.random() * papers.length)];
   try { localStorage.setItem("paper", root.dataset.paper); } catch {}
   addEventListener("DOMContentLoaded", () => {
-    const b = document.querySelector("#themeBtn"), label = () => b.setAttribute("aria-label", root.dataset.theme === "dark" ? "Switch to day" : "Switch to night");
-    b.addEventListener("click", () => { saved = root.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem("theme", saved); } catch {} apply(); label(); }); label();
+    // the full site and the recruiter view each have one
+    const all = document.querySelectorAll("#themeBtn,.theme"), label = () => all.forEach(b => b.setAttribute("aria-label", root.dataset.theme === "dark" ? "Switch to day" : "Switch to night"));
+    all.forEach(b => b.addEventListener("click", () => { saved = root.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem("theme", saved); } catch {} apply(); label(); })); label();
   });
 }
