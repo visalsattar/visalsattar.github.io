@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Finding botnet beaconing in CIC's Friday capture with Wireshark · Visal Sattar Security</title>
+<meta name="description" content="How I used Wireshark to find a Windows machine calling the same outside server every 101 seconds in CIC's Friday capture.">
+<link rel="canonical" href="https://visalsattar.github.io/writeups/cic-friday-botnet-beaconing-wireshark/">
+<meta name="theme-color" content="#fcf4e6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a2133" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg?v=8ce68b35" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=bf2e15e7" sizes="48x48">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Finding botnet beaconing in CIC's Friday capture with Wireshark · Visal Sattar Security">
+<meta property="og:description" content="How I used Wireshark to find a Windows machine calling the same outside server every 101 seconds in CIC's Friday capture.">
+<meta property="og:url" content="https://visalsattar.github.io/writeups/cic-friday-botnet-beaconing-wireshark/">
+<meta property="og:image" content="https://visalsattar.github.io/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<script src="/assets/theme.js?v=52c08ac6"></script>
+<link rel="stylesheet" href="/assets/site.css?v=27d8d0e1">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="prompt" href="/">Visal Sattar</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="/#ids">IDS</a><a href="/#projects">Projects</a><a href="/#guard">AI guard</a><a href="/#writeups">Writeups</a><a href="/#path">Path</a><a href="/#contact">Contact</a>
+    </nav>
+    <div class="tools"><button type="button" class="icon needs-js" id="themeBtn"><svg class="sun" viewBox="0 0 12 12" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 3h4v1h1v4H8v1H4V8H3V4h1zM5 0h2v2H5zM5 10h2v2H5zM0 5h2v2H0zM10 5h2v2h-2zM1 1h2v1H1zM1 2h1v1H1zM9 1h2v1H9zM10 2h1v1h-1zM1 10h2v1H1zM1 9h1v1H1zM9 10h2v1H9zM10 9h1v1h-1z"/></svg><svg class="moon" viewBox="0 0 12 12" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 1h3v1H6v1H5v3h1v1h1v1h3V7h1v2h-1v1H9v1H4v-1H3V9H2V8H1V4h1V3h1V2h1z"/></svg></button></div>
+  </div>
+</header>
+
+<main>
+  <article class="wu">
+    <div class="wrap">
+      <header class="sec-head">
+        <div class="label">Writeup #2 · Traffic analysis · January 2027</div>
+        <h1>Finding botnet beaconing in CIC's Friday capture with Wireshark</h1>
+        <p>In this investigation, I looked at why several Windows machines in CIC's Friday capture keep contacting <code>205.174.165.73</code>. Five internal hosts called port 8080 on that server, and no connection ever opened. I followed one of them, <code>192.168.10.14</code>, and found 17 connection attempts in about 27 minutes, almost all 101 seconds apart. That is a program on a timer, not a person.</p>
+      </header>
+
+      <section>
+        <h2>Lab</h2>
+        <dl class="wu-meta">
+          <dt>Data</dt><dd>CIC-IDS2017, Friday capture (Canadian Institute for Cybersecurity), cut to 15:50 to 16:20 Canadian time</dd>
+          <dt>Source</dt><dd><a href="https://www.unb.ca/cic/datasets/ids-2017.html" target="_blank" rel="noopener">CIC-IDS2017 dataset ↗</a></dd>
+          <dt>Paper</dt><dd>Sharafaldin, Habibi Lashkari and Ghorbani, “Toward Generating a New Intrusion Detection Dataset and Intrusion Traffic Characterization”, ICISSP, Portugal, January 2018</dd>
+          <dt>Category</dt><dd>Network traffic analysis · Botnet beaconing</dd>
+          <dt>Tool</dt><dd>Wireshark</dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2>Goal</h2>
+        <p>I wanted to find out why these hosts keep contacting <code>205.174.165.73</code>, who starts the connections, and whether the timing looks like a person or a program.</p>
+      </section>
+
+      <section>
+        <h2>Recon</h2>
+        <p>I filtered for the server's address, which showed 704 packets. Every connection was started from the inside, by <code>192.168.10.5</code>, <code>.8</code>, <code>.9</code>, <code>.14</code> or <code>.15</code>, and always to port 8080.</p>
+        <p>The server answered with RST, which means nothing was listening on that port. Near the end, from about 1,587 seconds, the firewall <code>172.16.0.1</code> also began to report “Host unreachable”. No connection ever opened.</p>
+        <figure><a href="1-all-traffic.png"><img src="1-all-traffic.png" width="1366" height="720" loading="lazy" alt="Wireshark packet list filtered for 205.174.165.73 and TCP. Internal hosts send SYN packets to port 8080 and each one gets a red RST, ACK row back. The status bar says 704 displayed."></a><figcaption>All traffic with the server: 704 packets. In this part, each SYN to port 8080 gets a RST back.</figcaption></figure>
+      </section>
+
+      <section>
+        <h2>What I tried</h2>
+        <ol>
+          <li>My first idea was that the hosts were infected bots calling a command and control (C2) server that had stopped listening, and that they retried every few seconds.</li>
+          <li>To check the timing, I picked one host, <code>192.168.10.14</code>, and filtered for its SYN packets. I left out repeated SYNs, so each attempt shows only once. That showed 532 packets.</li>
+          <li>Then I added the server's address as the destination, which showed 21.</li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>What failed</h2>
+        <p>“Every few seconds” was wrong. One attempt is three SYNs from the same source port, usually about half a second apart. Those are the retries. The next attempt comes much later, from a new source port.</p>
+        <p>The 532 packets had no destination in the filter, so they were mostly this host's normal web traffic to many servers. The calls to port 8080 were hidden among it.</p>
+        <figure><a href="2-no-destination.png"><img src="2-no-destination.png" width="1920" height="1020" loading="lazy" alt="Wireshark packet list for SYN packets from 192.168.10.14. Only the first row goes to 205.174.165.73 port 8080. The rest go to many servers on ports 443 and 80. The status bar says 532 displayed."></a><figcaption>No destination in the filter: 532 displayed. Only the first row here goes to the server.</figcaption></figure>
+        <p>The 21 packets had 4 extra: firewall error messages (ICMP) that carry a copy of the SYN that failed, so the filter matched the copy. I met the same trap in <a href="/writeups/cic-friday-ddos-wireshark/">my first writeup</a>. There, adding both addresses fixed it. Here it didn't, because the copy inside has the same two addresses.</p>
+        <figure><a href="3-icmp-errors.png"><img src="3-icmp-errors.png" width="1920" height="1020" loading="lazy" alt="Wireshark packet list with source and destination in the filter. 17 rows are SYN packets to port 8080, and 4 rows near the end are ICMP Destination unreachable messages from 172.16.0.1. The status bar says 21 displayed."></a><figcaption>21 displayed: 17 attempts and 4 ICMP errors from the firewall.</figcaption></figure>
+      </section>
+
+      <section>
+        <h2>What worked (filter)</h2>
+        <p>I added <code>!icmp</code>, and exactly 17 attempts were left. The Delta column shows the time since the row before. It says 101 seconds 15 times in a row, and only the last gap is longer, at about 110 seconds. No person clicks a link every 101 seconds for almost half an hour.</p>
+        <pre><code>ip.src == 192.168.10.14 &amp;&amp; ip.dst == 205.174.165.73 &amp;&amp; tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0 &amp;&amp; !tcp.analysis.reused_ports &amp;&amp; !tcp.analysis.retransmission &amp;&amp; !icmp</code></pre>
+        <figure><a href="4-timer.png"><img src="4-timer.png" width="1920" height="1020" loading="lazy" alt="Wireshark packet list with the final filter. All 17 rows go from 192.168.10.14 to 205.174.165.73 port 8080. The Delta column reads about 101 seconds on 15 rows and 109.89 on the last one. The status bar says 17 displayed."></a><figcaption>The final filter: 17 displayed. The Delta column shows the timer.</figcaption></figure>
+        <p>Why would a bot do this? A firewall usually blocks connections coming in, so the attacker can't simply connect to the infected machine. The bot connects out instead. It doesn't know when a new command will be ready, so it keeps asking on a timer. This is called beaconing.</p>
+        <p>The packets show the timer, the port and the refused connections. They don't show which malware it was or how it got there, because no data was exchanged. That part comes from the <a href="https://www.unb.ca/cic/datasets/ids-2017.html" target="_blank" rel="noopener">dataset page ↗</a>, which lists the Ares botnet on Friday from 10:02 to 11:02, with <code>205.174.165.73</code> as the attacker and the same five hosts as victims. My capture starts at 15:50, so these hosts were still calling almost five hours later.</p>
+      </section>
+
+      <section>
+        <h2>Fix / mitigation</h2>
+        <p>A defender can catch this without knowing the malware's name. I would set an alert for an internal machine that keeps calling the same outside address and port at even gaps, especially when every attempt fails.</p>
+        <p>Timing alone isn't proof, because update checkers and monitoring tools also run on timers. Here it was everything together: an exact timer, one outside address, port 8080, no successful connection, and five machines calling the same server. Real malware can also add random delays to hide the pattern, so an alert that looks for exact gaps would miss it.</p>
+      </section>
+
+      <section>
+        <h2>Takeaway</h2>
+        <p>Next time I suspect a bot, I will filter one host and one destination, then read the Delta column before I guess the timing. I will also add <code>!icmp</code>, because both addresses alone don't always keep error packets out of my count.</p>
+      </section>
+
+      <p class="code-link"><a class="mono" href="/#writeups">← All writeups</a></p>
+    </div>
+  </article>
+</main>
+
+<footer class="foot"><div class="wrap">© 2026 Visal Sattar · built and broken in Peshawar</div></footer>
+</body>
+</html>

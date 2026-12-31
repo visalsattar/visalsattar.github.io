@@ -10,7 +10,7 @@ My security portfolio: **https://visalsattar.github.io**
 - **AI guard**: a three-lock puzzle about prompt injection. It is scripted, with no real AI behind it, and each lock explains why it failed.
 - **Recruiter view**: a plain one-page summary, also at https://visalsattar.github.io/?brief
 - **Projects, path and certifications**: what I've built and where I'm headed.
-- **Writeups**: the first one finds a DDoS attack in CIC's Friday capture with Wireshark.
+- **Writeups**: the first one finds a DDoS attack in CIC's Friday capture with Wireshark, and the second finds botnet beaconing in the same capture.
 
 There are two flags on the site. If you find one, email it to visalsattar.dev@gmail.com.
 
@@ -42,7 +42,7 @@ favicon.svg, favicon.ico, og-image.png
 
 1. Copy `writeups/_template/` to `writeups/<lab-name>/`.
 2. Fill in every `[bracket]`, then delete the `robots` noindex line and set the canonical and `og:url` to the new address.
-3. Add a card for the new page to the Writeups section of the homepage.
+3. Add a numbered card for the new page to the Writeups section of the homepage, and use the same number in the label at the top of the page.
 
 ## Moving the quest map on
 
