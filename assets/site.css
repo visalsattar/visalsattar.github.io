@@ -138,7 +138,8 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 .fact .n{display:block;font:52px/1 var(--head);color:var(--accent)}
 .fact p{margin:6px 0 0;font-size:15px;line-height:1.5;color:var(--soft)}.fact strong{color:var(--ink);font-weight:600}
 .ids-foot{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px 48px;margin-top:40px;align-items:start}
-.limits{grid-row:span 2;padding:18px 20px;background:var(--tint);border-radius:8px;font-size:16px;color:var(--soft)}.limits b{display:block;font:400 26px/1 var(--head);color:var(--ink);margin-bottom:8px}
+.ids-foot canvas{height:200px}
+.limits{grid-row:span 3;padding:18px 20px;background:var(--tint);border-radius:8px;font-size:16px;color:var(--soft)}.limits b{display:block;font:400 26px/1 var(--head);color:var(--ink);margin-bottom:8px}
 
 /* projects */
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
@@ -168,14 +169,23 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 
 /* writeups, path, record, contact */
 .scene{border:2px solid var(--line);border-radius:8px;overflow:hidden}
-#path canvas{height:300px}
-.path{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+/* pictures that are links: a small sign says where each one goes */
+.pic{position:relative;display:block;overflow:hidden;text-decoration:none}
+.pic span{position:relative;display:flex;justify-content:center;align-items:center;min-height:44px;padding:4px 10px;font:22px/1 var(--head);text-align:center;color:var(--accent);background:var(--card);border-top:2px solid var(--line)}
+.pic canvas{transition:transform .3s}.pic:is(:hover,:focus-visible) canvas{transform:scale(1.03)}.pic:is(:hover,:focus-visible) span{color:var(--on);background:var(--accent)}
+.pic:focus-visible{outline-offset:-6px}.scene:has(.pic:hover){border-color:var(--accent)}
+.pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.pics>:first-child{grid-column:1/-1}
+#path canvas{height:420px}
+.path{position:relative;list-style:none;margin:28px 0 0;padding:26px 0 0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+/* the road: a line that fills up when the map comes into view */
+.path::before,.path::after{content:"";position:absolute;left:0;top:4px;height:6px;width:100%;background:repeating-linear-gradient(90deg,var(--line) 0 12px,transparent 12px 18px)}
+.path::after{background:repeating-linear-gradient(90deg,var(--accent) 0 12px,transparent 12px 18px);transition:width 13s .4s linear}.path.wait::after{width:0;transition:none}
 .path li{padding-right:20px;font-size:15px;line-height:1.5;color:var(--soft)}.path li b{display:block;font:400 26px/1.05 var(--head);color:var(--ink);margin-bottom:4px}
-.path li::before{content:"Next";display:block;font-weight:600;font-size:14px}.path .done::before{content:"Done";color:var(--accent)}.path .now::before{content:"I am here";color:var(--warn)}
+.path li{counter-increment:step}.path li::before{content:"Step " counter(step);display:block;font-weight:600;font-size:14px}.path .done::before{content:"Done";color:var(--accent)}.path .goal::before{content:"Goal";color:var(--accent)}
 .rec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:32px}
 .record canvas{height:220px}
 .rec h2{font-size:36px;margin-bottom:12px}.rec ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}.rec li{font-size:16px;color:var(--soft)}.rec li b{display:block;color:var(--ink);font-weight:600}
-.contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}.contact canvas{height:360px}.contact .sec-head{margin-bottom:24px}
+.contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}.contact canvas{height:210px}.contact .pics>:first-child canvas{height:270px}.contact .sec-head{margin-bottom:24px}
 .email{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-bottom:18px;font-weight:600}.email a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
 .links{display:flex;gap:12px;flex-wrap:wrap}
 .foot{position:relative;padding-block:28px;border-top:3px solid var(--line);font-size:15px;color:var(--soft)}
@@ -247,9 +257,9 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 @media(max-width:900px){
   .hero{display:flex;flex-direction:column-reverse;height:auto;max-height:none;min-height:0}.view{height:min(72vw,430px)}.words{align-self:stretch;padding:22px 24px 36px}
   .deck .wrap,.ids-foot,.guard,.contact{grid-template-columns:minmax(0,1fr)}
-  .rec{grid-template-columns:minmax(0,1fr);gap:32px}.contact{gap:32px}.contact .scene{order:-1}.contact canvas{height:260px}
+  .rec{grid-template-columns:minmax(0,1fr);gap:32px}.contact{gap:32px}
   .vault{border-right:0;border-bottom:2px solid var(--line)}.vault canvas{flex:none;height:250px}
-  .path{grid-template-columns:minmax(0,1fr);gap:20px}#path canvas{height:220px}
+  .path{grid-template-columns:minmax(0,1fr);gap:20px}#path canvas{height:260px}.path{padding:0}.path::before,.path::after{display:none}
 }
 @media(max-width:640px){
   .wrap{padding-inline:20px}.words{padding-inline:20px}.sec{padding-block:60px}

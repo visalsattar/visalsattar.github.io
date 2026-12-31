@@ -70,7 +70,7 @@ function setBrief(on, push = true) {
   if (push) { history.pushState(null, "", on ? "?brief" : "/"); scrollTo({ top: 0, behavior: "instant" }); const h = on ? brief.querySelector("h1") : $("#hero h1"); h.tabIndex = -1; h.focus({ preventScroll: true }); }
 }
 const isBrief = () => new URLSearchParams(location.search).has("brief");
-$("#briefBtn").addEventListener("click", e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); setBrief(true); });
+document.querySelectorAll("#briefBtn, .to-brief").forEach(b => b.addEventListener("click", e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); setBrief(true); }));
 $("#gameBtn").addEventListener("click", () => setBrief(false));
 addEventListener("popstate", () => { if (isBrief() === brief.hidden) setBrief(isBrief(), false); });
 if (isBrief()) setBrief(true, false);
