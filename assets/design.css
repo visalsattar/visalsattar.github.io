@@ -1,0 +1,83 @@
+/* One loud place, the control room. Everything around it is quieter, on one left edge. */
+
+/* 1. wallpaper only behind the intro, the writeups and the contact part; the rest is plain wall */
+#projects,#path,.record,#guard{background:var(--bg)}
+.sec{border-top:0;padding-block:104px}
+.sec-head h2{font-size:clamp(46px,5.4vw,76px)}
+
+/* 2. intro: the words start on the same line as every section below */
+@media(min-width:1100px){
+  .hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .words{padding-left:max(124px,calc((100vw - 1200px)/2 + 24px))}
+}
+.hero h1{font-size:clamp(64px,7.6vw,116px)}
+
+/* 3. the control room: dark by day too */
+#ids{--bg:#121a2b;--card:#1b2539;--ink:#eef3f1;--soft:#b3c0c7;--line:#34435e;--accent:#8ad0b2;--on:#10201b;--tint:#1f2d42;--hot:#0a0f1b;--alert:#f59a8c;--warn:#e6c274;
+  color-scheme:dark;color:var(--ink);background:var(--bg);padding-block:120px}
+[data-theme=dark] #ids{--bg:#0d1220;--card:#172033}
+#ids .ids-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;margin-bottom:56px}
+.bench{display:flex;flex-direction:column;gap:12px;min-width:0}
+.bench .scen{flex-wrap:nowrap}.bench .scen button{flex:1}
+.bench .log{flex:1 1 230px;height:230px;min-height:230px}
+#ids .node canvas{height:200px}#ids .det canvas{height:128px}
+/* results read as claim and proof, not as four big numbers in a row */
+#ids .facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px;margin-top:64px}
+.fact{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:start;padding:22px 0;border-top:2px solid var(--line)}
+.fact p{margin:0;font-size:16px}
+.limits{border:2px solid var(--line);grid-row:auto}
+@media(min-width:901px){.ids-foot .scene{grid-column:2;grid-row:1/3}.ids-foot .limits{grid-column:1;grid-row:1}.ids-foot .stack{grid-column:1;grid-row:2}}
+
+/* 4. projects: a picture and its story side by side, the side changes each time */
+#projects .cards{gap:72px 48px}
+#projects .card,#writeups .card{background-color:transparent;border-color:transparent;border-radius:8px}
+#projects .card canvas,#writeups .pic{border:2px solid var(--line);border-radius:8px}
+#projects .card-text{padding:22px 0 0}
+#projects .card h3{font-size:36px}
+@media(min-width:901px){
+  #projects .wide{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:48px;align-items:center}
+  #projects .wide canvas{height:400px}#projects .wide h3{font-size:48px}#projects .wide .card-text{padding:0}
+  #projects .wide+.wide{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}#projects .wide+.wide canvas{order:1}
+}
+
+/* 5. writeups: a reading list */
+#writeups .cards{grid-template-columns:minmax(0,1fr);gap:0}
+#writeups .card{border-radius:0;border-width:2px 0 0;border-color:var(--line);background-color:var(--bg);box-shadow:0 0 12px 10px var(--bg)}
+#writeups .card h3{font-size:36px}
+@media(min-width:641px){
+  #writeups .card{display:grid;grid-template-columns:260px minmax(0,1fr);gap:36px;align-items:center;padding:28px 0}
+  #writeups .card canvas{height:200px}#writeups .card-text{padding:0;gap:8px}
+}
+
+/* 6. the quest map is as wide as the screen */
+#path .scene{border-width:2px 0;border-radius:0}
+@media(min-width:901px){#path canvas{height:min(46vh,480px)}}
+
+/* 7. small pictures for the short facts, one large line to end on */
+.record canvas{height:170px}.record .pic canvas{height:126px}
+.contact .email a{font:clamp(28px,2.9vw,40px)/1.1 var(--head)}
+.contact p{color:var(--ink);font-size:18px}
+
+/* 8. fewer effects at once: what you point at darkens and the rest dims, and that is all */
+@supports(animation-timeline:view()){@media screen and (prefers-reduced-motion:no-preference){.card{animation:none}}}
+.card::after{content:none!important}
+.card.card:hover{transform:none;box-shadow:none}
+#projects .hot.hot,#writeups .hot.hot{background-color:var(--hot);box-shadow:0 0 0 14px var(--hot);border-color:transparent;overflow:visible}
+.btn{translate:none!important}
+.btn,.small,.scen button,.chips button{transition-timing-function:cubic-bezier(.23,1,.32,1)}
+
+@media(max-width:1000px){#ids .ids-top{grid-template-columns:minmax(0,1fr)}#ids .node canvas,#ids .det canvas{height:112px}}
+@media(max-width:900px){#ids{padding-block:72px}#ids .facts{grid-template-columns:minmax(0,1fr)}.sec{padding-block:72px}}
+@media(max-width:640px){
+  .bench .scen{flex-wrap:wrap}#projects .cards{gap:52px}#writeups .card{padding:22px 0}#writeups .card-text{padding:18px 0 0}
+  .fact{grid-template-columns:116px minmax(0,1fr);gap:14px}.fact .n{font-size:44px}
+}
+
+/* 9. the notch hangs from the top bar and stretches when it has something to say */
+.notch{position:absolute;left:50%;top:100%;translate:-50% 0;max-width:min(620px,calc(100vw - 48px));height:32px;padding:0 16px;display:flex;align-items:center;justify-content:center;overflow:visible;pointer-events:none;color:#eef3f1;background:#10141c;border-radius:0 0 12px 12px;transition:width .4s cubic-bezier(.3,1.4,.5,1)}
+.notch::before,.notch::after{content:"";position:absolute;top:0;width:12px;height:12px;background:radial-gradient(circle at 0 100%,#0000 11.5px,#10141c 12px)}
+.notch::before{right:100%}.notch::after{left:100%;transform:scaleX(-1)}
+.notch span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 14px/1 var(--body);line-height:20px}
+.notch[data-kind=hit]{color:#f59a8c}.notch[data-kind=ok]{color:#8ad0b2}.notch[data-kind=w]{color:#e6c274}
+.is-brief .notch{display:none}
+@media(min-width:641px){.notch span{text-overflow:clip}}
