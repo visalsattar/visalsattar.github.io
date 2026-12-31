@@ -325,11 +325,6 @@ const ART = {
     for (let i = 0; i < 6; i++) r(c - 11, y + 13 + i * 3, clamp((k - i * .8) * 22, 0, [20, 17, 19, 12, 18, 14][i]), 1, i % 3 ? "metalL" : "leaf");
     r(c + 17, F - 9, 6, 5, "red"); r(c + 23, F - 8, 1, 3, "red"); r(c + 17, F - 9, 6, 1, "paper");
   } },
-  // the short version for recruiters: a checklist that ticks itself off, and me saying hello
-  hire: { min: [64, 46], bg() { indoor(); r(c + 2, F - 40, 25, 33, "woodD"); r(c + 4, F - 37, 21, 28, "paper"); r(c + 10, F - 42, 9, 4, "metal"); }, fg(t, s) {
-    const k = s.hot ? 4 : Math.floor(t * .9) % 7; for (let i = 0; i < 4; i++) { const y = F - 33 + i * 6; r(c + 6, y, 4, 4, i < k ? "leaf" : "paperS"); if (i < k) { r(c + 7, y + 2, 1, 1, "paper"); r(c + 8, y + 1, 1, 1, "paper"); } r(c + 12, y + 1, [11, 8, 10, 7][i], 1, "metal"); }
-    person(c - 24, F + 4, 1, { step: 0, cup: s.hot ? .6 : 0, bob: Math.floor(t * 1.2) % 2, blink: t % 3.7 < .14 });
-  } },
   // the small picture on the recruiter page
   me: { min: [56, 56], bg: indoor, fg(t) { person(c - 18, F + 5, 1, { step: 0, cup: 0, bob: Math.floor(t * 1.2) % 2, blink: t % 3.7 < .14 }); cat(c + 7, F + 6, -1, "sit", t); } },
 };
