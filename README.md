@@ -10,7 +10,7 @@ My security portfolio: **https://visalsattar.github.io**
 - **AI guard**: a three-lock puzzle about prompt injection. It is scripted, with no real AI behind it, and each lock explains why it failed.
 - **Recruiter view**: a plain one-page summary, also at https://visalsattar.github.io/?brief
 - **Projects, path and certifications**: what I've built and where I'm headed.
-- **Writeups**: locked until the first one is finished.
+- **Writeups**: the first one finds a DDoS attack in CIC's Friday capture with Wireshark.
 
 There are two flags on the site. If you find one, email it to visalsattar.dev@gmail.com.
 
@@ -40,7 +40,7 @@ favicon.svg, favicon.ico, og-image.png
 
 1. Copy `writeups/_template/` to `writeups/<lab-name>/`.
 2. Fill in every `[bracket]`, then delete the `robots` noindex line and set the canonical and `og:url` to the new address.
-3. Replace the locked panel in the Writeups section of the homepage with a link to the new page.
+3. Add a card for the new page to the Writeups section of the homepage.
 
 ## Running it locally
 

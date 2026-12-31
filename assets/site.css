@@ -338,6 +338,9 @@ h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:
 .wu p{margin:0 0 12px}
 .wu ol{margin:0;padding-left:22px}
 .wu pre{background:var(--panel);border:1px solid var(--line);padding:14px;overflow-x:auto;font:400 13px/1.6 var(--f-mono);color:var(--fg);margin:0}
+.wu p code,.wu li code{font:400 .9em/1.4 var(--f-mono);color:var(--fg);overflow-wrap:anywhere}
+.wu figure{margin:8px 0 18px}.wu figure img{display:block;width:100%;height:auto;border:1px solid var(--line)}
+.wu figcaption{margin-top:8px;font-size:14px;color:var(--muted)}
 .wu-meta{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 18px;margin:0;font-size:15px}
 .wu-meta dt{font:500 12px/1.9 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 .wu-meta dd{margin:0;color:var(--fg)}
