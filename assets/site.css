@@ -51,6 +51,24 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 #themeBtn svg{transition:opacity .2s,transform .25s}
 [data-theme=light] .moon,[data-theme=dark] .sun{opacity:0;transform:rotate(-60deg) scale(.5)}
 #soundBtn[aria-pressed=false] .waves,#soundBtn[aria-pressed=true] .mute{display:none}
+/* the volume opens under the sound button while sound is on */
+.sound{position:relative}.vol{display:none;position:absolute;top:100%;left:0;padding:12px 14px;background:var(--card);border:2px solid var(--line);border-radius:8px}
+#soundBtn[aria-pressed=true]~.vol{display:block;opacity:0;pointer-events:none}   /* see-through, not removed, so the Tab key can reach it */
+.sound:is(:hover,:has(:focus-visible)) #soundBtn[aria-pressed=true]~.vol{opacity:1;pointer-events:auto}
+@media(hover:none){.sound:focus-within #soundBtn[aria-pressed=true]~.vol{opacity:1;pointer-events:auto}}
+#vol{display:block;width:120px;height:20px;margin:0;accent-color:var(--accent);cursor:pointer}
+
+/* where you are: the cat sits next to the section you are reading */
+.rail{display:none}
+@media(min-width:1100px){
+  :root[data-theme] :is(.deck,.sec,.foot) .wrap{padding-left:clamp(24px,calc(124px - (100vw - 1200px)/2),124px)}
+  :root:not(.is-brief) .rail{--step:38px;display:block;position:fixed;left:16px;top:50%;z-index:10;transform:translateY(-50%);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+  :root:not(.is-brief) .rail.on{opacity:1;visibility:visible}
+  .rail::before{content:"";position:absolute;left:0;top:calc((var(--step) - 26px)/2);width:26px;height:26px;background:url(/favicon.svg) center/contain;transform:translateY(calc(var(--at,0)*var(--step)));transition:transform .35s}
+  .rail a{display:flex;align-items:center;gap:15px;height:var(--step);padding-left:9px;font:22px/1 var(--head);color:var(--soft);text-decoration:none;white-space:nowrap}
+  .rail a::before{content:"";width:8px;height:8px;background:var(--line)}
+  .rail span{opacity:0;transition:opacity .2s}.rail a:hover span,.rail .at span{opacity:1}.rail .at{color:var(--ink)}
+}
 
 /* top of the page */
 .hero{display:grid;grid-template-columns:minmax(0,45fr) minmax(0,55fr);height:calc(100svh - 65px);min-height:600px;max-height:860px;border-bottom:1px solid var(--line)}
