@@ -386,6 +386,11 @@ document.addEventListener("visibilitychange", wake); reduce.addEventListener("ch
 new MutationObserver(wake).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
 new MutationObserver(() => { if (reduce.matches) still(); }).observe(document.querySelector(".pipe"), { subtree: true, attributes: true, attributeFilter: ["class"] });
 // look out of the window: a flock of birds goes by
-document.querySelector("#windowBtn").addEventListener("click", () => { birds = reduce.matches ? clock - 2.5 : clock; if (reduce.matches) { still(); setTimeout(() => { birds = -9; still(); }, 3000); } dispatchEvent(new CustomEvent("found", { detail: "city" })); });
+let knocks = 0;
+document.querySelector("#windowBtn").addEventListener("click", e => {
+  const b = e.currentTarget.getBoundingClientRect(), k = b.width / win.w, x = (e.clientX - b.left) / k - 45, y = (b.bottom - e.clientY) / k;
+  if (x >= 0 && x < 28 && y >= 0 && y < 21 && ++knocks === 3) return void (location.href = "/window/");   // the wide block, where the fixed pattern is
+  birds = reduce.matches ? clock - 2.5 : clock; if (reduce.matches) { still(); setTimeout(() => { birds = -9; still(); }, 3000); } dispatchEvent(new CustomEvent("found", { detail: "city" }));
+});
 window.roomAt = t => { clock = t; still(); };   // lets a test or a picture export ask for one exact moment
 })();
