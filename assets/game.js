@@ -5,24 +5,42 @@ const $ = s => document.querySelector(s), root = document.documentElement;
 const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
-/* ---------- sound: made in the browser, off until asked for ---------- */
+/* ---------- sound: a slow lo-fi piano piece written for this site, played by the browser, off until asked for ---------- */
 let ac = null, bus = null;
-const soundBtn = $("#soundBtn");
+const soundBtn = $("#soundBtn"), vol = $("#vol");
+vol.value = store.get("volume") ?? 40;
+// one minute of music, drawn once and then looped; the low sample rate keeps that quick, and nothing above 2 kHz is heard anyway
+const CHORDS = [[48, 55, 64, 71], [47, 55, 62, 67], [52, 55, 59, 66], [50, 57, 62, 66], [48, 55, 64, 71], [45, 55, 60, 64], [43, 55, 59, 66], [50, 55, 57, 64]];   // one a bar, bass note first
+const TUNE = [[1, 71], [2, 74], [3.5, 76], [6, 74], [9, 71], [10, 67], [11.5, 69], [14, 66], [17, 71], [18, 74], [19.5, 79], [22, 76], [25, 74], [26, 71], [28, 69], [30.5, 67],
+  [33, 76], [34.5, 74], [36, 71], [41, 74], [42, 78], [43.5, 76], [46, 69], [49, 79], [50.5, 76], [52, 72], [57, 71], [58, 69], [59.5, 66], [62, 67]];   // [beat, note]
+async function music() {
+  const rate = 16000, beat = .9, len = Math.round(64 * beat * rate), tail = rate * 6, o = new OfflineAudioContext(1, len + tail, rate);
+  const mix = o.createGain(), room = o.createConvolver(), wet = o.createGain(), ir = o.createBuffer(1, rate * 1.8, rate), d = ir.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / rate / .45);
+  room.buffer = ir; wet.gain.value = .5; mix.connect(o.destination); mix.connect(room).connect(wet).connect(o.destination);
+  const tone = (at, hz, v, fall, to = hz) => { const s = o.createOscillator(), a = o.createGain(); s.frequency.setValueAtTime(hz, at); if (to !== hz) s.frequency.exponentialRampToValueAtTime(to, at + .09); a.gain.setValueAtTime(0, at); a.gain.linearRampToValueAtTime(v, at + .012); a.gain.setTargetAtTime(0, at + .012, fall); s.connect(a).connect(mix); s.start(at); s.stop(at + fall * 6); };
+  const piano = (at, note, v) => { const hz = 440 * 2 ** ((note - 69) / 12); tone(at, hz, v, .75); tone(at, hz * 2, v * .22, .35); tone(at, hz * 3, v * .07, .16); };
+  for (let bar = 0; bar < 16; bar++) CHORDS[bar % 8].forEach((n, i) => piano((bar * 4 + i * .12) * beat, n, i ? .13 : .24));
+  for (const [b, n] of TUNE) piano(b * beat + .02, n, .2);
+  for (let b = 0; b < 64; b++) tone(b * beat, 120, b % 2 ? .13 : .22, .09, 58);   // the soft low beat
+  const all = (await o.startRendering()).getChannelData(0), b = ac.createBuffer(1, len, rate), out = b.getChannelData(0); let top = 0;
+  for (let i = 0; i < len; i++) { out[i] = all[i] + (i < tail ? all[len + i] : 0); top = Math.max(top, Math.abs(out[i])); }   // the last notes ring on over the start, so the loop has no seam
+  for (let i = 0; i < len; i++) out[i] *= .5 / top;
+  return b;
+}
+const loud = () => soundBtn.getAttribute("aria-pressed") === "true";
+const level = () => { if (ac) bus.gain.setTargetAtTime(loud() ? (vol.value / 100) ** 2 : 0, ac.currentTime, .15); };
 function sound(on) {
   if (on && !ac) {
     ac = new (window.AudioContext || window.webkitAudioContext)(); bus = ac.createGain(); bus.gain.value = 0; bus.connect(ac.destination);
-    const len = ac.sampleRate * 4, b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0); let last = 0;
-    for (let i = 0; i < len; i++) { last = last * .96 + (Math.random() * 2 - 1) * .04; d[i] = last * 3 + (Math.random() < .0006 ? Math.random() * .5 : 0); }
-    for (let i = 0; i < 4000; i++) { const u = i / 4000; d[i] = d[i] * u + d[len - 4000 + i] * (1 - u); }   // hide the loop seam
-    const n = ac.createBufferSource(); n.buffer = b; n.loop = true; n.loopEnd = (len - 4000) / ac.sampleRate; const f = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 2400; const rain = ac.createGain(); rain.gain.value = .5; n.connect(f).connect(rain).connect(bus); n.start();
-    for (const [hz, v] of [[55, .05], [82.4, .03]]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = "triangle"; o.frequency.value = hz; g.gain.value = v; o.connect(g).connect(bus); o.start(); }
+    const n = ac.createBufferSource(), f = ac.createBiquadFilter(); n.loop = true; f.type = "lowpass"; f.frequency.value = 1800; n.connect(f).connect(bus); music().then(b => { n.buffer = b; n.start(); });
   }
-  if (ac) { ac.resume(); bus.gain.setTargetAtTime(on ? .5 : 0, ac.currentTime, .15); }
-  soundBtn.setAttribute("aria-pressed", on);
+  if (ac) ac.resume();
+  soundBtn.setAttribute("aria-pressed", on); level();
 }
-const loud = () => soundBtn.getAttribute("aria-pressed") === "true";
-function beep(...notes) { if (!ac || !loud()) return; notes.forEach(([hz, at, len = .12]) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.type = "square"; o.frequency.value = hz; g.gain.setValueAtTime(.09, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(bus); o.start(t); o.stop(t + len); }); }
+function beep(...notes) { if (!ac || !loud()) return; notes.forEach(([hz, at, len = .12]) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.frequency.value = hz; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.1, t + .015); g.gain.exponentialRampToValueAtTime(.001, t + len + .15); o.connect(g).connect(bus); o.start(t); o.stop(t + len + .15); }); }
 soundBtn.addEventListener("click", () => sound(!loud()));
+vol.addEventListener("input", () => { store.set("volume", +vol.value); level(); });
 
 /* ---------- badges ---------- */
 const BADGES = { start: ["First step", "Went to see the work"], term: ["Shell user", "Used the terminal"], replay: ["Home turf", "Replayed the traffic the models know"], flood: ["Blind spot", "Watched the models miss a real flood"], city: ["Sightseer", "Looked out of the window"], flag: ["Curious", "Found the hidden file"], lock: ["Smooth talker", "Opened the first lock"], guard: ["Red teamer", "Beat the AI guard"] };
