@@ -267,15 +267,20 @@ const ART = {
   fg(t) {
     r(c - 42, F - 13, 34, 3, "woodD"); r(c - 41, F - 16, 16, 4, "paper"); r(c - 24, F - 16, 16, 4, "paper"); r(c - 25, F - 15, 1, 4, "paperS"); const k = t % 9; for (let i = 0; i < 2; i++) { r(c - 39, F - 15 + i * 2, clamp(k * 3 - i * 12, 0, 11), 1, "metal"); r(c - 22, F - 15 + i * 2, clamp(k * 3 - 24 - i * 12, 0, 11), 1, "metal"); } r(c - 6, F - 11, 9, 1, "yellow"); r(c + 3, F - 11, 1, 1, "ink"); cat(c + 5, F - 10, 1, "nap", t);
   } },
-  // the quest: five flags on the way up, two of them reached
+  // the quest: six flags on the way up, one for each step in the list below it. The first time the map is in view, the walk to the last flag plays once
   path: { min: [200, 74], bg() {
     bands(["sky1", "sky2", "sky3", "sky4"], H * .8); orb(Math.round(W * .06) + 8, 15);
     for (let x = 0; x < W; x++) { const y = Math.round(H * .5 - x / W * 12 - Math.sin(x * .05) * 5 - Math.sin(x * .021 + 2) * 6); r(x, y, 1, H, "far"); } for (let x = 0; x < W; x++) { const y = hill(x); r(x, y, 1, H, "leaf"); r(x, y, 1, 2, "leafL"); if (x % 4 < 3) r(x, y + 5, 1, 3, "floorL"); if (hash(x) > .93) r(x, y + 12 + hash(x, 2) * 8, 2, 1, "leafL"); }
-    for (const u of [.13, .335, .535, .74, .97]) { const x = Math.round(W * u), y = hill(x); r(x, y - 7, 2, 8, "woodD"); r(x - 4, y - 14, 10, 6, "rug"); r(x - 3, y - 18, 8, 5, "rugL"); r(x - 1, y - 21, 4, 3, "rug"); }
-  }, fg(t) {
+    for (let i = 0; i < 6; i++) { const x = Math.round(W * (i + .9) / 6), y = hill(x); r(x, y - 7, 2, 8, "woodD"); r(x - 4, y - 14, 10, 6, "rug"); r(x - 3, y - 18, 8, 5, "rugL"); r(x - 1, y - 21, 4, 3, "rug"); }
+  }, fg(t, s) {
     stars(H * .4, t); clouds(t, H * .5);
-    for (let i = 0; i < 5; i++) { const x = Math.round(W * i / 5) + 10, y = hill(x), k = ["leafL", "yellow", "paperS", "paperS", "paperS"][i]; r(x, y - 22, 1, 23, "dark"); for (let q = 0; q < 11; q++) r(x + 1 + q, y - 22 + Math.round(Math.sin(q * .7 - t * 3) * (q / 11)), 1, 7, k); }
-    const x = Math.round(W / 5) + 21; person(x, hill(x + 8) + 4, 1, { step: 0, bob: Math.floor(t * 1.2) % 2, blink: t % 3.7 < .14 }); cat(x - 32, hill(x - 24) + 5, 1, "sit", t);
+    if (s.start === undefined && s.el.getBoundingClientRect().top < innerHeight * .6) s.start = t;
+    const go = reduce.matches ? 99 : s.start === undefined ? 0 : t - s.start, u = clamp((go - .4) / 13, 0, 1), end = Math.round(W * 5 / 6) + 21, x = Math.round(-18 + (end + 18) * u), walk = u > 0 && u < 1;
+    for (let q = 0; q < x + 8; q++) if (q % 4 < 3) r(q, hill(q) + 5, 1, 3, "yellow");
+    for (let i = 0; i < 6; i++) { const f = Math.round(W * i / 6) + 10, y = hill(f), up = clamp((x + 12 - f) / 14, 0, 1), k = i ? "yellow" : "leafL", top = y - 8 - Math.round(14 * up);
+      r(f, y - 22, 1, 23, "dark"); for (let q = 0; q < 11; q++) r(f + 1 + q, top + Math.round(Math.sin(q * .7 - t * 3) * (q / 11)), 1, 7, k);
+      if (i === 5) { const p = Math.floor(t * 2) % 2; r(f - 1, y - 27, 3, 3, "yellow"); r(f, y - 28 - p, 1, 5 + p * 2, "yellow"); r(f - 2 - p, y - 26, 5 + p * 2, 1, "yellow"); } }
+    const st = walk ? Math.floor(t * 7) % 4 : 0; person(x, hill(x + 8) + 4, 1, { step: st, bob: walk ? st % 2 : Math.floor(t * 1.2) % 2, blink: t % 3.7 < .14 }); cat(x - 32, hill(x - 24) + 5, 1, walk ? "walk" : "sit", t);
   } },
   // the shelf: degree, certificate, and the book for the exam that is still ahead
   shelf: { min: [150, 58], bg() {
@@ -283,27 +288,47 @@ const ART = {
     r(c - 62, F - 39, 34, 25, "woodD"); r(c - 60, F - 37, 30, 21, "paper"); r(c - 52, F - 33, 14, 1, "metal"); r(c - 55, F - 29, 20, 1, "paperS"); r(c - 55, F - 26, 20, 1, "paperS"); r(c - 47, F - 22, 5, 5, "red"); r(c - 46, F - 21, 3, 3, "yellow");
     r(c - 20, F - 18, 15, 4, "dark"); r(c - 25, F - 21, 25, 3, "ink"); r(c - 19, F - 23, 13, 2, "ink"); r(c - 2, F - 20, 1, 6, "yellow");
     r(c + 7, F - 36, 28, 22, "metal"); r(c + 9, F - 34, 24, 18, "paper"); r(c + 15, F - 31, 12, 1, "blue"); r(c + 12, F - 28, 18, 1, "paperS"); r(c + 12, F - 25, 18, 1, "paperS"); for (let i = 0; i < 4; i++) r(c + 14 + i * 4, F - 21, 3, 3, ["blue", "red", "yellow", "leaf"][i]);
-  }, fg(t) { r(c + 41, F - 15, 26, 2, "red"); r(c + 42, F - 19, 12, 4, "paper"); r(c + 54, F - 19, 12, 4, "paper"); r(c + 54, F - 18, 1, 4, "paperS"); for (const y of [18, 16]) { r(c + 44, F - y, 8, 1, "metalL"); r(c + 56, F - y, 8, 1, "metalL"); } const u = t % 6; if (u < .7) r(c + 60 - u * 17, F - 21 - Math.sin(u / .7 * Math.PI) * 4, 6, 1, "paper"); } },
+  }, fg(t, s) { if (s.hot) for (let i = 0; i < 4; i++) { const p = Math.floor(t * 5 + i * 2) % 4; if (p < 2) { const [a, b] = [[5, 39], [36, 37], [4, 17], [35, 15]][i]; r(c + a - p, F - b, 1 + p * 2, 1, "yellow"); r(c + a, F - b - p, 1, 1 + p * 2, "yellow"); } } r(c + 41, F - 15, 26, 2, "red"); r(c + 42, F - 19, 12, 4, "paper"); r(c + 54, F - 19, 12, 4, "paper"); r(c + 54, F - 18, 1, 4, "paperS"); for (const y of [18, 16]) { r(c + 44, F - y, 8, 1, "metalL"); r(c + 56, F - y, 8, 1, "metalL"); } const u = t % 6; if (u < .7) r(c + 60 - u * 17, F - 21 - Math.sin(u / .7 * Math.PI) * 4, 6, 1, "paper"); } },
   // the letter box: post arrives, and the cat keeps an eye on it
   post: { min: [110, 78], bg() {
     bands(["sky1", "sky2", "sky3", "sky4"], F); orb(Math.round(W * .82), 15); for (let i = 0, q = -4; q < W; i++) { const w = 11 + Math.floor(hash(i, 17) * 9), h = Math.round(F * (.2 + hash(i, 18) * .32)); r(q, F - h, w, h, "far"); for (let a = 2; a < w - 3; a += 4) for (let b = 4; b < h - 2; b += 5) if (hash(i * 9 + a, b) < .3 + night * .25) r(q + a, F - h + b, 2, 2, night > .5 ? "lit" : "near"); q += w + 1; }
     r(0, F - 6, W, 6, "leaf"); dither(0, W, F - 9, 3, "leaf"); r(0, F, W, H - F, "metalL"); r(0, F, W, 1, "trimS"); for (let x = c % 24; x < W; x += 24) r(x, F + 1, 1, H, "metal");
     const x = c - 30; r(x, F - 44, 2, 49, "dark"); r(x - 3, F - 50, 8, 7, "lit"); r(x - 4, F - 52, 10, 2, "dark"); r(x - 3, F + 3, 8, 2, "dark"); r(c + 2, F - 6, 4, 11, "woodD"); if (night > 0) { g.globalAlpha = .11 * night; for (const R of [24, 15]) for (let j = -R; j < R; j++) { const q = Math.round(Math.sqrt(R * R - j * j)); r(x + 1 - q, F - 46 + j, q * 2, 1, "lit"); } g.globalAlpha = 1; }
-  }, fg(t) {
-    stars(F * .6, t); clouds(t, F); const u = t % 12, k = clamp(u / 2.6, 0, 1); if (u < 2.8) { const a = 1 - ease(k); letter(c - 4 + a * W * .55, F - 23 - Math.sin(a * 2.4) * 22, false); }
+  }, fg(t, s) {
+    stars(F * .6, t); clouds(t, F); const u = s.hot ? (t - s.hotAt) % 3.6 : t % 12, k = clamp(u / 2.6, 0, 1); if (u < 2.8) { const a = 1 - ease(k); letter(c - 4 + a * W * .55, F - 23 - Math.sin(a * 2.4) * 22, false); }
     r(c - 9, F - 26, 26, 20, "red"); r(c - 7, F - 28, 22, 2, "red"); r(c - 9, F - 8, 26, 2, "pot"); r(c - 6, F - 22, 12, 2, "dark"); r(c - 5, F - 17, 9, 6, "paper"); r(c - 3, F - 15, 5, 1, "metal"); const up = u > 2.7 && u < 9; r(c + 17, F - (up ? 30 : 20), 1, up ? 12 : 2, "yellow"); r(c + 17, F - (up ? 30 : 20), 5, 3, "yellow"); cat(c + 25, F + 5, -1, "sit", t);
+  } },
+  // the detection system in one picture: traffic runs from the server to the gate, and the gate stops the bad packets
+  ids: { min: [120, 56], bg() { indoor(); r(c - 54, F - 34, 20, 38, "dark"); for (let i = 0; i < 5; i++) r(c - 52, F - 32 + i * 7, 16, 5, "metal"); table(c + 26, 32, 10); r(c + 29, F - 27, 26, 18, "dark"); r(c + 31, F - 25, 22, 14, SB); r(c + 39, F - 9, 6, 3, "metal"); r(c - 34, F - 11, 62, 2, "metal"); },
+  fg(t, s) {
+    for (let i = 0; i < 5; i++) { r(c - 40, F - 30 + i * 7, 2, 1, Math.sin(t * 5 + i * 2) > 0 ? OK : OK2); r(c - 50, F - 30 + i * 7, 7, 1, "metalL"); }
+    let hit = false; const v = s.hot ? .5 : .28; for (let i = 0; i < 6; i++) { const n = t * v + i / 6, u = n % 1, bad = (Math.floor(n) * 6 + i) % 4 === 1, x = c - 34 + u * 58; if (bad && x > c - 2) { if (u < .72) { hit = true; r(x - (x - c + 2) * 2, F - 14 - (u - .55) * 60, 3, 3, "red"); } } else r(x, F - 14, 3, 3, bad ? "red" : i % 2 ? "blue" : "leafL"); }
+    r(c - 2, F - 30, 12, 9, hit ? "red" : "leaf"); r(c - 1, F - 21, 10, 4, hit ? "red" : "leaf"); r(c + 1, F - 17, 6, 3, hit ? "red" : "leaf"); r(c + 3, F - 28, 2, 8, "paper"); r(c, F - 25, 8, 2, "paper"); r(c + 3, F - 14, 2, 18, "dark");
+    for (let i = 0; i < 9; i++) { const h = hit && i > 5 ? 9 : 2 + (Math.floor(t * 3) + i * 5) % 5; r(c + 33 + i * 2, F - 12 - h, 1, h, hit && i > 5 ? BAD : i % 2 ? OK : OK2); }
+  } },
+  // the CV: a page that writes itself
+  cv: { min: [64, 46], bg() { indoor(); table(c - 28, 56, 8); }, fg(t, s) {
+    const k = s.hot ? 9 : t % 9, y = F - 38 - (s.hot ? Math.round(Math.abs(Math.sin((t - s.hotAt) * 5)) * 2) : 0); r(c - 13, y, 26, 34, "paperS"); r(c - 14, y, 26, 33, "paper"); r(c - 11, y + 3, 7, 7, "blue"); r(c - 9, y + 4, 3, 3, "skin"); r(c - 9, y + 4, 3, 1, "hair"); r(c - 10, y + 7, 5, 3, "hood"); r(c - 2, y + 4, 11, 2, "ink"); r(c - 2, y + 8, 8, 1, "metalL");
+    for (let i = 0; i < 6; i++) r(c - 11, y + 13 + i * 3, clamp((k - i * .8) * 22, 0, [20, 17, 19, 12, 18, 14][i]), 1, i % 3 ? "metalL" : "leaf");
+    r(c + 17, F - 9, 6, 5, "red"); r(c + 23, F - 8, 1, 3, "red"); r(c + 17, F - 9, 6, 1, "paper");
+  } },
+  // the short version for recruiters: a checklist that ticks itself off, and me saying hello
+  hire: { min: [64, 46], bg() { indoor(); r(c + 2, F - 40, 25, 33, "woodD"); r(c + 4, F - 37, 21, 28, "paper"); r(c + 10, F - 42, 9, 4, "metal"); }, fg(t, s) {
+    const k = s.hot ? 4 : Math.floor(t * .9) % 7; for (let i = 0; i < 4; i++) { const y = F - 33 + i * 6; r(c + 6, y, 4, 4, i < k ? "leaf" : "paperS"); if (i < k) { r(c + 7, y + 2, 1, 1, "paper"); r(c + 8, y + 1, 1, 1, "paper"); } r(c + 12, y + 1, [11, 8, 10, 7][i], 1, "metal"); }
+    person(c - 24, F + 4, 1, { step: 0, cup: s.hot ? .6 : 0, bob: Math.floor(t * 1.2) % 2, blink: t % 3.7 < .14 });
   } },
   // the small picture on the recruiter page
   me: { min: [56, 56], bg: indoor, fg(t) { person(c - 18, F + 5, 1, { step: 0, cup: 0, bob: Math.floor(t * 1.2) % 2, blink: t % 3.7 < .14 }); cat(c + 7, F + 6, -1, "sit", t); } },
 };
 
-for (const el of document.querySelectorAll("canvas[data-scene]")) rooms.push({ el, X: el.getContext("2d"), art: ART[el.dataset.scene], node: el.closest(".node"), light: 0, v: .06, since: 0, moodAt: -9, mood: "", seen: false });
+for (const el of document.querySelectorAll("canvas[data-scene]")) rooms.push({ el, X: el.getContext("2d"), art: ART[el.dataset.scene], node: el.closest(".node"), link: el.closest("a"), light: 0, v: .06, since: 0, moodAt: -9, mood: "", seen: false });
 rooms.size = o => { const b = o.el.getBoundingClientRect(), D = devicePixelRatio || 1, [w, h] = o.art.min; if (!b.width || !b.height) return void (o.W = 0); const k = Math.max(1, Math.floor(Math.min(b.width * D / w, b.height * D / h))); o.W = o.el.width = Math.ceil(b.width * D / k); o.H = o.el.height = Math.ceil(b.height * D / k); o.bg = null; };
 rooms.draw = (o, dt) => {
   if (!o.W) return; const keep = C; C = CS; W = o.W; H = o.H; F = H - (o.node ? 9 : Math.round(clamp(H * .14, 9, 16))); c = Math.floor(W / 2);
   if (!o.bg || o.bgNight !== night) { o.bg = Object.assign(document.createElement("canvas"), { width: W, height: H }); g = o.bg.getContext("2d"); o.art.bg(); o.bgNight = night; }
   g = o.X; g.drawImage(o.bg, 0, 0);
   if (o.node) { const k = o.node.classList; if (k.contains("on") && !o.on) o.since = reduce.matches ? clock - 9 : clock; o.on = k.contains("on"); o.hit = k.contains("hit"); o.miss = k.contains("miss"); }
+  if (o.link) { const h = o.link.matches(":hover, :focus-visible"); if (h && !o.hot) o.hotAt = clock; o.hot = h && !reduce.matches; }
   o.art.fg(clock, o);
   if (o.node) { const to = o.on ? o.miss ? .55 : 1 : 0; o.light = reduce.matches ? to : o.light + clamp(to - o.light, -dt * 4, dt * 4); g.globalAlpha = .42 * (1 - o.light); r(0, 0, W, H, "#0f1a26"); g.globalAlpha = 1; }
   C = keep;

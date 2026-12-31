@@ -11,7 +11,7 @@ const CMDS = {
   whoami: () => ["Visal Sattar. CS graduate (BS, 2026), Peshawar.","I build network security tools and test where they break.","Looking for an entry-level security role.","Working toward offensive security and AI red teaming."],
   projects: () => [["h","[1] AI-based intrusion detection"],"    live capture, Random Forest + Autoencoder, 99.50% F1 (DDoS)",["h","[2] Underwater trash detection"],"    YOLOv8s segmentation, 0.712 box mAP@50",["h","[3] DecodeLabs internship projects"],"    phishing triage, Caesar cipher cracker, password checker","scroll down to run the IDS demo."],
   certs: () => ["Google Cybersecurity Professional Certificate  [done, May 2026]","CompTIA Security+                             [in progress, early 2027]"],
-  path: () => ["foundations  [done]","web hacking  [now]","certs -> AI red teaming -> real-world proof"],
+  path: () => ["foundations  [done]","web hacking -> certification -> AI red teaming","-> real-world proof -> offensive security"],
   contact: () => ["email     visalsattar.dev@gmail.com","github    github.com/visalsattar","linkedin  linkedin.com/in/visalsattar"],
   ls: a => a === "-a" || a === "-la" ? ["about.txt  projects/  writeups/  .flag.b64"] : ["about.txt  projects/  writeups/"],
   cat: a => a === ".flag.b64" ? (found("flag"), [FLAG_B64, ["h","decode it, then send it to me."]])
@@ -102,6 +102,12 @@ $("#copyMail").addEventListener("click", async e => {
   catch { const r = document.createRange(); r.selectNodeContents($("#mail")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Selected"; }
   setTimeout(() => b.textContent = "Copy", 1600);
 });
+
+/* ---------- quest map: the line fills when the map first comes into view ---------- */
+{
+  const p = $(".path"); p.classList.add("wait");
+  const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); p.classList.remove("wait"); } }, { threshold: .3 }); io.observe(p);
+}
 
 console.log("%cvisal@sec", "font:700 16px monospace", "\nLooking at the source? Good instinct. The terminal has a hidden file.");
 

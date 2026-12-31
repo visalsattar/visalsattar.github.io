@@ -26,7 +26,7 @@
 <link rel="preload" href="/assets/fonts/jersey-10.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/assets/theme.js?v=201ce188"></script>
-<link rel="stylesheet" href="/assets/site.css?v=368644a5">
+<link rel="stylesheet" href="/assets/site.css?v=5858397b">
 <!-- recruiter? the terminal answers questions. hacker? there's more than one file in that directory. -->
 </head>
 <body>
@@ -53,7 +53,7 @@
     <p>Computer science graduate in Peshawar, looking for an <b>entry-level security role</b> and working toward offensive security and AI red teaming.</p>
     <p>Main project: a <b>real-time intrusion detection system</b> that scores live traffic and sends alerts to a dashboard.</p>
     <div class="go"><a class="btn" id="start" href="#ids">See my work</a><a class="btn ghost" id="briefBtn" href="/?brief">Recruiter view</a></div>
-    <div class="reach"><a href="mailto:visalsattar.dev@gmail.com">Email</a><a target="_blank" rel="noopener" href="https://linkedin.com/in/visalsattar">LinkedIn</a><a target="_blank" rel="noopener" href="https://github.com/visalsattar">GitHub</a><a href="/assets/Visal_Sattar_CV.pdf">CV (PDF)</a></div>
+    <div class="reach"><a href="mailto:visalsattar.dev@gmail.com">Email</a><a target="_blank" rel="noopener" href="https://linkedin.com/in/visalsattar">LinkedIn</a><a target="_blank" rel="noopener" href="https://github.com/visalsattar">GitHub</a><a href="/assets/Visal_Sattar_CV.pdf" download>Download CV ↓</a></div>
   </div>
   <div class="view">
     <canvas id="room" role="img" aria-label="Pixel art room: a person works at a computer that watches network traffic, a white cat sits on the rug, and a window looks out over the city"></canvas>
@@ -134,6 +134,7 @@
         </div>
         <div class="ids-foot">
           <div class="limits"><b>Known limits</b>Latency is measured only from Redis to the dashboard (2.5 ms median), not end to end from capture to browser. The models only recognise attack types they were trained on; that's why the rate rule exists. By design, unconfirmed anomaly alerts are capped at MEDIUM so a guess can never trigger blocking.</div>
+          <div class="scene"><a class="pic" href="https://github.com/visalsattar/AI-Based-Intrusion-Detection-System-for-Real-Time-Threat-Detection" target="_blank" rel="noopener"><canvas data-scene="ids" aria-hidden="true"></canvas><span>See the code on GitHub ↗</span></a></div>
           <div class="stack"><span>Python</span><span>Scapy</span><span>scikit-learn</span><span>TensorFlow</span><span>Flask</span><span>Redis Streams</span><span>React</span><span>Docker Compose</span></div>
           <p class="code-link"><a class="mono" href="https://github.com/visalsattar/AI-Based-Intrusion-Detection-System-for-Real-Time-Threat-Detection" target="_blank" rel="noopener">Read the code ↗</a></p>
         </div>
@@ -210,7 +211,7 @@
       </div>
       <div class="cards">
       <article class="card wide">
-        <canvas data-scene="write" aria-hidden="true"></canvas>
+        <a class="pic" href="/writeups/cic-friday-ddos-wireshark/"><canvas data-scene="write" aria-hidden="true"></canvas><span>Open the writeup →</span></a>
         <div class="card-text">
           <h3>Finding the DDoS in CIC's Friday capture with Wireshark</h3>
           <p>How I isolated 95,683 attack connections to one web server, about 81 every second, and the two filters that weren't good enough first.</p>
@@ -231,17 +232,18 @@
       <div class="scene"><canvas data-scene="path" aria-hidden="true"></canvas></div>
       <ol class="path">
         <li class="done"><b>Foundations</b>CS degree, IDS project, Google Cybersecurity Certificate</li>
-        <li class="now"><b>Web hacking</b>Security+ course and PortSwigger labs</li>
-        <li><b>Certifications</b>CompTIA Security+ in early 2027, then BSCP</li>
-        <li><b>AI red teaming</b>Attacking machine-learning and LLM systems</li>
-        <li><b>Real-world proof</b>Active Directory, public findings, writeups</li>
+        <li><b>Web hacking</b>Security+ course, Bandit and SQL injection labs</li>
+        <li><b>Certification</b>CompTIA Security+ exam, then recreating two known bugs</li>
+        <li><b>AI red teaming</b>Building my own chatbot, then attacking it</li>
+        <li><b>Real-world proof</b>Bugs reported with permission, and an Active Directory lab</li>
+        <li class="goal"><b>Offensive security</b>A job breaking systems to make them safer</li>
       </ol>
     </div>
   </section>
 
   <section class="sec record">
     <div class="wrap">
-      <div class="scene"><canvas data-scene="shelf" aria-hidden="true"></canvas></div>
+      <div class="scene"><a class="pic" href="https://www.credly.com/go/uoRYycZS" target="_blank" rel="noopener"><canvas data-scene="shelf" aria-hidden="true"></canvas><span>Verify the Google certificate ↗</span></a></div>
       <div class="rec">
         <div>
           <h2>Education</h2>
@@ -280,7 +282,11 @@
           <a class="btn ghost" href="https://linkedin.com/in/visalsattar" target="_blank" rel="noopener">LinkedIn ↗</a>
         </div>
       </div>
-      <div class="scene"><canvas data-scene="post" aria-hidden="true"></canvas></div>
+      <div class="pics">
+        <div class="scene"><a class="pic" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=visalsattar.dev@gmail.com" target="_blank" rel="noopener"><canvas data-scene="post" aria-hidden="true"></canvas><span>Write to me in Gmail ↗</span></a></div>
+        <div class="scene"><a class="pic" href="/assets/Visal_Sattar_CV.pdf" download><canvas data-scene="cv" aria-hidden="true"></canvas><span>Download CV ↓</span></a></div>
+        <div class="scene"><a class="pic to-brief" href="/?brief"><canvas data-scene="hire" aria-hidden="true"></canvas><span>Recruiter view →</span></a></div>
+      </div>
     </div>
   </section>
 </main>
@@ -399,8 +405,8 @@
 
 <footer class="foot"><div class="wrap">© 2026 Visal Sattar · built and broken in Peshawar</div></footer>
 
-<script src="/assets/site.js?v=d955f180"></script>
-<script src="/assets/game.js?v=2ab54e4c"></script>
-<script src="/assets/scenes.js?v=a848d280"></script>
+<script src="/assets/site.js?v=b26465c0"></script>
+<script src="/assets/game.js?v=8b87455d"></script>
+<script src="/assets/scenes.js?v=7d93e051"></script>
 </body>
 </html>
