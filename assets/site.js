@@ -13,7 +13,7 @@ const CMDS = {
   projects: () => [["h","[1] AI-based intrusion detection"],"    live capture, Random Forest + Autoencoder, 99.50% F1 (DDoS)",["h","[2] Underwater trash detection"],"    YOLOv8s segmentation, 0.712 box mAP@50",["h","[3] DecodeLabs internship projects"],"    phishing triage, Caesar cipher cracker, password checker","scroll down to run the IDS demo."],
   certs: () => ["Google Cybersecurity Professional Certificate  [done, May 2026]","CompTIA Security+                             [in progress, early 2027]"],
   path: () => steps.map((li, i) => li.querySelector("b").textContent + (i < step - 1 ? "  [done]" : i === step - 1 ? "  [now]" : "")),
-  contact: () => ["email     visalsattar.dev@gmail.com","github    github.com/visalsattar","linkedin  linkedin.com/in/visalsattar"],
+  contact: () => ["email     visalsattar.dev@gmail.com","github    github.com/visalsattar","linkedin  linkedin.com/in/visalsattar","x         x.com/visalsattardev"],
   ls: a => a === "-a" || a === "-la" ? ["about.txt  projects/  writeups/  .flag.b64"] : ["about.txt  projects/  writeups/"],
   cat: a => a === ".flag.b64" ? (found("flag"), [FLAG_B64, ["h","decode it, then send it to me."]])
           : a === "about.txt" ? CMDS.whoami() : [["e",`cat: ${a || "missing file"}: no such file`]],
