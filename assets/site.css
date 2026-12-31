@@ -55,7 +55,7 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 .tools button:hover{background:var(--tint)}.tools b{color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
 .tools .icon{display:grid;place-items:center;padding:0}
 .tools svg{width:24px;height:24px;grid-area:1/1}
-#themeBtn svg{transition:opacity .2s,transform .25s}
+#themeBtn svg,.theme svg{transition:opacity .2s,transform .25s}
 [data-theme=light] .moon,[data-theme=dark] .sun{opacity:0;transform:rotate(-60deg) scale(.5)}
 #soundBtn[aria-pressed=false] .waves,#soundBtn[aria-pressed=true] .mute{display:none}
 /* the volume opens under the sound button while sound is on */
@@ -205,6 +205,7 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 .brief h1{font-size:clamp(52px,7vw,76px);outline:0}
 .b-role{margin:10px 0 4px;font-weight:600;color:var(--accent)}.b-meta{margin:0 0 18px;font-size:16px;color:var(--soft)}
 .b-links{display:flex;flex-wrap:wrap;gap:8px;margin:0;grid-column:1/-1}.b-links .btn{min-height:46px;padding:0 16px;font-size:22px}
+.b-links .theme{display:grid;place-items:center;width:46px;padding:0}.b-links .theme svg{width:24px;height:24px;grid-area:1/1}
 .b-mail{display:none}
 .b-stats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;font-size:15px;line-height:1.4;color:var(--soft)}
 .b-stats b{display:block;font:400 44px/1 var(--head);color:var(--accent);margin-bottom:4px}
