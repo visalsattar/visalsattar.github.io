@@ -259,7 +259,7 @@ const ART = {
     r(x - 4, y + 20, 8, 3, "metal"); r(x - 15, y, 30, 20, "paper"); r(x - 15, y + 18, 30, 2, "paperS"); r(x - 12, y + 3, 24, 13, SB); r(x, y - 6, 1, 6, "metal"); r(x - 1, y - 8, 3, 3, m === "bad" ? "red" : m === "good" ? "leafL" : "yellow");
     const look = m ? 0 : Math.round(Math.sin(t * .7) * 5), e = m === "bad" ? BAD : m === "good" ? OK : ST, shut = t % 4 < .15; r(x - 7 + look, y + (shut ? 9 : 7), 4, shut ? 1 : 5, e); r(x + 3 + look, y + (shut ? 9 : 7), 4, shut ? 1 : 5, e); if (m === "bad") { r(x - 8, y + 5, 5, 1, e); r(x + 3, y + 5, 5, 1, e); }
   } },
-  // the first writeup is not finished: an open notebook, and somebody asleep next to it
+  // the writeups: an open notebook, and somebody asleep next to it
   write: { min: [104, 62], bg() { indoor(); table(c - 48, 96, 14); r(c - 36, F - 45, 26, 19, "woodD"); r(c - 35, F - 44, 24, 17, "paper"); for (let i = 0; i < 6; i++) r(c - 32 + i * 3, F - 31 - [2, 3, 2, 9, 11, 3][i], 2, [2, 3, 2, 9, 11, 3][i], i > 2 && i < 5 ? "red" : "blue"); r(c + 35, F - 26, 1, 15, "metal"); r(c + 32, F - 11, 7, 1, "metal"); r(c + 30, F - 30, 11, 5, "yellow"); r(c + 32, F - 32, 7, 2, "yellow"); if (night > 0) { g.globalAlpha = .1 * night; for (let j = 0; j < 14; j++) r(c + 30 - j, F - 25 + j, 11 + j * 2, 1, "#ffcf85"); g.globalAlpha = 1; } },
   fg(t) {
     r(c - 42, F - 13, 34, 3, "woodD"); r(c - 41, F - 16, 16, 4, "paper"); r(c - 24, F - 16, 16, 4, "paper"); r(c - 25, F - 15, 1, 4, "paperS"); const k = t % 9; for (let i = 0; i < 2; i++) { r(c - 39, F - 15 + i * 2, clamp(k * 3 - i * 12, 0, 11), 1, "metal"); r(c - 22, F - 15 + i * 2, clamp(k * 3 - 24 - i * 12, 0, 11), 1, "metal"); } r(c - 6, F - 11, 9, 1, "yellow"); r(c + 3, F - 11, 1, 1, "ink"); cat(c + 5, F - 10, 1, "nap", t);

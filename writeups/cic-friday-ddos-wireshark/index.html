@@ -4,10 +4,8 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- DRAFT: fill every [bracket] from your notes, then remove the robots line below and link this page from the Writeups section on the homepage -->
-<meta name="robots" content="noindex">
 <title>Finding the DDoS in CIC's Friday capture with Wireshark · Visal Sattar Security</title>
-<meta name="description" content="[One sentence: which traffic you isolated, the filter that did it, and what made it stand out.]">
+<meta name="description" content="How I used Wireshark to isolate 95,683 attack connections to one web server, about 81 every second, in CIC's Friday capture.">
 <link rel="canonical" href="https://visalsattar.github.io/writeups/cic-friday-ddos-wireshark/">
 <meta name="theme-color" content="#f5f8f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#161f2a" media="(prefers-color-scheme: dark)">
@@ -15,12 +13,12 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Finding the DDoS in CIC's Friday capture with Wireshark · Visal Sattar Security">
-<meta property="og:description" content="[One sentence: which traffic you isolated, the filter that did it, and what made it stand out.]">
+<meta property="og:description" content="How I used Wireshark to isolate 95,683 attack connections to one web server, about 81 every second, in CIC's Friday capture.">
 <meta property="og:url" content="https://visalsattar.github.io/writeups/cic-friday-ddos-wireshark/">
 <meta property="og:image" content="https://visalsattar.github.io/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<script src="/assets/theme.js"></script>
-<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/theme.js?v=201ce188"></script>
+<link rel="stylesheet" href="/assets/site.css?v=9b5655f3">
 </head>
 <body>
 <header class="top">
@@ -39,56 +37,64 @@
       <header class="sec-head">
         <div class="label">Writeup #1 · Traffic analysis · December 2026</div>
         <h1>Finding the DDoS in CIC's Friday capture with Wireshark</h1>
-        <p>[One paragraph: the capture, what you were looking for, the filter or view that exposed the attack, and the one number that proves it.]</p>
+        <p>In this investigation, I analyzed 30 minutes of CIC's Friday capture in Wireshark to find a DDoS attack against a web server. Using Conversations, the I/O graph and display filters, I isolated 95,683 connection attempts (SYN packets) sent to port 80 on <code>192.168.10.50</code>. That is about 81 every second, which points to an automated flood and not a normal user.</p>
       </header>
 
       <section>
         <h2>Lab</h2>
         <dl class="wu-meta">
-          <dt>Data</dt><dd>CIC-IDS2017, Friday capture (Canadian Institute for Cybersecurity)</dd>
+          <dt>Data</dt><dd>CIC-IDS2017, Friday capture (Canadian Institute for Cybersecurity), cut to 15:50 to 16:20 Canadian time</dd>
           <dt>Source</dt><dd><a href="https://www.unb.ca/cic/datasets/ids-2017.html" target="_blank" rel="noopener">CIC-IDS2017 dataset ↗</a></dd>
+          <dt>Paper</dt><dd>Sharafaldin, Habibi Lashkari and Ghorbani, “Toward Generating a New Intrusion Detection Dataset and Intrusion Traffic Characterization”, ICISSP, Portugal, January 2018</dd>
           <dt>Category</dt><dd>Network traffic analysis · DDoS</dd>
-          <dt>Tool</dt><dd>Wireshark [version]</dd>
+          <dt>Tool</dt><dd>Wireshark 5.0.1</dd>
         </dl>
       </section>
 
       <section>
         <h2>Goal</h2>
-        <p>[What you set out to find, in one or two sentences.]</p>
+        <p>I wanted to find the DDoS attack in this capture: who sent it, which server was the target, and when it started.</p>
       </section>
 
       <section>
         <h2>Recon</h2>
-        <p>[Your first look: Statistics → Protocol Hierarchy and Conversations, the top talkers, the time window, anything that stood out. Add a screenshot.]</p>
+        <p>I opened Conversations and saw that <code>172.16.0.1</code> and <code>192.168.10.50</code> exchanged 1,280,602 packets, about 59 times more than the second busiest pair.</p>
+        <figure><a href="1-conversations.png"><img src="1-conversations.png" width="1366" height="720" loading="lazy" alt="Wireshark Conversations window. The top row is 172.16.0.1 and 192.168.10.50 with 1,280,602 packets. The second row has 21,696."></a><figcaption>Conversations, sorted by packets.</figcaption></figure>
+        <p>The I/O graph was mostly quiet at first, then jumped at about 392 seconds. That is 15:56:32, which matches the dataset's attack time. The flood lasted about 1,180 seconds.</p>
+        <figure><a href="2-graph.png"><img src="2-graph.png" width="1366" height="720" loading="lazy" alt="Wireshark I/O graph. Traffic is mostly quiet with a few short spikes, then stays busy from about 392 seconds."></a><figcaption>The start: I/O graph of the first 1,250 seconds. The short spikes before 392 seconds are not the attack.</figcaption></figure>
+        <figure><a href="3-graph-end.png"><img src="3-graph-end.png" width="1366" height="720" loading="lazy" alt="Wireshark I/O graph from 1,500 seconds. The heavy traffic drops at about 1,572 seconds, and only a few short spikes follow."></a><figcaption>The end: the flood stops at about 1,572 seconds.</figcaption></figure>
       </section>
 
       <section>
         <h2>What I tried</h2>
         <ol>
-          <li>[First filter or view you tried, and why.]</li>
-          <li>[Next one.]</li>
+          <li>I filtered for the victim's address, <code>ip.addr == 192.168.10.50</code>. That showed 1,293,690 packets, with attack and normal traffic mixed together.</li>
+          <li>Then I filtered for SYN packets from <code>172.16.0.1</code>, which showed 95,713.</li>
         </ol>
       </section>
 
       <section>
         <h2>What failed</h2>
-        <p>[Filters or ideas that didn't isolate the attack, and what they showed instead.]</p>
+        <p>The first filter wasn't specific enough. The second had 30 extra packets, which were firewall error messages containing copies of old SYN packets.</p>
+        <figure><a href="4-first-filter.png"><img src="4-first-filter.png" width="1366" height="720" loading="lazy" alt="Wireshark packet list filtered for SYN packets from 172.16.0.1. The status bar says 95,713 displayed."></a><figcaption>My second filter: 95,713 displayed, which is 30 too many.</figcaption></figure>
       </section>
 
       <section>
         <h2>What worked (filter)</h2>
-        <p>[Why this filter separates the attack from normal traffic. Add a screenshot.]</p>
-        <pre><code>[your Wireshark display filter]</code></pre>
+        <p>I added the victim's address to the filter. It showed exactly 95,683 connection attempts, all 66 bytes and all to port 80. That is about 81 every second, which is too fast and too repetitive for a person.</p>
+        <p>The attack came from <code>172.16.0.1</code>, but that is really the firewall, which uses NAT to forward outside traffic under its own address. The dataset page says there were three attacking computers behind it. The capture alone can't show that.</p>
+        <pre><code>ip.src == 172.16.0.1 &amp;&amp; ip.dst == 192.168.10.50 &amp;&amp; tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</code></pre>
+        <figure><a href="5-best-filter.png"><img src="5-best-filter.png" width="1366" height="720" loading="lazy" alt="Wireshark packet list with the final filter. Every row goes from 172.16.0.1 to 192.168.10.50 port 80 with length 66. The status bar says 95,683 displayed."></a><figcaption>The final filter: 95,683 displayed.</figcaption></figure>
       </section>
 
       <section>
         <h2>Fix / mitigation</h2>
-        <p>[How a network team would stop or limit this traffic, and how it would be detected.]</p>
+        <p>I would use rate limiting to cap new connection requests per second, and set up an IDS alert to warn the team whenever connection rates spike. The limit has to be set carefully, because normal users can share the same gateway address. I would not simply block <code>172.16.0.1</code>, because that would block those users too.</p>
       </section>
 
       <section>
         <h2>Takeaway</h2>
-        <p>[The one thing you'll look at first next time you open a capture.]</p>
+        <p>Next time I open a capture, I will first check Conversations and the I/O graph to spot the top talkers and spike times before writing display filters. I will also include both the source and destination addresses, so error packets don't change my count.</p>
       </section>
 
       <p class="code-link"><a class="mono" href="/#writeups">← All writeups</a></p>

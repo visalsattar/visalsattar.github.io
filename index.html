@@ -25,8 +25,8 @@
 <meta name="twitter:image" content="https://visalsattar.github.io/og-image.png">
 <link rel="preload" href="/assets/fonts/jersey-10.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
-<script src="/assets/theme.js"></script>
-<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/theme.js?v=201ce188"></script>
+<link rel="stylesheet" href="/assets/site.css?v=9b5655f3">
 <!-- recruiter? the terminal answers questions. hacker? there's more than one file in that directory. -->
 </head>
 <body>
@@ -84,8 +84,8 @@
         <h2>What I am doing now</h2>
         <dl>
           <div class="is-now"><dt>Studying</dt><dd><b>CompTIA Security+ (SY0-701)</b>Course in progress, exam planned for early 2027</dd></div>
-          <div><dt>Next up</dt><dd><b>First writeup</b>Reading CIC's Friday attack traffic in Wireshark</dd></div>
-          <div><dt>After that</dt><dd><b>PortSwigger labs</b>Web hacking practice, with writeups</dd></div>
+          <div><dt>Next up</dt><dd><b>PortSwigger labs</b>Web hacking practice, with writeups</dd></div>
+          <div><dt>Published</dt><dd><b><a href="/writeups/cic-friday-ddos-wireshark/">First writeup</a></b>Finding a DDoS attack in Wireshark</dd></div>
           <div><dt>Done</dt><dd><b>BS Computer Science</b>Plus the Google Cybersecurity Professional Certificate</dd></div>
         </dl>
       </div>
@@ -204,12 +204,16 @@
       <div class="sec-head">
         <h2>Writeups</h2>
       </div>
-      <div class="locked">
-        <div class="scene"><canvas data-scene="write" aria-hidden="true"></canvas></div>
-        <div>
-          <h3>The first one is on the desk</h3>
-          <p>The first writeup is in progress: reading CIC's Friday attack traffic in Wireshark. It will be here when the work is done and checked.</p>
+      <div class="cards">
+      <article class="card wide">
+        <canvas data-scene="write" aria-hidden="true"></canvas>
+        <div class="card-text">
+          <h3>Finding the DDoS in CIC's Friday capture with Wireshark</h3>
+          <p>How I isolated 95,683 attack connections to one web server, about 81 every second, and the two filters that weren't good enough first.</p>
+          <p class="when">Traffic analysis · Wireshark · December 2026</p>
+          <a class="more" href="/writeups/cic-friday-ddos-wireshark/">Read the writeup →</a>
         </div>
+      </article>
       </div>
     </div>
   </section>
@@ -391,8 +395,8 @@
 
 <footer class="foot"><div class="wrap">© 2026 Visal Sattar · built and broken in Peshawar</div></footer>
 
-<script src="/assets/site.js"></script>
-<script src="/assets/game.js"></script>
-<script src="/assets/scenes.js"></script>
+<script src="/assets/site.js?v=17a5129d"></script>
+<script src="/assets/game.js?v=8022e5ff"></script>
+<script src="/assets/scenes.js?v=61fedacf"></script>
 </body>
 </html>

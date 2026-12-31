@@ -145,9 +145,7 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 #chatIn{flex:1;min-width:0;min-height:50px;resize:none;padding:11px 12px;font:400 16px/1.5 var(--body);color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:6px}
 
 /* writeups, path, record, contact */
-.locked{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center}
 .scene{border:2px solid var(--line);border-radius:8px;overflow:hidden}
-.locked canvas{height:280px}.locked h3{font-size:36px}.locked p{margin:10px 0 0;color:var(--soft)}
 #path canvas{height:300px}
 .path{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .path li{padding-right:20px;font-size:15px;line-height:1.5;color:var(--soft)}.path li b{display:block;font:400 26px/1.05 var(--head);color:var(--ink);margin-bottom:4px}
@@ -204,7 +202,11 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 .wu{padding-block:56px 64px}.wu .label{color:var(--soft);margin-bottom:12px}
 .wu section{max-width:72ch;padding-block:24px;border-top:1px solid var(--line)}.wu h2{font-size:34px;margin-bottom:10px}
 .wu p,.wu li{color:var(--soft)}.wu p{margin:0 0 12px}.wu ol{margin:0;padding-left:22px}
-.wu pre{margin:0;padding:14px;overflow-x:auto;font:400 15px/1.6 var(--mono);background:var(--card);border:2px solid var(--line);border-radius:6px}
+.wu .sec-head p{margin-top:14px}
+.wu pre{margin:0;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;font:400 15px/1.6 var(--mono);background:var(--card);border:2px solid var(--line);border-radius:6px}
+.wu p code,.wu li code{font:400 .9em/1.4 var(--mono);color:var(--ink);overflow-wrap:anywhere}
+.wu figure{margin:14px 0 18px}.wu figure img{display:block;width:100%;height:auto;border:2px solid var(--line);border-radius:6px}
+.wu figcaption{margin-top:8px;font-size:15px;color:var(--soft)}
 .wu-meta{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 20px;margin:0}.wu-meta dt{color:var(--soft)}.wu-meta dd{margin:0}
 
 @media(max-width:1000px){
@@ -218,8 +220,8 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 }
 @media(max-width:900px){
   .hero{display:flex;flex-direction:column-reverse;height:auto;max-height:none;min-height:0}.view{height:min(72vw,430px)}.words{align-self:stretch;padding:22px 24px 36px}
-  .deck .wrap,.ids-foot,.guard,.locked,.contact{grid-template-columns:minmax(0,1fr)}
-  .rec{grid-template-columns:minmax(0,1fr);gap:32px}.locked{gap:24px}.contact{gap:32px}.contact .scene{order:-1}.contact canvas{height:260px}
+  .deck .wrap,.ids-foot,.guard,.contact{grid-template-columns:minmax(0,1fr)}
+  .rec{grid-template-columns:minmax(0,1fr);gap:32px}.contact{gap:32px}.contact .scene{order:-1}.contact canvas{height:260px}
   .vault{border-right:0;border-bottom:2px solid var(--line)}.vault canvas{flex:none;height:250px}
   .path{grid-template-columns:minmax(0,1fr);gap:20px}#path canvas{height:220px}
 }
@@ -227,7 +229,7 @@ canvas{display:block;width:100%;image-rendering:pixelated}
   .wrap{padding-inline:20px}.words{padding-inline:20px}.sec{padding-block:60px}
   .go .btn{flex:1 1 auto;padding:0 14px}.scen button{flex:1 1 100%}
   .cards{grid-template-columns:minmax(0,1fr)}.card.wide canvas{height:220px}.card canvas{height:180px}.card-text{padding:18px 18px 10px}
-  .chips button,.b-skill{min-height:44px}.log{height:310px;font-size:14px}.chat-log{height:380px}.locked canvas{height:200px}.record canvas{height:150px}
+  .chips button,.b-skill{min-height:44px}.log{height:310px;font-size:14px}.chat-log{height:380px}.record canvas{height:150px}
   #badgeList{grid-template-columns:minmax(0,1fr)}.links .btn{flex:1 1 auto}
   .b-head{grid-template-columns:minmax(0,1fr) 104px;gap:16px}.b-head canvas{height:130px}.b-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.b-skills div{grid-template-columns:minmax(0,1fr)}
   .b-tablinks{overflow-x:auto;scrollbar-width:none}.b-tablinks::-webkit-scrollbar{display:none}.b-tabs{display:grid;grid-template-columns:minmax(0,1fr)}.b-filter{margin:0 0 6px;justify-content:space-between}
