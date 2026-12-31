@@ -4,9 +4,9 @@ My security portfolio: **https://visalsattar.github.io**
 
 ## What's on it
 
-- **Title screen**: a 3D samurai that turns with the pointer. The angles are pre-rendered, so it runs on phones too.
+- **Pixel art room**: a desk, a computer that watches network traffic, a white cat and a window over a city, by day and by night. Every section has its own small scene.
 - **Interactive terminal**: type `help` to ask it about my projects, certifications and contact details.
-- **IDS demo**: step through two real tests of my [AI-based intrusion detection system](https://github.com/visalsattar/AI-Based-Intrusion-Detection-System-for-Real-Time-Threat-Detection): a replay of the traffic the models were trained on, and a live flood they missed. It plays out in a 3D city you can turn.
+- **IDS demo**: step through two real tests of my [AI-based intrusion detection system](https://github.com/visalsattar/AI-Based-Intrusion-Detection-System-for-Real-Time-Threat-Detection): a replay of the traffic the models were trained on, and a live flood they missed. Each step is a small room that lights up when the traffic arrives.
 - **AI guard**: a three-lock puzzle about prompt injection. It is scripted, with no real AI behind it, and each lock explains why it failed.
 - **Recruiter view**: a plain one-page summary, also at https://visalsattar.github.io/?brief
 - **Projects, path and certifications**: what I've built and where I'm headed.
@@ -16,8 +16,9 @@ There are two flags on the site. If you find one, email it to visalsattar.dev@gm
 
 ## How it's built
 
-Plain HTML, CSS and JavaScript with no framework and no build step. The 3D city uses a trimmed copy of three.js (MIT), stored in the repo. GitHub Pages serves the files as they are.
+Plain HTML, CSS and JavaScript with no framework and no build step. GitHub Pages serves the files as they are.
 
+- The scenes are drawn in code on canvas, so day and night share one drawing. They pause off screen and stay still when the visitor asks for reduced motion.
 - Fonts are self-hosted, so the site makes no third-party requests.
 - A Content Security Policy only allows resources from the site itself.
 
@@ -25,11 +26,10 @@ Plain HTML, CSS and JavaScript with no framework and no build step. The 3D city 
 index.html               the homepage
 assets/site.css          shared styles (homepage and writeups)
 assets/site.js           terminal and IDS demo
-assets/game.js           title screen, AI guard, badges, sound, recruiter view
-assets/city.js           3D city for the IDS demo, loaded only when needed
-assets/samurai/          pre-rendered angles (l for laptops, s for phones)
-assets/media/            underwater clip
-assets/vendor/           trimmed three.js and its license
+assets/game.js           AI guard, badges, sound, recruiter view
+assets/scenes.js         all pixel art scenes
+assets/theme.js          day and night, runs before the page is drawn
+assets/media/            still picture of the room, used without JavaScript
 assets/fonts/            self-hosted fonts
 assets/Visal_Sattar_CV.pdf  public CV (no phone number; the full one goes to employers directly)
 writeups/_template/      starting point for a new writeup
