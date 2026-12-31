@@ -16,7 +16,7 @@ const CMDS = {
   ls: a => a === "-a" || a === "-la" ? ["about.txt  projects/  writeups/  .flag.b64"] : ["about.txt  projects/  writeups/"],
   cat: a => a === ".flag.b64" ? (found("flag"), [FLAG_B64, ["h","decode it, then send it to me."]])
           : a === "about.txt" ? CMDS.whoami() : [["e",`cat: ${a || "missing file"}: no such file`]],
-  guard: () => { $("#guard").scrollIntoView(); return ["opening level 3..."]; },
+  guard: () => { $("#guard").scrollIntoView(); return ["opening the AI guard..."]; },
   sudo: () => [["e","nice try. this incident will be reported."]],
 };
 const out = $("#termOut");
@@ -68,12 +68,11 @@ const SCEN = {
 };
 const log = $("#log"), status = $("#idsStatus"), btns = [$("#runReplay"), $("#runFlood")];
 let timer = null;
+// a click may stop a running test at any point; the lines and lights turn back from where they are
 function play(key, btn){
-  // aria-disabled, not disabled: a disabled button drops keyboard focus to <body>
-  if (btn.getAttribute("aria-disabled") === "true") return;
   clearTimeout(timer);
   ALL.forEach(id => N(id).classList.remove("on","hit","miss"));
-  btns.forEach(b => { b.setAttribute("aria-pressed", b === btn); b.setAttribute("aria-disabled", !REDUCE); });
+  btns.forEach(b => b.setAttribute("aria-pressed", b === btn));
   log.textContent = ""; status.textContent = "";
   const steps = SCEN[key]; let i = 0;
   const step = () => {
@@ -86,7 +85,6 @@ function play(key, btn){
     log.appendChild(d); log.scrollTop = log.scrollHeight;
     if (++i < steps.length) timer = REDUCE ? (step(), null) : setTimeout(step, 650);
     else {
-      btns.forEach(b => b.setAttribute("aria-disabled", false));
       found(key);
       // the target-less steps are the conclusion; announce only those, not every log line
       status.textContent = steps.filter(s => !s[0]).map(s => s[1]).join(" ");
@@ -97,19 +95,6 @@ function play(key, btn){
 btns[0].addEventListener("click", () => play("replay", btns[0]));
 btns[1].addEventListener("click", () => play("flood", btns[1]));
 
-// 3D view: fetched only after the page has loaded and the pipeline scrolls into view.
-// city.js reads the classes play() sets on the nodes above, so it has no scenario logic of its own.
-addEventListener("load", () => {
-  const wrap = $(".pipe-wrap");
-  if (!wrap || !("IntersectionObserver" in window)) return;
-  const io = new IntersectionObserver(es => {
-    if (!es.some(e => e.isIntersecting)) return;
-    io.disconnect();
-    import("/assets/city.js").catch(() => {});   // on failure the 2D pipeline stays
-  }, { rootMargin: "400px" });
-  io.observe(wrap);
-});
-
 /* ---------- copy email ---------- */
 $("#copyMail").addEventListener("click", async e => {
   const b = e.currentTarget;
@@ -118,7 +103,7 @@ $("#copyMail").addEventListener("click", async e => {
   setTimeout(() => b.textContent = "Copy", 1600);
 });
 
-console.log("%cvisal@sec", "color:#00E5FF;font:700 16px monospace", "\nLooking at the source? Good instinct. The terminal has a hidden file.");
+console.log("%cvisal@sec", "font:700 16px monospace", "\nLooking at the source? Good instinct. The terminal has a hidden file.");
 
 /* ---------- top menu: light up the section you're reading ---------- */
 {
