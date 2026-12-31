@@ -15,5 +15,5 @@ const PLAN = (() => {
     return p;
   };
   const link = p => `https://github.com/${REPO}/issues/new?` + new URLSearchParams({ title: "Plan update", labels: "plan", body: write(p) + "\n\nThe website reads the newest of these." });
-  return { known, load, link };
+  return { REPO, known, load, link };
 })();

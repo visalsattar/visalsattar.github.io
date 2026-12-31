@@ -52,6 +52,61 @@ const plan = list => {
   addEventListener("visibilitychange", () => { if (!document.hidden && away) again(10); });
   list.after(bar); show(own()?.ticks ?? base()); draw(); sync();
 };
+// notes: each one is locked in this browser with a key that is only inside the locked page, then handed to GitHub as an issue. Only text that opens with that key is shown,
+// so it does not matter who opened the issue. The newest is at the top, the older ones are in a list near the end
+const notes = (page, top) => {
+  const TITLE = "Page note", CACHE = "notes", DRAFT = "note-draft", MAX = 6000, get = k => { try { return localStorage.getItem(k); } catch { return null; } }, put = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} };
+  const key = crypto.subtle.importKey("raw", bytes(top.dataset.key), "AES-GCM", false, ["encrypt", "decrypt"]), first = { at: Date.parse(top.dataset.at), body: [...top.childNodes] };
+  const lock = async text => {
+    const iv = crypto.getRandomValues(new Uint8Array(12)), data = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await key, new TextEncoder().encode(JSON.stringify({ text, at: Date.now() }))));
+    return btoa(Array.from([...iv, ...data], c => String.fromCharCode(c)).join("")).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
+  };
+  const unlock = async (id, seen = Infinity) => {   // null for anything that was not locked with our key
+    try { const b = bytes(id.replace(/-/g, "+").replace(/_/g, "/")), n = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, await key, b.slice(12)))); return { id, text: n.text, at: Math.min(n.at, seen), body: [make("p", { textContent: n.text })] }; } catch { return null; }
+  };
+  const old = make("div", { className: "older" }), area = make("textarea", { id: "new-note", rows: 6, dir: "auto" }), send = make("a", { className: "btn", target: "_blank", rel: "noopener", textContent: "Save the note ↗", hidden: true }), info = make("p"), h = make("h2", { textContent: "Notes" });
+  h.dataset.nav = "Notes"; info.setAttribute("role", "status");
+  page.append(make("section", { className: "notes" }, h, old, make("label", { htmlFor: "new-note", textContent: "Write a new note" }), area, send, info));
+  let mine = "", sent = "", timer = 0, turn = 0;
+  const draw = async list => {
+    const all = (await Promise.all([...new Map(list)].map(([id, seen]) => unlock(id, seen)))).filter(Boolean).concat(first).sort((a, b) => b.at - a.at);
+    const name = i => `Note ${all.length - i} · ${new Date(all[i].at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}`, open = new Set([...old.querySelectorAll("[open]")].map(d => d.dataset.n));
+    top.replaceChildren(...(all.length > 1 ? [make("small", { textContent: name(0) })] : []), ...all[0].body);
+    old.replaceChildren(...(all.length > 1 ? all.slice(1).map((n, i) => { const no = String(all.length - i - 1), d = make("details", { open: open.has(no) }, make("summary", { textContent: name(i + 1) }), ...n.body); d.dataset.n = no; return d; }) : [make("p", { textContent: "When a new note is saved, the older ones are kept here." })]));
+    return all;
+  };
+  const load = async () => {
+    const list = [];
+    for (let p = 1, more = true; more && p < 11; p++) {   // pull requests are in the same list
+      const res = await fetch(`https://api.github.com/repos/${PLAN.REPO}/issues?state=all&per_page=100&page=${p}`, { cache: "no-cache" }); if (!res.ok) throw new Error("GitHub " + res.status);
+      const some = await res.json(); more = some.length === 100;
+      for (const i of some) { const m = !i.pull_request && i.title === TITLE && /^note ([\w-]{40,8000})\r?$/m.exec(i.body || ""); if (m) list.push([m[1], Date.parse(i.created_at)]); }
+    }
+    put(CACHE, JSON.stringify(list)); return draw(list);
+  };
+  const again = left => {   // GitHub can take a minute to show a new note
+    clearTimeout(timer);
+    load().then(all => {
+      if (!sent) return;
+      if (all.some(n => n.id === sent)) { if (mine === sent) { area.value = mine = ""; send.hidden = true; put(DRAFT); } sent = ""; info.textContent = "Saved. The new note is at the top of the page."; }
+      else if (left) timer = setTimeout(again, 8000, left - 1);
+    }).catch(() => { info.textContent = "GitHub did not answer, so a new note may be missing here. Try again later."; });
+  };
+  const offer = id => {
+    const url = `https://github.com/${PLAN.REPO}/issues/new?` + new URLSearchParams({ title: TITLE, body: `note ${id}\n\nThis is locked. Only the website can open it.` }), long = url.length > MAX;
+    mine = id; put(DRAFT, id); send.href = url; send.hidden = !id || long; info.textContent = long ? "This note is too long to save. Make it shorter, or split it in two." : "";
+  };
+  area.addEventListener("input", async () => { const n = ++turn, text = area.value.trim(), id = text && await lock(text); if (n === turn) offer(id); });
+  send.addEventListener("click", () => { sent = mine; info.textContent = "Waiting for GitHub. Press Create there, then come back here."; });
+  addEventListener("visibilitychange", () => { if (!document.hidden && sent) again(10); });
+  const start = async () => {   // what this browser saw last, and a note that was not saved yet
+    let known = []; try { known = JSON.parse(get(CACHE)) || []; } catch {}
+    await draw(known).catch(() => draw([])); const d = get(DRAFT), n = d && await unlock(d);
+    if (n && !area.value) { area.value = n.text; offer(d); sent = d; }
+    again(0);
+  };
+  start();
+};
 // a new word: the page is locked again here, in the browser, and saved as a file. The word itself goes nowhere
 const reword = (page, text, old) => {
   const b64 = b => { let s = ""; for (const c of new Uint8Array(b)) s += String.fromCharCode(c); return btoa(s); };
@@ -84,7 +139,7 @@ form.addEventListener("submit", async e => {
     const key = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: bytes(box.salt), iterations: box.rounds }, raw, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
     const text = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(box.iv) }, key, bytes(box.data)));
     const page = document.querySelector("#page"); page.innerHTML = text;   // safe: the lock also proves nobody changed it
-    plan(page.querySelector(".plan")); reword(page, text, word.value); menu(page);
+    plan(page.querySelector(".plan")); const note = page.querySelector(".note[data-key]"); if (note) notes(page, note); reword(page, text, word.value); menu(page);
     const h = page.querySelector("h1"); h.tabIndex = -1; h.focus(); scrollTo(0, 0);
   } catch (err) {
     say.textContent = err.name === "OperationError" ? "That is not it. Try again." : "The page did not load. Check your connection and try again.";
