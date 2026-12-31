@@ -125,8 +125,8 @@ function sideMarker(links, parent) {
 
 /* ---------- top menu: light up the section you're reading ---------- */
 {
-  const links = [...document.querySelectorAll(".nav a")], secs = links.map(a => document.querySelector(a.getAttribute("href")));
-  const head = document.querySelector(".top"); let lit = null, queued = false;
+  const head = document.querySelector(".top"), links = [...head.querySelectorAll(".nav a")], secs = links.map(a => document.querySelector(a.getAttribute("href")));
+  let lit = null, queued = false;
   const mark = sideMarker(links, document.querySelector("#top"));
   const update = () => {
     queued = false;
