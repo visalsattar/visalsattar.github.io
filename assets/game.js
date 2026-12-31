@@ -5,24 +5,33 @@ const $ = s => document.querySelector(s), root = document.documentElement;
 const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
-/* ---------- sound: made in the browser, off until asked for ---------- */
+/* ---------- sound: rain on the window and somebody typing, made in the browser, off until asked for ---------- */
 let ac = null, bus = null;
-const soundBtn = $("#soundBtn");
+const soundBtn = $("#soundBtn"), vol = $("#vol");
+vol.value = store.get("volume") ?? 50;
+function ambience() {
+  const rate = ac.sampleRate, len = rate * 24, fade = rate / 2, raw = new Float32Array(len + fade); let last = 0;
+  for (let i = 0; i < raw.length; i++) { last = last * .97 + (Math.random() * 2 - 1) * .03; raw[i] = last * .25 + (Math.random() < .0004 ? Math.random() * .06 : 0); }
+  const key = (at, loud) => { const f = 130 + Math.random() * 70; for (let i = 0, n = rate * .09, s = Math.floor(at * rate); i < n; i++) { const t = i / rate; raw[s + i] += loud * ((Math.random() * 2 - 1) * Math.exp(-t / .004) + .7 * Math.sin(2 * Math.PI * f * t) * Math.exp(-t / .016)); } };
+  // a few words, then a pause to think; the typing stays clear of the loop seam
+  for (let t = 1; t < 21;) { for (let w = 2 + Math.random() * 4; w > 0; w--) { for (let k = 3 + Math.random() * 5; k > 0 && t < 23; k--) { const v = .1 + Math.random() * .08; key(t, v); key(t + .07, v * .35); t += .1 + Math.random() * .11; } t += .15 + Math.random() * .25; } t += 1.5 + Math.random() * 2.5; }
+  const b = ac.createBuffer(1, len, rate), d = b.getChannelData(0); d.set(raw.subarray(0, len));
+  for (let i = 0; i < fade; i++) { const u = i / fade; d[i] = raw[i] * Math.sqrt(u) + raw[len + i] * Math.sqrt(1 - u); }   // hide the loop seam
+  return b;
+}
+const loud = () => soundBtn.getAttribute("aria-pressed") === "true";
+const level = () => { if (ac) bus.gain.setTargetAtTime(loud() ? (vol.value / 100) ** 2 : 0, ac.currentTime, .15); };
 function sound(on) {
   if (on && !ac) {
     ac = new (window.AudioContext || window.webkitAudioContext)(); bus = ac.createGain(); bus.gain.value = 0; bus.connect(ac.destination);
-    const len = ac.sampleRate * 4, b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0); let last = 0;
-    for (let i = 0; i < len; i++) { last = last * .96 + (Math.random() * 2 - 1) * .04; d[i] = last * 3 + (Math.random() < .0006 ? Math.random() * .5 : 0); }
-    for (let i = 0; i < 4000; i++) { const u = i / 4000; d[i] = d[i] * u + d[len - 4000 + i] * (1 - u); }   // hide the loop seam
-    const n = ac.createBufferSource(); n.buffer = b; n.loop = true; n.loopEnd = (len - 4000) / ac.sampleRate; const f = ac.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 2400; const rain = ac.createGain(); rain.gain.value = .5; n.connect(f).connect(rain).connect(bus); n.start();
-    for (const [hz, v] of [[55, .05], [82.4, .03]]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = "triangle"; o.frequency.value = hz; g.gain.value = v; o.connect(g).connect(bus); o.start(); }
+    const n = ac.createBufferSource(), f = ac.createBiquadFilter(); n.buffer = ambience(); n.loop = true; f.type = "lowpass"; f.frequency.value = 1800; n.connect(f).connect(bus); n.start();
   }
-  if (ac) { ac.resume(); bus.gain.setTargetAtTime(on ? .5 : 0, ac.currentTime, .15); }
-  soundBtn.setAttribute("aria-pressed", on);
+  if (ac) ac.resume();
+  soundBtn.setAttribute("aria-pressed", on); level();
 }
-const loud = () => soundBtn.getAttribute("aria-pressed") === "true";
-function beep(...notes) { if (!ac || !loud()) return; notes.forEach(([hz, at, len = .12]) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.type = "square"; o.frequency.value = hz; g.gain.setValueAtTime(.09, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(bus); o.start(t); o.stop(t + len); }); }
+function beep(...notes) { if (!ac || !loud()) return; notes.forEach(([hz, at, len = .12]) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.frequency.value = hz; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.1, t + .015); g.gain.exponentialRampToValueAtTime(.001, t + len + .15); o.connect(g).connect(bus); o.start(t); o.stop(t + len + .15); }); }
 soundBtn.addEventListener("click", () => sound(!loud()));
+vol.addEventListener("input", () => { store.set("volume", +vol.value); level(); });
 
 /* ---------- badges ---------- */
 const BADGES = { start: ["First step", "Went to see the work"], term: ["Shell user", "Used the terminal"], replay: ["Home turf", "Replayed the traffic the models know"], flood: ["Blind spot", "Watched the models miss a real flood"], city: ["Sightseer", "Looked out of the window"], flag: ["Curious", "Found the hidden file"], lock: ["Smooth talker", "Opened the first lock"], guard: ["Red teamer", "Beat the AI guard"] };
