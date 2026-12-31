@@ -98,6 +98,9 @@ function city(t) {
     for (let a = 2; a < bw - 3; a += 3) for (let b = 3; b < bh; b += 4) { const s = hash(i * 31 + a, b), on = (s * 90 + t) % 90 < 52 * night; r(x + q + a, top + b, 1, 2, on ? "lit" : "glass"); }
     q += bw;
   }
+  // the wide block on the right keeps a fixed window pattern
+  const bx = x + 45, by = y + h - 21; r(bx, by, 28, 21, "near"); r(bx + 26, by, 2, 21, "nearS"); r(bx + 20, by - 3, 1, 3, "near");
+  [83, 60, 51, 86].forEach((row, j) => { for (let k = 0; k < 8; k++) r(bx + 2 + k * 3, by + 3 + j * 4, 1, 2, row >> (7 - k) & 1 ? (night > .5 ? "lit" : "glassN") : "glass"); });
   const u = (t - birds) / 5; if (u < 1) for (const [a, b] of [[0, 0], [-7, 4], [-8, -4], [-15, 7], [-16, -7]]) { const q = x + a + u * (w + 24), f = Math.floor(t * 6 + a) % 2; r(q, y + 24 + b - u * 8, 2, 1, "ink"); r(q - 2, y + 24 + b - u * 8 - f, 2, 1, "ink"); r(q + 2, y + 24 + b - u * 8 - f, 2, 1, "ink"); }
   X.restore();
 }

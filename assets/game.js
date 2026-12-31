@@ -63,7 +63,7 @@ dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
 drawBadges();
 
 /* ---------- recruiter view: visalsattar.github.io/?brief opens it directly ---------- */
-const brief = $("#brief"), game = [$("#top"), $(".top"), $(".foot")];
+const brief = $("#brief"), game = [$("#top"), $(".top")];
 function setBrief(on, push = true) {
   brief.hidden = !on; game.forEach(e => e.hidden = on); root.classList.toggle("is-brief", on);
   if (on) sound(false);
@@ -145,14 +145,18 @@ openLock(0);
 
   // section tabs: jump smoothly, and mark the section in view
   const tabs = [...B.querySelectorAll(".b-tabs a")], heads = tabs.map(a => $(a.getAttribute("href")));
-  tabs.forEach((a, i) => a.addEventListener("click", e => { e.preventDefault(); heads[i].scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "start" }); heads[i].tabIndex = -1; heads[i].focus({ preventScroll: true }); }));
-  // light the tab of the last heading you've scrolled past; the last section has a min-height so every heading can reach the bar
-  const bar = B.querySelector(".b-tabs"), row = B.querySelector(".b-tablinks"); let litTab, queued = false;
+  tabs.forEach((a, i) => a.addEventListener("click", e => { e.preventDefault(); picked = i; spy(); heads[i].scrollIntoView({ behavior: REDUCE ? "auto" : "smooth", block: "start" }); heads[i].tabIndex = -1; heads[i].focus({ preventScroll: true }); }));
+  // light the tab of the last heading you've scrolled past; over the last screen the line slides down to the bottom edge, so the short last sections get their turn
+  const bar = B.querySelector(".b-tabs"), row = B.querySelector(".b-tablinks"); let litTab, queued = false, picked = -1;
+  const mark = sideMarker(tabs, B);
+  // a clicked tab stays lit until the reader scrolls again
+  ["wheel", "touchmove", "pointerdown", "keydown"].forEach(t => addEventListener(t, () => { picked = -1; }, { passive: true }));
   const spy = () => {
     queued = false; if (B.hidden) return;
-    const line = bar.getBoundingClientRect().bottom + 32; // where a tab click parks its heading (h2 scroll-margin-top 84px = 54px bar + 30)
-    let i = heads.findLastIndex(h => h.getBoundingClientRect().top <= line);
-    const a = tabs[i] || null; if (a === litTab) return; litTab = a;
+    const top = bar.getBoundingClientRect().bottom + 32, left = document.documentElement.scrollHeight - innerHeight - scrollY;
+    const line = Math.max(top, innerHeight - Math.max(0, left)); // where a tab click parks its heading (h2 scroll-margin-top 84px = 54px bar + 30)
+    const i = picked >= 0 ? picked : heads.findLastIndex(h => h.getBoundingClientRect().top <= line);
+    const a = tabs[i] || null; if (a === litTab) return; litTab = a; mark(i);
     tabs.forEach(t => t === a ? t.setAttribute("aria-current", "true") : t.removeAttribute("aria-current"));
     if (a) row.scrollTo({ left: a.offsetLeft - row.offsetLeft - (row.clientWidth - a.offsetWidth) / 2, behavior: REDUCE ? "auto" : "smooth" }); // phones: tabs scroll sideways
   };
