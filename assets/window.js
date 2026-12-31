@@ -24,6 +24,56 @@ const menu = page => {
   addEventListener("scroll", spy, { passive: true }); addEventListener("resize", spy);
   nav.hidden = false; page.append(rail); spy();
 };
+const make = (tag, props = {}, ...kids) => { const el = Object.assign(document.createElement(tag), props); el.append(...kids); return el; };
+// the plan: every line gets a box. A tick is kept on this device at once; "Save for everyone" hands it to GitHub, where only the owner's save counts (see plan.js)
+const plan = list => {
+  const MINE = "plan-mine", steps = [...list.children].map(li => ({ li, head: li.querySelector("span"), dates: li.querySelector("span").textContent, boxes: [...li.querySelectorAll("ul li")].map(row => {
+    const box = make("input", { type: "checkbox", checked: row.classList.contains("ok") }); row.querySelector(".sr-only")?.remove(); row.className = ""; const label = make("label", {}, box, make("span", {}, ...row.childNodes)); row.append(label); return box; }) }));
+  const boxes = steps.flatMap(s => s.boxes), ticks = () => steps.map(s => s.boxes.map(b => +b.checked).join("")).join("."), first = ticks(), shape = t => t.replace(/1/g, "0");
+  const fits = p => p && shape(p.ticks) === shape(first), show = t => { const v = t.replace(/\./g, ""); boxes.forEach((b, i) => { b.checked = v[i] === "1"; }); };   // an old save for a plan with other lines is left out
+  const own = () => { try { const m = JSON.parse(localStorage.getItem(MINE)); return m && typeof m.ticks === "string" && fits(m) ? m : null; } catch { return null; } }, drop = () => { try { localStorage.removeItem(MINE); } catch {} };
+  const save = make("a", { className: "btn", target: "_blank", rel: "noopener", textContent: "Save for everyone ↗" }), undo = make("button", { type: "button", className: "small", textContent: "Undo" }), info = make("p"), bar = make("div", { className: "saver" }, info, make("div", {}, save, undo)); info.setAttribute("role", "status");
+  let saved = PLAN.known(), away = false, timer = 0, offline = false;
+  const base = () => fits(saved) ? saved.ticks : first;
+  const draw = () => {
+    const now = ticks(), open = steps.findIndex(s => s.boxes.some(b => !b.checked)), step = open < 0 ? 7 : open + 1, dirty = now !== base();
+    steps.forEach((s, i) => { const n = i + 1 < step ? "Done" : i + 1 === step ? "I am here" : ""; s.li.classList.toggle("done", n === "Done"); s.li.classList.toggle("now", n === "I am here"); s.head.textContent = [n, s.dates].filter(Boolean).join(" · "); });
+    save.href = PLAN.link({ step, ticks: now }); save.hidden = undo.hidden = !dirty;
+    info.textContent = dirty ? away ? "Waiting for GitHub. Press Create there, then come back here." : "Kept on this device only, for now." : offline ? "GitHub did not answer, so these are the last ticks this device knows." : away ? "Saved. Everyone sees these ticks now." : "Everyone sees these ticks.";
+  };
+  const sync = async () => {
+    try { const p = await PLAN.load(); offline = false; if (p) { saved = p; const m = own(); if (m && (m.ticks === base() || m.at < p.at)) drop(); } } catch { offline = true; }   // a newer save wins over old ticks on this device
+    show(own()?.ticks ?? base()); draw();
+  };
+  const again = left => { clearTimeout(timer); sync().then(() => { if (away && ticks() !== base() && left) timer = setTimeout(again, 8000, left - 1); }); };   // GitHub can take a minute to show a new save
+  list.addEventListener("change", () => { away = false; clearTimeout(timer); try { localStorage.setItem(MINE, JSON.stringify({ ticks: ticks(), at: Date.now() })); } catch {} if (ticks() === base()) drop(); draw(); });
+  undo.addEventListener("click", () => { away = false; drop(); show(base()); draw(); boxes[0].focus(); });
+  save.addEventListener("click", () => { away = true; draw(); });
+  addEventListener("visibilitychange", () => { if (!document.hidden && away) again(10); });
+  list.after(bar); show(own()?.ticks ?? base()); draw(); sync();
+};
+// a new word: the page is locked again here, in the browser, and saved as a file. The word itself goes nowhere
+const reword = (page, text, old) => {
+  const b64 = b => { let s = ""; for (const c of new Uint8Array(b)) s += String.fromCharCode(c); return btoa(s); };
+  const field = (id, name) => { const i = make("input", { id, type: "password", required: true, autocapitalize: "none", spellcheck: false }); i.setAttribute("autocomplete", "off"); return [make("label", { htmlFor: id, textContent: name }), i]; };
+  const [l1, w1] = field("new1", "New secret word"), [l2, w2] = field("new2", "Type it again"), eye = make("input", { type: "checkbox" }), out = make("p"), btn = make("button", { className: "btn", textContent: "Lock it and save the file" }); out.setAttribute("role", "status");
+  const f = make("form", {}, make("p", { textContent: "Use at least 4 different words that nobody would guess, and no names. The ticks stay as they are." }), l1, w1, l2, w2, make("label", { className: "show" }, eye, "Show what I type"), btn, out);
+  eye.addEventListener("change", () => { w1.type = w2.type = eye.checked ? "text" : "password"; });
+  const weak = w => { const p = w.split(" "), known = new Set([...tidy(old).split(" "), ...tidy(document.title).split(/[^a-z]+/), "password", "secret", "window", "word"]); return w.length < 16 || new Set(p).size < 4 || p.filter(x => x.length > 2).length < 4 ? "Too easy to guess. Use at least 4 different words, 16 letters in all." : p.some(x => [...known].some(k => k.length > 3 && x.includes(k)) || known.has(x)) ? "Leave out names, the old word and words like password." : /^(\w)\1*$/.test(w.replace(/ /g, "")) || p.every(x => /^\d+$/.test(x)) ? "Use real words, not only numbers." : ""; };
+  f.addEventListener("submit", async e => {
+    e.preventDefault(); const w = tidy(w1.value), no = w !== tidy(w2.value) ? "The two words are not the same." : weak(w); if (no) return void (out.textContent = no);
+    btn.disabled = true; out.textContent = "Locking…";
+    try {
+      const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), rounds = 1000000, raw = await crypto.subtle.importKey("raw", new TextEncoder().encode(w), "PBKDF2", false, ["deriveKey"]);
+      const key = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt, iterations: rounds }, raw, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]), data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(text));
+      if (new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, data)) !== text) throw new Error("check");
+      const url = URL.createObjectURL(new Blob([JSON.stringify({ rounds, salt: b64(salt), iv: b64(iv), data: b64(data) })], { type: "application/json" })), a = make("a", { href: url, download: "data.json" }); page.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+      f.reset(); w1.type = w2.type = "password"; out.textContent = "Saved as data.json in your downloads. Send that file in the project chat, never the word. The old word works until the new file is live.";
+    } catch { out.textContent = "It did not work. Try again, or use another browser."; }
+    btn.disabled = false;
+  });
+  page.append(make("details", { className: "reword" }, make("summary", { textContent: "Change the secret word" }), f));
+};
 form.addEventListener("submit", async e => {
   e.preventDefault(); if (go.disabled) return;
   go.disabled = true; say.textContent = "Checking…";
@@ -32,11 +82,9 @@ form.addEventListener("submit", async e => {
     const box = await res.json();
     const raw = await crypto.subtle.importKey("raw", new TextEncoder().encode(tidy(word.value)), "PBKDF2", false, ["deriveKey"]);
     const key = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: bytes(box.salt), iterations: box.rounds }, raw, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
-    const text = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(box.iv) }, key, bytes(box.data));
-    const page = document.querySelector("#page"); page.innerHTML = new TextDecoder().decode(text);   // safe: the lock also proves nobody changed it
-    const step = Math.round(typeof STEP === "undefined" ? 1 : STEP) || 1;   // from /step.js, like the map on the front page
-    page.querySelectorAll(".plan>li").forEach((li, i) => { const n = i + 1 < step ? "Done" : i + 1 === step ? "I am here" : ""; if (!n) return; li.classList.add(n === "Done" ? "done" : "now"); const s = li.querySelector("span"); s.textContent = [n, s.textContent].filter(Boolean).join(" · "); });
-    menu(page);
+    const text = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(box.iv) }, key, bytes(box.data)));
+    const page = document.querySelector("#page"); page.innerHTML = text;   // safe: the lock also proves nobody changed it
+    plan(page.querySelector(".plan")); reword(page, text, word.value); menu(page);
     const h = page.querySelector("h1"); h.tabIndex = -1; h.focus(); scrollTo(0, 0);
   } catch (err) {
     say.textContent = err.name === "OperationError" ? "That is not it. Try again." : "The page did not load. Check your connection and try again.";

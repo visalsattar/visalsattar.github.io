@@ -19,12 +19,13 @@ There are two flags on the site. If you find one, email it to visalsattar.dev@gm
 Plain HTML, CSS and JavaScript with no framework and no build step. GitHub Pages serves the files as they are.
 
 - The scenes are drawn in code on canvas, so day and night share one drawing. They pause off screen and stay still when the visitor asks for reduced motion.
-- Fonts are self-hosted, so the site makes no third-party requests.
+- Fonts are self-hosted. The only outside request is to the GitHub API, for the saved step of the quest map.
 - A Content Security Policy only allows resources from the site itself.
 
 ```
 index.html               the homepage
-step.js                  the step I am on in the quest map
+step.js                  the first step of the quest map, used until a plan is saved
+assets/plan.js           reads the saved plan: a step number and ticks
 assets/site.css          shared styles (homepage and writeups)
 assets/site.js           terminal and IDS demo
 assets/game.js           AI guard, badges, sound, recruiter view
@@ -46,7 +47,7 @@ favicon.svg, favicon.ico, og-image.png
 
 ## Moving the quest map on
 
-When a step is done, add 1 to the number in `step.js`. The walk, the flags, the labels under the map and the terminal's `path` command all follow it.
+The plan is ticked on the window page. "Save for everyone" there opens a prefilled GitHub issue with the label `plan`; the site reads the newest one, and only from the owner of this repository. It holds a step number and ticks, no text. Without a saved plan, the number in `step.js` counts. The walk, the flags, the labels under the map and the terminal's `path` command all follow it.
 
 ## Running it locally
 
