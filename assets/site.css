@@ -9,6 +9,11 @@
   --head:"Jersey 10","Arial Narrow",system-ui,sans-serif;--body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
 }
 [data-theme=dark]{color-scheme:dark;--bg:#1a2133;--paper:url(media/wallpaper-night.svg);--sill:url(media/sill-night.svg);--card:#222b3f;--ink:#e9eff0;--soft:#acbac2;--line:#3a4760;--stripe:#1e263a;--accent:#8ad0b2;--on:#10201b;--tint:#28394a;--alert:#f59a8c;--warn:#e6c274}
+/* other wallpapers: theme.js picks one each time a page opens */
+[data-paper=garden]{--paper:url(media/wallpaper-garden-day.svg)}[data-theme=dark][data-paper=garden]{--paper:url(media/wallpaper-garden-night.svg)}
+[data-paper=sky]{--paper:url(media/wallpaper-sky-day.svg)}[data-theme=dark][data-paper=sky]{--paper:url(media/wallpaper-sky-night.svg)}
+[data-paper=cats]{--paper:url(media/wallpaper-cats-day.svg)}[data-theme=dark][data-paper=cats]{--paper:url(media/wallpaper-cats-night.svg)}
+[data-paper=desk]{--paper:url(media/wallpaper-desk-day.svg)}[data-theme=dark][data-paper=desk]{--paper:url(media/wallpaper-desk-night.svg)}
 /* the same night colours when JavaScript is off and theme.js cannot choose */
 @media(prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--bg:#1a2133;--paper:url(media/wallpaper-night.svg);--sill:url(media/sill-night.svg);--card:#222b3f;--ink:#e9eff0;--soft:#acbac2;--line:#3a4760;--stripe:#1e263a;--accent:#8ad0b2;--on:#10201b;--tint:#28394a;--alert:#f59a8c;--warn:#e6c274}}
 :root:not([data-theme]) :is(canvas,.scene,.needs-js){display:none!important}
@@ -79,8 +84,8 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 .hero h1{font-size:clamp(60px,6.6vw,96px);line-height:.86;outline:0}
 .job{font:clamp(26px,2.3vw,32px)/1.08 var(--head);color:var(--accent);margin:14px 0 18px;max-width:34ch}
 .words p:not(.job){margin:0 0 14px;max-width:47ch;color:var(--soft)}.words b{color:var(--ink);font-weight:600}
-.go{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 14px}
-.reach{display:flex;flex-wrap:wrap;gap:0 22px}.reach a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:16px}
+.doors{display:flex;align-items:center;gap:32px;margin-top:22px}.doors>div:first-child{flex:0 1 230px}.doors .scene{flex:0 0 200px}.doors canvas{height:156px}
+.reach{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:14px}.reach a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:16px}
 .view{position:relative;min-width:0;overflow:hidden}.view canvas,.view img{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
 #windowBtn{position:absolute;padding:0;background:none;border:0;cursor:pointer}
 
@@ -245,6 +250,7 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 .wu-meta{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 20px;margin:0}.wu-meta dt{color:var(--soft)}.wu-meta dd{margin:0}
 
 @media(max-width:1000px){
+  .hero{min-height:680px}.doors{gap:18px}.doors .btn{padding:0 14px}
   html{scroll-padding-top:120px}
   /* the header takes two rows, and the links scroll sideways */
   .top .wrap{flex-wrap:wrap;padding-top:8px}.nav{order:3;width:100%;overflow-x:auto;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav a:first-child{margin-left:-11px}
@@ -263,7 +269,8 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 }
 @media(max-width:640px){
   .wrap{padding-inline:20px}.words{padding-inline:20px}.sec{padding-block:60px}
-  .go .btn{flex:1 1 auto;padding:0 14px}.scen button{flex:1 1 100%}
+  .doors{gap:18px}.doors>div:first-child{flex:1}.doors .scene{flex-basis:168px}.doors .btn{padding:0 14px}.reach{gap:0 16px}
+  .scen button{flex:1 1 100%}
   .cards{grid-template-columns:minmax(0,1fr)}.card.wide canvas{height:220px}.card canvas{height:180px}.card-text{padding:18px 18px 10px}
   .chips button,.b-skill{min-height:44px}.log{font-size:14px}.chat-log{height:380px}.pics{grid-template-columns:minmax(0,1fr)}.contact canvas{height:210px}
   #badgeList{grid-template-columns:minmax(0,1fr)}.links .btn{flex:1 1 auto}
@@ -271,6 +278,7 @@ canvas{display:block;width:100%;image-rendering:pixelated}
   .b-head{grid-template-columns:minmax(0,1fr) 104px;gap:16px}.b-head canvas{height:130px}.b-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.b-skills div{grid-template-columns:minmax(0,1fr)}
   .b-tablinks{overflow-x:auto;scrollbar-width:none}.b-tablinks::-webkit-scrollbar{display:none}.b-tabs{display:grid;grid-template-columns:minmax(0,1fr)}.b-filter{margin:0 0 6px;justify-content:space-between}
 }
+@media(max-width:360px){.doors{flex-direction:column;align-items:stretch}.doors .scene{flex:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 @media print{
   :root,:root[data-theme]{color-scheme:light;--bg:#fff;--card:#fff;--ink:#111;--soft:#333;--line:#ccc;--accent:#23694f;--tint:#fff}
