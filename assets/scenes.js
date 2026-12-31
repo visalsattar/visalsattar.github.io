@@ -125,7 +125,18 @@ const CAT = { w: "cat", s: "catS", p: "pink", k: "ink" };
 const SIT = ["..........w...w.", "..........ww.ww.", "..........wpwpw.", ".........wwwwwww", ".........wkwwkww", ".........wwwpwww", "..........wwwww.", ".......wwwwwww..", "......wwwwwwww..", ".....wwwwwwwww..", ".....wwwwwwwww..", ".....swwwwwsww..", ".....swwwwwsww..", ".....sswwwwsww..", "......sswww.ww.."];
 const WALK = ["............w...w.", "............ww.ww.", "............wpwpw.", "...........wwwwwww", "...........wkwwkww", "...wwwwwwwwwwwpwww", "..wwwwwwwwwwwwwww.", "..wwwwwwwwwwww....", "..swwwwwwwwwws....", "..sssswwwwsss....."];
 const NAP = [".............w..w..", ".....wwwwww..wwwww.", "...wwwwwwwwwwwwwwww", "..wwwwwwwwwwwkkwkkw", ".wwwwwwwwwwwwwwpwww", ".swwwwwwwwwwwwwwww.", ".sswwwwwwwwwwwwsss.", "..sssssssssssssss.."];
+// where the pointer is, in the squares of the picture under it. A cat looks at it, and when it is close the cat wakes up, hops and shows a heart
+let hand = null, here = null; const GLOW = 26;
+const point = (el, w, h) => { here = null; if (!hand || hand.el !== el || hand.until < performance.now()) return; const b = el.getBoundingClientRect(); here = { x: (hand.cx - b.left) / b.width * w, y: (hand.cy - b.top) / b.height * h }; };
+const glow = Object.assign(document.createElement("canvas"), { width: GLOW * 2, height: GLOW * 2 });
+{ const q = glow.getContext("2d"); q.fillStyle = "#ffe9a8"; for (const R of [GLOW, 18, 10]) { q.globalAlpha = .16; for (let y = 0; y < GLOW * 2; y++) for (let x = 0; x < GLOW * 2; x++) if ((R - Math.hypot(x - GLOW, y - GLOW)) / 4 > bayer(x, y)) q.fillRect(x, y, 1, 1); } }
+const shine = () => { if (here) g.drawImage(glow, Math.round(here.x) - GLOW, Math.round(here.y) - GLOW); };
 function cat(x, foot, dir, pose, t) {
+  if (here) {
+    const mid = x + 8, near = hand.touch || Math.abs(here.x - mid) < 16 && Math.abs(here.y - foot + 8) < 14; if (!near) hand.near = 0; else if (!hand.near) hand.near = t;
+    if (pose === "sit" || near && pose === "nap") { pose = "sit"; dir = here.x < mid ? -1 : 1; }
+    if (near) { const u = t - hand.near, y = Math.round(foot - 24 - Math.min(4, u * 6)); art([".h.h.", "hhhhh", ".hhh.", "..h.."], Math.round(mid) - 2, y, { h: "red" }); if (u < .7) foot -= Math.round(Math.abs(Math.sin(u * 9)) * 3); }
+  }
   const fl = dir < 0;
   if (pose === "nap") { const up = Math.sin(t * 1.6) > .3 ? 1 : 0; art(NAP, x, foot - 8, CAT, fl); if (up) r(x + 6, foot - 8, 6, 1, "cat"); const z = t % 3; r(x + (fl ? -1 : 19) + z, foot - 12 - z * 3, 3, 1, "cat"); r(x + (fl ? 0 : 20) + z, foot - 11 - z * 3, 1, 1, "cat"); r(x + (fl ? -1 : 19) + z, foot - 10 - z * 3, 3, 1, "cat"); return; }
   const m = t % 4.3 < .16 ? { ...CAT, k: "catS" } : CAT, q = (a, y, w, h, c) => r(fl ? x + (pose === "sit" ? 16 : 18) - a - w : x + a, foot + y, w, h, c);
@@ -137,7 +148,7 @@ function cat(x, foot, dir, pose, t) {
 /* ---------- one minute in the room ---------- */
 const at = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
 function draw(t) {
-  g = X; city(t); X.drawImage(back, 0, 0); g = X;
+  point(cv, W, H); g = X; city(t); X.drawImage(back, 0, 0); g = X;
   const d = ox + 98, T = t % 64, foot = G + 9;
   // the computer watches the traffic; now and then it finds something
   const sx = d + 16, sy = G - 36, bad = t % 17 > 13; r(sx, sy, 34, 23, SCREEN.bg); r(sx + 2, sy + 2, 12, 1, SCREEN.text); for (const y of [7, 12, 17]) r(sx + 2, sy + y, 30, 1, SCREEN.line);
@@ -160,6 +171,7 @@ function draw(t) {
   // cat
   const cf = G + 21, a = ox + 42, b = ox + 72;
   if (T < 10) cat(b, cf, 1, "sit", t); else if (T < 15) cat(b + (a - b) * at(T, 10, 15), cf, -1, "walk", t); else if (T < 38) cat(a, cf, T > 24 && T < 33 ? -1 : 1, "sit", t); else if (T < 43) cat(a + (b - a) * at(T, 38, 43), cf, 1, "walk", t); else cat(b, cf, 1, "nap", t);
+  shine();
 }
 
 /* ---------- a small scene for each section ----------
@@ -342,7 +354,7 @@ rooms.draw = (o, dt) => {
   g = o.X; g.drawImage(o.bg, 0, 0);
   if (o.node) { const k = o.node.classList; if (k.contains("on") && !o.on) o.since = reduce.matches ? clock - 9 : clock; o.on = k.contains("on"); o.hit = k.contains("hit"); o.miss = k.contains("miss"); }
   if (o.link) { const h = o.link.matches(":hover, :focus-visible"); if (h && !o.hot) o.hotAt = clock; o.hot = h && !reduce.matches; }
-  o.art.fg(clock, o);
+  point(o.el, W, H); o.art.fg(clock, o); shine();
   if (o.node) { const to = o.on ? o.miss ? .55 : 1 : 0; o.light = reduce.matches ? to : o.light + clamp(to - o.light, -dt * 4, dt * 4); g.globalAlpha = .42 * (1 - o.light); r(0, 0, W, H, "#0f1a26"); g.globalAlpha = 1; }
   C = keep;
 };
@@ -386,6 +398,11 @@ new ResizeObserver(size).observe(cv);
 document.addEventListener("visibilitychange", wake); reduce.addEventListener("change", wake);
 new MutationObserver(wake).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
 new MutationObserver(() => { if (reduce.matches) still(); }).observe(document.querySelector(".pipe"), { subtree: true, attributes: true, attributeFilter: ["class"] });
+for (const type of ["pointermove", "pointerdown"]) addEventListener(type, e => {
+  const box = !reduce.matches && e.target.closest?.("canvas,.view,.pic"), el = box && (box.matches("canvas") ? box : box.querySelector("canvas")), touch = e.pointerType !== "mouse"; if (touch && type === "pointermove") return;
+  hand = el ? { el, cx: e.clientX, cy: e.clientY, touch, near: hand?.el === el && !touch ? hand.near : 0, until: touch ? performance.now() + 2500 : Infinity } : null;
+}, { passive: true });
+document.documentElement.addEventListener("pointerleave", () => { if (hand && !hand.touch) hand = null; });
 // look out of the window: a flock of birds goes by
 document.querySelector("#windowBtn").addEventListener("click", () => {
   birds = reduce.matches ? clock - 2.5 : clock; if (reduce.matches) { still(); setTimeout(() => { birds = -9; still(); }, 3000); } dispatchEvent(new CustomEvent("found", { detail: "city" }));

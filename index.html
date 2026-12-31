@@ -25,8 +25,10 @@
 <meta name="twitter:image" content="https://visalsattar.github.io/og-image.png">
 <link rel="preload" href="/assets/fonts/jersey-10.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
-<script src="/assets/theme.js?v=52c08ac6"></script>
-<link rel="stylesheet" href="/assets/site.css?v=48c6b648">
+<script src="/assets/theme.js?v=fc17360f"></script>
+<link rel="stylesheet" href="/assets/site.css?v=8ff73d3d">
+<link rel="stylesheet" href="/assets/motion.css?v=2b8a7a33">
+<link rel="stylesheet" href="/assets/design.css?v=08bdb3aa">
 <!-- recruiter? the terminal answers questions. hacker? there's more than one file in that directory. -->
 </head>
 <body>
@@ -43,11 +45,13 @@
       <button type="button" class="icon needs-js" id="themeBtn"><svg class="sun" viewBox="0 0 12 12" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 3h4v1h1v4H8v1H4V8H3V4h1zM5 0h2v2H5zM5 10h2v2H5zM0 5h2v2H0zM10 5h2v2h-2zM1 1h2v1H1zM1 2h1v1H1zM9 1h2v1H9zM10 2h1v1h-1zM1 10h2v1H1zM1 9h1v1H1zM9 10h2v1H9zM10 9h1v1h-1z"/></svg><svg class="moon" viewBox="0 0 12 12" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 1h3v1H6v1H5v3h1v1h1v1h3V7h1v2h-1v1H9v1H4v-1H3V9H2V8H1V4h1V3h1V2h1z"/></svg></button>
     </div>
   </div>
+  <div class="notch needs-js" id="notch" aria-hidden="true"><span></span></div>
 </header>
 
 <main id="top">
   <section class="hero" id="hero">
   <div class="words">
+    <span class="jp" lang="ja" role="img" aria-label="Visal Sattar, in Japanese">ヴィサール・サッタール</span>
     <h1>Visal Sattar</h1>
     <p class="job">I build network security tools and test where they break</p>
     <p>Computer science graduate in Peshawar, looking for an <b>entry-level security role</b> and working toward offensive security and AI red teaming.</p>
@@ -107,12 +111,14 @@
         <p class="when">Final-year project, Jan 2025 to Oct 2026. Submitted May 2026, with validation continuing after that.</p>
         <p class="needs-js">Each room below is one step. Run a test and watch the lights turn on as the traffic moves from Capture to Dashboard.</p>
       </div>
+        </div>
+        <div class="bench">
         <div class="scen needs-js" role="group" aria-label="Choose a test">
           <button type="button" id="runReplay" aria-pressed="false">Replay CIC's Friday pcap<small>traffic the models were trained on</small></button>
           <button type="button" id="runFlood" aria-pressed="false">Live flood from my phone<small>traffic they never saw</small></button>
         </div>
-        </div>
         <div class="log needs-js" id="log" tabindex="0" role="region" aria-label="Test log">Press a test to see it run here, line by line: what gets captured, what each detector decides and what reaches the dashboard.</div>
+        </div>
       </div>
       <div class="ids">
         <div class="pipe">
@@ -141,7 +147,6 @@
           <div class="limits"><b>Known limits</b>Latency is measured only from Redis to the dashboard (2.5 ms median), not end to end from capture to browser. The models only recognise attack types they were trained on; that's why the rate rule exists. By design, unconfirmed anomaly alerts are capped at MEDIUM so a guess can never trigger blocking.</div>
           <div class="scene"><a class="pic" href="https://github.com/visalsattar/AI-Based-Intrusion-Detection-System-for-Real-Time-Threat-Detection" target="_blank" rel="noopener"><canvas data-scene="ids" aria-hidden="true"></canvas><span>See the code on GitHub ↗</span></a></div>
           <div class="stack"><span>Python</span><span>Scapy</span><span>scikit-learn</span><span>TensorFlow</span><span>Flask</span><span>Redis Streams</span><span>React</span><span>Docker Compose</span></div>
-          <p class="code-link"><a class="mono" href="https://github.com/visalsattar/AI-Based-Intrusion-Detection-System-for-Real-Time-Threat-Detection" target="_blank" rel="noopener">Read the code ↗</a></p>
         </div>
       </div>
     </div>
@@ -216,23 +221,23 @@
       </div>
       <div class="cards">
       <article class="card">
-        <a class="pic" href="/writeups/cic-friday-ddos-wireshark/"><canvas data-scene="write" aria-hidden="true"></canvas><span>Open the writeup →</span></a>
+        <a class="pic" href="/writeups/cic-friday-ddos-wireshark/" tabindex="-1" aria-hidden="true"><canvas data-scene="write" aria-hidden="true"></canvas></a>
         <div class="card-text">
           <p class="when">First writeup</p>
           <h3>Finding the DDoS in CIC's Friday capture with Wireshark</h3>
           <p>How I isolated 95,683 attack connections to one web server, about 81 every second, and the two filters that weren't good enough first.</p>
-          <p class="when">Traffic analysis · Wireshark · December 2026</p>
-          <a class="more" href="/writeups/cic-friday-ddos-wireshark/">Read the writeup →</a>
+          <p class="when">Traffic analysis in Wireshark, December 2026</p>
+          <a class="more" href="/writeups/cic-friday-ddos-wireshark/">Read this writeup →</a>
         </div>
       </article>
       <article class="card">
-        <a class="pic" href="/writeups/cic-friday-botnet-beaconing-wireshark/"><canvas data-scene="cap" aria-hidden="true"></canvas><span>Open the writeup →</span></a>
+        <a class="pic" href="/writeups/cic-friday-botnet-beaconing-wireshark/" tabindex="-1" aria-hidden="true"><canvas data-scene="cap" aria-hidden="true"></canvas></a>
         <div class="card-text">
           <p class="when">Second writeup</p>
           <h3>Finding botnet beaconing in CIC's Friday capture with Wireshark</h3>
           <p>How I found a Windows machine calling the same outside server every 101 seconds, and why my first guess about the timing was wrong.</p>
-          <p class="when">Traffic analysis · Wireshark · January 2027</p>
-          <a class="more" href="/writeups/cic-friday-botnet-beaconing-wireshark/">Read the writeup →</a>
+          <p class="when">Traffic analysis in Wireshark, January 2027</p>
+          <a class="more" href="/writeups/cic-friday-botnet-beaconing-wireshark/">Read this writeup →</a>
         </div>
       </article>
       </div>
@@ -245,7 +250,9 @@
         <h2>Quest map</h2>
         <p>My plan from here to an offensive security role.</p>
       </div>
+    </div>
       <div class="scene"><canvas data-scene="path" aria-hidden="true"></canvas></div>
+    <div class="wrap">
       <ol class="path">
         <li><b>Foundations</b>CS degree, IDS project, Google Cybersecurity Certificate</li>
         <li><b>Web hacking</b>Security+ course, Bandit and SQL injection labs</li>
@@ -272,7 +279,7 @@
           <div class="scene"><a class="pic" href="https://www.credly.com/go/uoRYycZS" target="_blank" rel="noopener"><canvas data-scene="cert" aria-hidden="true"></canvas><span>Verify the Google certificate ↗</span></a></div>
           <h3>Certificates</h3>
           <ul>
-            <li><b>Google Cybersecurity Professional Certificate</b>Completed May 2026 · <a href="https://www.credly.com/go/uoRYycZS" target="_blank" rel="noopener">Verify on Credly ↗</a></li>
+            <li><b>Google Cybersecurity Professional Certificate</b>Completed May 2026</li>
             <li><b>CompTIA Security+</b>In progress, exam planned for early 2027</li>
           </ul>
         </div>
@@ -436,6 +443,8 @@
 <script src="/assets/plan.js?v=a2bbd27f"></script>
 <script src="/assets/site.js?v=78cd61a6"></script>
 <script src="/assets/game.js?v=4af110e0"></script>
-<script src="/assets/scenes.js?v=2e673090"></script>
+<script src="/assets/scenes.js?v=0c5cbab2"></script>
+<script src="/assets/motion.js?v=62db896b"></script>
+<script src="/assets/notch.js?v=5332a1fa"></script>
 </body>
 </html>

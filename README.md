@@ -30,6 +30,9 @@ assets/site.css          shared styles (homepage and writeups)
 assets/site.js           terminal and IDS demo
 assets/game.js           AI guard, badges, sound, recruiter view
 assets/scenes.js         all pixel art scenes
+assets/motion.css, .js   movements on scroll, hover, tap and Tab (icon movements adapted from AnimateIcons, MIT)
+assets/design.css        layout of the homepage, loaded after site.css
+assets/notch.js          the small bar under the header: time, IDS log line, new badges
 assets/theme.js          day and night, and a new wallpaper on each visit; runs before the page is drawn
 assets/media/            page wallpapers and footer pictures for day and night, and a still picture of the room for visitors without JavaScript
 assets/fonts/            self-hosted fonts
