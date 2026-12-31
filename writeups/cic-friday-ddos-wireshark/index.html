@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- DRAFT: when it goes live, remove the robots line below and link this page from the Writeups section on the homepage -->
-<meta name="robots" content="noindex">
 <title>Finding the DDoS in CIC's Friday capture with Wireshark · Visal Sattar Security</title>
 <meta name="description" content="How I used Wireshark to isolate 95,683 attack connections to one web server, about 81 every second, in CIC's Friday capture.">
 <link rel="canonical" href="https://visalsattar.github.io/writeups/cic-friday-ddos-wireshark/">
@@ -18,7 +16,7 @@
 <meta property="og:url" content="https://visalsattar.github.io/writeups/cic-friday-ddos-wireshark/">
 <meta property="og:image" content="https://visalsattar.github.io/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/site.css?v=c16cdeab">
 </head>
 <body>
 <header class="top">
@@ -60,7 +58,8 @@
         <p>I opened Conversations and saw that <code>172.16.0.1</code> and <code>192.168.10.50</code> exchanged 1,280,602 packets, about 59 times more than the second busiest pair.</p>
         <figure><a href="1-conversations.png"><img src="1-conversations.png" width="1366" height="720" loading="lazy" alt="Wireshark Conversations window. The top row is 172.16.0.1 and 192.168.10.50 with 1,280,602 packets. The second row has 21,696."></a><figcaption>Conversations, sorted by packets.</figcaption></figure>
         <p>The I/O graph was mostly quiet at first, then jumped at about 392 seconds. That is 15:56:32, which matches the dataset's attack time. The flood lasted about 1,180 seconds.</p>
-        <figure><a href="2-graph.png"><img src="2-graph.png" width="1366" height="720" loading="lazy" alt="Wireshark I/O graph. Traffic is mostly quiet with a few short spikes, then stays busy from about 392 seconds."></a><figcaption>I/O graph of the first 1,250 seconds. The short spikes before 392 seconds are not the attack.</figcaption></figure>
+        <figure><a href="2-graph.png"><img src="2-graph.png" width="1366" height="720" loading="lazy" alt="Wireshark I/O graph. Traffic is mostly quiet with a few short spikes, then stays busy from about 392 seconds."></a><figcaption>The start: I/O graph of the first 1,250 seconds. The short spikes before 392 seconds are not the attack.</figcaption></figure>
+        <figure><a href="3-graph-end.png"><img src="3-graph-end.png" width="1366" height="720" loading="lazy" alt="Wireshark I/O graph from 1,500 seconds. The heavy traffic drops at about 1,572 seconds, and only a few short spikes follow."></a><figcaption>The end: the flood stops at about 1,572 seconds.</figcaption></figure>
       </section>
 
       <section>
@@ -74,7 +73,7 @@
       <section>
         <h2>What failed</h2>
         <p>The first filter wasn't specific enough. The second had 30 extra packets, which were firewall error messages containing copies of old SYN packets.</p>
-        <figure><a href="3-first-filter.png"><img src="3-first-filter.png" width="1366" height="720" loading="lazy" alt="Wireshark packet list filtered for SYN packets from 172.16.0.1. The status bar says 95,713 displayed."></a><figcaption>My second filter: 95,713 displayed, which is 30 too many.</figcaption></figure>
+        <figure><a href="4-first-filter.png"><img src="4-first-filter.png" width="1366" height="720" loading="lazy" alt="Wireshark packet list filtered for SYN packets from 172.16.0.1. The status bar says 95,713 displayed."></a><figcaption>My second filter: 95,713 displayed, which is 30 too many.</figcaption></figure>
       </section>
 
       <section>
@@ -82,6 +81,7 @@
         <p>I added the victim's address to the filter. It showed exactly 95,683 connection attempts, all 66 bytes and all to port 80. That is about 81 every second, which is too fast and too repetitive for a person.</p>
         <p>The attack came from <code>172.16.0.1</code>, but that is really the firewall, which uses NAT to forward outside traffic under its own address. The dataset page says there were three attacking computers behind it. The capture alone can't show that.</p>
         <pre><code>ip.src == 172.16.0.1 &amp;&amp; ip.dst == 192.168.10.50 &amp;&amp; tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0</code></pre>
+        <figure><a href="5-best-filter.png"><img src="5-best-filter.png" width="1366" height="720" loading="lazy" alt="Wireshark packet list with the final filter. Every row goes from 172.16.0.1 to 192.168.10.50 port 80 with length 66. The status bar says 95,683 displayed."></a><figcaption>The final filter: 95,683 displayed.</figcaption></figure>
       </section>
 
       <section>
