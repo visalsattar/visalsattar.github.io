@@ -267,28 +267,41 @@ const ART = {
   fg(t) {
     r(c - 42, F - 13, 34, 3, "woodD"); r(c - 41, F - 16, 16, 4, "paper"); r(c - 24, F - 16, 16, 4, "paper"); r(c - 25, F - 15, 1, 4, "paperS"); const k = t % 9; for (let i = 0; i < 2; i++) { r(c - 39, F - 15 + i * 2, clamp(k * 3 - i * 12, 0, 11), 1, "metal"); r(c - 22, F - 15 + i * 2, clamp(k * 3 - 24 - i * 12, 0, 11), 1, "metal"); } r(c - 6, F - 11, 9, 1, "yellow"); r(c + 3, F - 11, 1, 1, "ink"); cat(c + 5, F - 10, 1, "nap", t);
   } },
-  // the quest: six flags on the way up, one for each step in the list below it. The first time the map is in view, the walk to the last flag plays once
-  path: { min: [200, 74], bg() {
+  // the quest: six flags on the way up, one for each step in the list below it. The first time the map is in view, the walk to the current step plays once. Moving on a step: change NOW, and .now and the line width in the page
+  path: { min: [200, 74], NOW: 1, bg() {
     bands(["sky1", "sky2", "sky3", "sky4"], H * .8); orb(Math.round(W * .06) + 8, 15);
     for (let x = 0; x < W; x++) { const y = Math.round(H * .5 - x / W * 12 - Math.sin(x * .05) * 5 - Math.sin(x * .021 + 2) * 6); r(x, y, 1, H, "far"); } for (let x = 0; x < W; x++) { const y = hill(x); r(x, y, 1, H, "leaf"); r(x, y, 1, 2, "leafL"); if (x % 4 < 3) r(x, y + 5, 1, 3, "floorL"); if (hash(x) > .93) r(x, y + 12 + hash(x, 2) * 8, 2, 1, "leafL"); }
     for (let i = 0; i < 6; i++) { const x = Math.round(W * (i + .9) / 6), y = hill(x); r(x, y - 7, 2, 8, "woodD"); r(x - 4, y - 14, 10, 6, "rug"); r(x - 3, y - 18, 8, 5, "rugL"); r(x - 1, y - 21, 4, 3, "rug"); }
   }, fg(t, s) {
     stars(H * .4, t); clouds(t, H * .5);
     if (s.start === undefined && s.el.getBoundingClientRect().top < innerHeight * .6) s.start = t;
-    const go = reduce.matches ? 99 : s.start === undefined ? 0 : t - s.start, u = clamp((go - .4) / 13, 0, 1), end = Math.round(W * 5 / 6) + 21, x = Math.round(-18 + (end + 18) * u), walk = u > 0 && u < 1;
+    const go = reduce.matches ? 99 : s.start === undefined ? 0 : t - s.start, u = clamp((go - .4) / 4, 0, 1), now = ART.path.NOW, end = Math.round(W * now / 6) + 21, x = Math.round(-18 + (end + 18) * u), walk = u > 0 && u < 1;
     for (let q = 0; q < x + 8; q++) if (q % 4 < 3) r(q, hill(q) + 5, 1, 3, "yellow");
-    for (let i = 0; i < 6; i++) { const f = Math.round(W * i / 6) + 10, y = hill(f), up = clamp((x + 12 - f) / 14, 0, 1), k = i ? "yellow" : "leafL", top = y - 8 - Math.round(14 * up);
+    for (let i = 0; i < 6; i++) { const f = Math.round(W * i / 6) + 10, y = hill(f), up = clamp((x + 12 - f) / 14, 0, 1), k = i > now ? "metalL" : i === now ? "yellow" : "leafL", top = y - 8 - Math.round(14 * up);
       r(f, y - 22, 1, 23, "dark"); for (let q = 0; q < 11; q++) r(f + 1 + q, top + Math.round(Math.sin(q * .7 - t * 3) * (q / 11)), 1, 7, k);
       if (i === 5) { const p = Math.floor(t * 2) % 2; r(f - 1, y - 27, 3, 3, "yellow"); r(f, y - 28 - p, 1, 5 + p * 2, "yellow"); r(f - 2 - p, y - 26, 5 + p * 2, 1, "yellow"); } }
     const st = walk ? Math.floor(t * 7) % 4 : 0; person(x, hill(x + 8) + 4, 1, { step: st, bob: walk ? st % 2 : Math.floor(t * 1.2) % 2, blink: t % 3.7 < .14 }); cat(x - 32, hill(x - 24) + 5, 1, walk ? "walk" : "sit", t);
   } },
-  // the shelf: degree, certificate, and the book for the exam that is still ahead
-  shelf: { min: [150, 58], bg() {
-    indoor(); r(c - 72, F - 13, 144, 3, "woodL"); r(c - 72, F - 10, 144, 1, "woodD"); for (const x of [-60, 56]) r(c + x, F - 9, 3, 5, "woodD");
-    r(c - 62, F - 39, 34, 25, "woodD"); r(c - 60, F - 37, 30, 21, "paper"); r(c - 52, F - 33, 14, 1, "metal"); r(c - 55, F - 29, 20, 1, "paperS"); r(c - 55, F - 26, 20, 1, "paperS"); r(c - 47, F - 22, 5, 5, "red"); r(c - 46, F - 21, 3, 3, "yellow");
-    r(c - 20, F - 18, 15, 4, "dark"); r(c - 25, F - 21, 25, 3, "ink"); r(c - 19, F - 23, 13, 2, "ink"); r(c - 2, F - 20, 1, 6, "yellow");
-    r(c + 7, F - 36, 28, 22, "metal"); r(c + 9, F - 34, 24, 18, "paper"); r(c + 15, F - 31, 12, 1, "blue"); r(c + 12, F - 28, 18, 1, "paperS"); r(c + 12, F - 25, 18, 1, "paperS"); for (let i = 0; i < 4; i++) r(c + 14 + i * 4, F - 21, 3, 3, ["blue", "red", "yellow", "leaf"][i]);
-  }, fg(t, s) { if (s.hot) for (let i = 0; i < 4; i++) { const p = Math.floor(t * 5 + i * 2) % 4; if (p < 2) { const [a, b] = [[5, 39], [36, 37], [4, 17], [35, 15]][i]; r(c + a - p, F - b, 1 + p * 2, 1, "yellow"); r(c + a, F - b - p, 1, 1 + p * 2, "yellow"); } } r(c + 41, F - 15, 26, 2, "red"); r(c + 42, F - 19, 12, 4, "paper"); r(c + 54, F - 19, 12, 4, "paper"); r(c + 54, F - 18, 1, 4, "paperS"); for (const y of [18, 16]) { r(c + 44, F - y, 8, 1, "metalL"); r(c + 56, F - y, 8, 1, "metalL"); } const u = t % 6; if (u < .7) r(c + 60 - u * 17, F - 21 - Math.sin(u / .7 * Math.PI) * 4, 6, 1, "paper"); } },
+  // the degree on the wall, and the cap that came with it
+  edu: { min: [84, 54], bg() {
+    indoor(); r(c - 36, F - 40, 36, 27, "woodD"); r(c - 34, F - 38, 32, 23, "paper"); r(c - 26, F - 34, 16, 1, "metal"); for (const y of [30, 27]) r(c - 29, F - y, 22, 1, "paperS"); r(c - 21, F - 23, 6, 6, "red"); r(c - 20, F - 22, 4, 4, "yellow");
+    table(c + 5, 34, 12); r(c + 9, F - 12, 26, 4, "blue"); r(c + 11, F - 16, 23, 4, "red"); for (const y of [11, 15]) r(c + 12, F - y, 20, 1, "paper");
+    r(c + 14, F - 21, 17, 5, "dark"); r(c + 9, F - 24, 27, 3, "ink"); r(c + 15, F - 26, 15, 2, "ink"); r(c + 22, F - 25, 2, 1, "yellow");
+  }, fg(t) { const q = Math.round(Math.sin(t * 1.6)); r(c + 34, F - 23, 1, 4, "yellow"); r(c + 34 + q, F - 19, 1, 3, "yellow"); r(c + 33 + q, F - 16, 3, 2, "yellow"); } },
+  // the certificate I have, and the book for the exam that is still ahead
+  cert: { min: [84, 43], bg() {
+    indoor(); r(c - 37, F - 32, 36, 25, "metal"); r(c - 35, F - 30, 32, 21, "paper"); r(c - 27, F - 27, 16, 1, "blue"); for (const y of [24, 21]) r(c - 31, F - y, 24, 1, "paperS"); for (let i = 0; i < 4; i++) r(c - 27 + i * 4, F - 16, 3, 3, ["blue", "red", "yellow", "leaf"][i]); table(c + 5, 34, 10);
+  }, fg(t, s) {
+    if (s.hot) for (let i = 0; i < 4; i++) { const p = Math.floor(t * 5 + i * 2) % 4; if (p < 2) { const [a, b] = [[-39, 34], [0, 31], [-40, 10], [0, 8]][i]; r(c + a - p, F - b, 1 + p * 2, 1, "yellow"); r(c + a, F - b - p, 1, 1 + p * 2, "yellow"); } }
+    r(c + 9, F - 8, 26, 2, "red"); r(c + 10, F - 12, 12, 4, "paper"); r(c + 22, F - 12, 12, 4, "paper"); r(c + 22, F - 12, 1, 4, "paperS"); for (const y of [11, 9]) { r(c + 12, F - y, 8, 1, "metalL"); r(c + 24, F - y, 8, 1, "metalL"); }
+    const u = t % 6; if (u < .7) r(c + 28 - u * 17, F - 14 - Math.sin(u / .7 * Math.PI) * 4, 6, 1, "paper");
+  } },
+  // the tools: a rack on the wall, a laptop at work and a box for the rest
+  tools: { min: [84, 54], bg() {
+    indoor(); r(c - 34, F - 42, 68, 14, "woodD"); r(c - 33, F - 41, 66, 12, "woodL"); r(c - 27, F - 39, 2, 8, "metal"); r(c - 29, F - 40, 6, 3, "metal"); r(c - 12, F - 39, 3, 4, "red"); r(c - 11, F - 35, 1, 5, "metal"); r(c + 4, F - 39, 7, 7, "metal"); r(c + 6, F - 37, 3, 3, "woodL"); r(c + 10, F - 33, 4, 2, "metal"); r(c + 24, F - 39, 3, 8, "blue"); r(c + 23, F - 39, 5, 2, "metal");
+    table(c - 38, 76, 12); r(c - 32, F - 25, 28, 17, "dark"); r(c - 30, F - 23, 24, 13, SB); r(c - 35, F - 9, 34, 1, "metal");
+    r(c + 8, F - 18, 24, 10, "red"); r(c + 8, F - 14, 24, 1, "woodD"); r(c + 18, F - 15, 4, 3, "yellow"); r(c + 14, F - 22, 12, 2, "metal"); r(c + 14, F - 21, 2, 3, "metal"); r(c + 24, F - 21, 2, 3, "metal");
+  }, fg(t) { const k = t % 7; for (let i = 0; i < 4; i++) { const w = clamp((k - i) * 16, 0, [14, 18, 10, 16][i]); r(c - 28, F - 21 + i * 3, w, 1, i % 2 ? OK2 : OK); if (k >= i && k < i + 1) r(c - 27 + w, F - 21 + i * 3, 2, 1, OK); } } },
   // the letter box: post arrives, and the cat keeps an eye on it
   post: { min: [110, 78], bg() {
     bands(["sky1", "sky2", "sky3", "sky4"], F); orb(Math.round(W * .82), 15); for (let i = 0, q = -4; q < W; i++) { const w = 11 + Math.floor(hash(i, 17) * 9), h = Math.round(F * (.2 + hash(i, 18) * .32)); r(q, F - h, w, h, "far"); for (let a = 2; a < w - 3; a += 4) for (let b = 4; b < h - 2; b += 5) if (hash(i * 9 + a, b) < .3 + night * .25) r(q + a, F - h + b, 2, 2, night > .5 ? "lit" : "near"); q += w + 1; }
