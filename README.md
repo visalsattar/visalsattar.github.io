@@ -33,6 +33,7 @@ assets/theme.js          day and night, and a new wallpaper on each visit; runs 
 assets/media/            page wallpapers and footer pictures for day and night, and a still picture of the room for visitors without JavaScript
 assets/fonts/            self-hosted fonts
 assets/Visal_Sattar_CV.pdf  public CV (no phone number; the full one goes to employers directly)
+window/                  a page that opens with a word; its text is encrypted in data.json
 writeups/_template/      starting point for a new writeup
 favicon.svg, favicon.ico, og-image.png
 ```
