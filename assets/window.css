@@ -5,7 +5,7 @@
 .window h1{font-size:clamp(48px,6vw,72px);outline:0}.window h2{font-size:clamp(36px,4vw,48px);margin-bottom:16px}.window h3{font-size:30px;margin-bottom:10px}
 .window .sec-head p{margin-top:14px}.window section{margin-top:64px}.window section>p{max-width:66ch;margin:0 0 20px;color:var(--soft)}
 .window :is(h2,section:not(.note)>p,.cols,.next,.bits,#lock){background:var(--bg);box-shadow:0 0 12px 10px var(--bg)}.window h2{width:fit-content;scroll-margin-top:16px;outline:0}
-.window .scene svg{display:block;width:100%;height:auto}
+.window .scene :is(svg,img){display:block;width:100%;height:auto;image-rendering:pixelated}
 .window section>.saver p{color:var(--soft)}
 .window ul,.window ol{list-style:none;margin:0;padding:0}
 #lock{max-width:460px;margin-top:32px}#lock label{display:block;font-weight:600;margin-bottom:8px}#lock div{display:flex;gap:10px}
@@ -23,3 +23,6 @@
 .next li{display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px;padding:12px 0;border-top:1px solid var(--line);color:var(--soft)}.next b{color:var(--ink);font-weight:600}
 @media(max-width:760px){.cols,.plan{grid-template-columns:minmax(0,1fr)}.bits{grid-template-columns:repeat(2,1fr)}.note{padding:22px 20px}.window{padding-block:36px 60px}}
 .window.jp-top{padding-block:40px 0}.jp-top .jp{margin:0}.jp-top+.window{padding-top:16px}.jp-top:has(+.window>.jp){display:none}.jp-top+.window:has(>.jp){padding-top:40px}
+.note p,.older p{white-space:pre-line;overflow-wrap:anywhere}.note small{display:block;margin-bottom:10px;color:var(--soft);font-size:15px}
+.older{display:grid;gap:10px;max-width:760px;margin-bottom:28px}.older details{padding:4px 20px;background:var(--card);border:2px solid var(--line);border-radius:8px}.older summary{min-height:44px;align-content:center;font-weight:600;cursor:pointer}.older p{margin:0;color:var(--soft)}.older details p{padding:4px 0 16px;color:var(--ink);font-size:18px}
+.notes label{display:block;width:max-content;background:var(--bg);margin-bottom:8px;font-weight:600}.notes textarea{display:block;width:100%;max-width:760px;margin-bottom:12px;padding:12px 14px;font:18px/1.5 var(--body);color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:6px;resize:vertical}.notes [hidden]{display:none}.window .notes>p{min-height:28px;margin:12px 0 0}
