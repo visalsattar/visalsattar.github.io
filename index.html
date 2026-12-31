@@ -157,6 +157,16 @@
       <div class="sec-head"><h2>More projects and work</h2></div>
       <div class="cards">
       <article class="card wide">
+        <canvas data-scene="school" aria-hidden="true"></canvas>
+        <div class="card-text">
+          <h3>Zehn Academy</h3>
+          <p>A free learning site with 130+ courses in simple English, most of them also in Urdu. I built it for my family with Claude Code, in plain JavaScript on Supabase and Vercel, with passkeys, two-step verification, server-side quiz marking and a strict Content-Security-Policy. The lessons were written with AI help.</p>
+          <div class="stack"><span>JavaScript</span><span>Supabase</span><span>Vercel</span><span>Passkeys</span><span>CSP</span></div>
+          <p class="when">Personal project, Dec 2026, ongoing</p>
+          <a class="more" href="https://zehnacademy.vercel.app" target="_blank" rel="noopener">Open the site ↗</a>
+        </div>
+      </article>
+      <article class="card wide">
         <canvas data-scene="sea" aria-hidden="true"></canvas>
         <div class="card-text">
           <h3>Underwater trash detection</h3>
@@ -360,6 +370,12 @@
           <ul><li>Live pipeline: Scapy capture, 78 rebuilt flow features, a Random Forest and an Autoencoder, alerts on a React dashboard.</li><li>Fixed three feature-extractor mismatches: replay recall rose from 52% to 99.4%. This proves the live features match training, not that it catches new attacks.</li><li>Models missed a real flood from my phone, so I added a connection-rate rule that caught it within 1 second.</li><li>Unconfirmed anomaly alerts are capped at MEDIUM so a guess can never trigger blocking.</li></ul><p class="b-chips"><span>Python</span><span>Scapy</span><span>scikit-learn</span><span>TensorFlow</span><span>Flask</span><span>Redis Streams</span><span>React</span><span>Docker</span></p>
           <p class="b-code"><a href="https://github.com/visalsattar/AI-Based-Intrusion-Detection-System-for-Real-Time-Threat-Detection" target="_blank" rel="noopener">Read the code ↗</a></p>
         </div>
+        <div class="b-entry" data-skills="javascript,html/css,ai-assisted development" data-name="Zehn Academy">
+          <div class="b-row"><h3>Zehn Academy</h3><span class="b-date">Dec 2026, ongoing</span></div>
+          <p class="b-where">Personal project · free learning site I built for my family with Claude Code</p>
+          <ul><li>Login by email, Google or passkey, with optional two-step verification, email alerts for new devices and a page to remove devices.</li><li>Quizzes are marked on the server, and the answers are kept out of the site's code.</li><li>Strict Content-Security-Policy (default-src 'none', scripts only from the site itself), HSTS, and framing blocked.</li><li>130+ courses in simple English, most also in Urdu, shown right to left. The lessons were written with AI help.</li></ul><p class="b-chips"><span>JavaScript</span><span>Supabase</span><span>Vercel</span><span>Passkeys</span><span>CSP</span></p>
+          <p class="b-code"><a href="https://zehnacademy.vercel.app" target="_blank" rel="noopener">Open the site ↗</a></p>
+        </div>
         <div class="b-entry" data-skills="python,yolov8,pytorch,flask,git/github" data-name="Underwater trash detection">
           <div class="b-row"><h3>Underwater trash detection</h3><span class="b-date">Feb to Dec 2024</span></div>
           <p class="b-where">Side project</p>
@@ -443,7 +459,7 @@
 <script src="/assets/plan.js?v=a2bbd27f"></script>
 <script src="/assets/site.js?v=78cd61a6"></script>
 <script src="/assets/game.js?v=4af110e0"></script>
-<script src="/assets/scenes.js?v=0c5cbab2"></script>
+<script src="/assets/scenes.js?v=d2525ebf"></script>
 <script src="/assets/motion.js?v=62db896b"></script>
 <script src="/assets/notch.js?v=5332a1fa"></script>
 </body>

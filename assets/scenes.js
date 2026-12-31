@@ -246,6 +246,20 @@ const ART = {
     for (let i = 0; i < 4; i++) { const v = (t * .4 + i / 4) % 1; r(x + 1 + Math.sin(t * 2 + i) * 2, y - 2 - v * y, 2, 2, "sky4"); }
     const fx = W - (t * 6 + 20) % (W + 30) + 10, fy = H * .24 + Math.sin(t) * 2; r(fx, fy, 9, 5, "pot"); r(fx + 1, fy - 1, 5, 1, "pot"); r(fx + 9, fy + 1, 2, 3, "pot"); r(fx + 11, fy, 1, 5, "pot"); r(fx + 1, fy + 1, 1, 1, "ink");
   } },
+  // the academy: a board in two scripts with a mind that lights up, a quiz on the laptop and a lock beside it
+  school: { min: [120, 74], bg() {
+    indoor(); r(c - 40, F - 58, 80, 38, "woodD"); r(c - 38, F - 56, 76, 34, "rugD"); r(c - 38, F - 56, 76, 1, "rug"); r(c - 36, F - 21, 72, 2, "woodL"); r(c - 28, F - 22, 5, 1, "paper"); r(c - 21, F - 22, 4, 1, "yellow");
+    const big = (rows, x, y) => rows.forEach((row, j) => [...row].forEach((v, i) => { if (v === "#") r(x + i * 2, y + j * 2, 2, 2, "paper"); }));
+    big(["#####", "...#.", "..#..", ".#...", "#####"], c - 32, F - 46); big([".#...", ".....", "...##", "....#", "....#", "...#.", "###.."], c + 22, F - 48);
+    table(c - 28, 64, 9); r(c - 9, F - 20, 22, 15, "dark"); r(c - 7, F - 18, 18, 11, SB); r(c - 11, F - 5, 26, 1, "metalL");
+    r(c - 24, F - 7, 12, 3, "red"); r(c - 23, F - 10, 11, 3, "blue"); r(c - 24, F - 13, 11, 3, "yellow"); for (const y of [6, 9, 12]) r(c - 21, F - y, 7, 1, "paper"); r(c + 18, F - 9, 5, 5, "red"); r(c + 23, F - 8, 1, 3, "red");
+    for (const s of [-1, 1]) { const x = c + s * 57; if (x < 12 || x > W - 12) continue; r(x - 9, F - 44, 18, 48, "woodD"); r(x - 8, F - 43, 16, 46, "wood"); for (let k = 0; k < 3; k++) { r(x - 7, F - 41 + k * 15, 14, 12, "woodD"); for (let i = 0; i < 5; i++) { const h = 7 + Math.floor(hash(k + s, i) * 4); r(x - 7 + i * 3, F - 29 + k * 15 - h, 2, h, ["red", "blue", "yellow", "rugL", "paper"][Math.floor(hash(i + s, k + 5) * 5)]); } } }
+  }, fg(t) {
+    const x = c - 9, y = F - 46, k = Math.floor(t * 1.4) % 8; art(["....####.####....", "..##oooo#oooo##..", ".#oo##oo#oo##oo#.", ".#ooooo##ooooo#..", "#oo##ooo#ooo##oo#", "#ooooo#o#o#ooooo#", ".#o##oo##oo##oo#.", ".#ooooo.#ooooo#..", "..##oo##.##oo##..", "....##..#..##....", "........##......."], x, y, { "#": "pink", o: "red" });
+    [[3, 2], [13, 2], [5, 5], [11, 5], [3, 7], [13, 7], [6, 1], [10, 1]].forEach(([a, b], i) => { if (i === k || i === (k + 3) % 8) r(x + a, y + b, 2, 2, "yellow"); });
+    const n = Math.floor(t * .9) % 5; for (let i = 0; i < 3; i++) { r(c - 5, F - 16 + i * 3, 2, 2, i < n ? OK : SL); r(c - 1, F - 16 + i * 3, [9, 6, 8][i], 1, i < n ? ST : SL); }
+    const h = n > 3 ? 0 : 2; r(c + 27, F - 13 - h, 1, 4 + h, "metalL"); r(c + 32, F - 13 - h, 1, 4, "metalL"); r(c + 27, F - 14 - h, 6, 1, "metalL"); r(c + 26, F - 10, 8, 6, "yellow"); r(c + 29, F - 8, 2, 2, "ink");
+  } },
   // the inbox: letters are checked one by one, and the one on the hook is the phish
   mail: { min: [100, 62], bg() { indoor(); table(c - 42, 84, 13); r(c - 36, F - 40, 44, 28, "dark"); r(c - 34, F - 38, 40, 23, SB); r(c - 17, F - 12, 6, 3, "metal"); r(c - 22, F - 10, 16, 1, "metalL"); r(c + 15, F - 14, 18, 5, "woodD"); r(c + 16, F - 14, 16, 1, "wood"); },
   fg(t) {
