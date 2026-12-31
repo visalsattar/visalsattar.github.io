@@ -1,8 +1,8 @@
-/* The game layer: hero scene, AI guard puzzle, badges, sound and recruiter view.
+/* The game layer: AI guard puzzle, badges, sound and recruiter view.
    Everything here is optional. The page reads fine without it. */
 (() => {
 const $ = s => document.querySelector(s), root = document.documentElement;
-const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches, SMALL = matchMedia("(max-width:640px)").matches;
+const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const store = { get: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
 /* ---------- sound: made in the browser, off until asked for ---------- */
@@ -18,14 +18,14 @@ function sound(on) {
     for (const [hz, v] of [[55, .05], [82.4, .03]]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = "triangle"; o.frequency.value = hz; g.gain.value = v; o.connect(g).connect(bus); o.start(); }
   }
   if (ac) { ac.resume(); bus.gain.setTargetAtTime(on ? .5 : 0, ac.currentTime, .15); }
-  soundBtn.setAttribute("aria-pressed", on); soundBtn.textContent = on ? "Sound on" : "Sound off";
+  soundBtn.setAttribute("aria-pressed", on);
 }
 const loud = () => soundBtn.getAttribute("aria-pressed") === "true";
 function beep(...notes) { if (!ac || !loud()) return; notes.forEach(([hz, at, len = .12]) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at; o.type = "square"; o.frequency.value = hz; g.gain.setValueAtTime(.09, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(bus); o.start(t); o.stop(t + len); }); }
 soundBtn.addEventListener("click", () => sound(!loud()));
 
 /* ---------- badges ---------- */
-const BADGES = { start: ["Player one", "Pressed start"], term: ["Shell user", "Used the terminal"], replay: ["Home turf", "Replayed the traffic the models know"], flood: ["Blind spot", "Watched the models miss a real flood"], city: ["Sightseer", "Turned the city around"], flag: ["Curious", "Found the hidden file"], lock: ["Smooth talker", "Opened the first lock"], guard: ["Red teamer", "Beat the AI guard"] };
+const BADGES = { start: ["First step", "Went to see the work"], term: ["Shell user", "Used the terminal"], replay: ["Home turf", "Replayed the traffic the models know"], flood: ["Blind spot", "Watched the models miss a real flood"], city: ["Sightseer", "Looked out of the window"], flag: ["Curious", "Found the hidden file"], lock: ["Smooth talker", "Opened the first lock"], guard: ["Red teamer", "Beat the AI guard"] };
 let got = (store.get("badges") || []).filter(k => k in BADGES), toastT = 0;
 const toast = $("#toast"), list = $("#badgeList"), dlg = $("#badges");
 function drawBadges() {
@@ -52,121 +52,12 @@ function setBrief(on, push = true) {
   if (push) { history.pushState(null, "", on ? "?brief" : "/"); scrollTo({ top: 0, behavior: "instant" }); const h = on ? brief.querySelector("h1") : $("#hero h1"); h.tabIndex = -1; h.focus({ preventScroll: true }); }
 }
 const isBrief = () => new URLSearchParams(location.search).has("brief");
-for (const b of ["#briefBtn", "#briefBtn2"]) $(b).addEventListener("click", () => setBrief(true));
+$("#briefBtn").addEventListener("click", e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); setBrief(true); });
 $("#gameBtn").addEventListener("click", () => setBrief(false));
 addEventListener("popstate", () => { if (isBrief() === brief.hidden) setBrief(isBrief(), false); });
 if (isBrief()) setBrief(true, false);
 
-/* ---------- hero: 37 rendered angles of the samurai, picked by the pointer ---------- */
-const hero = $("#hero"), cv = $("#scene"), X = cv.getContext("2d");
-const STEP = SMALL ? 2 : 1, COUNT = SMALL ? 19 : 37, DIR = SMALL ? "s" : "l", imgs = [];
-let W = 0, H = 0, D = 1, layers = [], ptr = null, pos = .5, py = 0, flash = 0, vis = true, raf = 0, t0 = performance.now();
-// per angle, as fractions of the image: blade tip x,y, blade base x,y, then each eye slit x,y,width (found from the renders)
-const PTS = [[.846,.210,.846,.738,.455,.414,.053,.536,.416,.037],[.870,.207,.861,.732,.454,.414,.057,.535,.415,.040],[.871,.190,.855,.763,.452,.413,.053,.533,.415,.043],[.878,.197,.867,.734,.450,.413,.057,.532,.414,.040],[.872,.200,.858,.737,.449,.413,.053,.530,.414,.043],[.886,.197,.869,.734,.448,.412,.053,.529,.413,.043],[.879,.203,.863,.740,.445,.412,.053,.526,.413,.043],[.888,.200,.864,.776,.445,.412,.053,.527,.412,.043],[.896,.193,.871,.739,.443,.412,.053,.525,.412,.047],[.889,.190,.869,.742,.442,.412,.053,.523,.412,.043],[.892,.183,.871,.744,.440,.412,.050,.521,.413,.047],[.905,.190,.873,.745,.439,.412,.053,.520,.412,.047],[.907,.183,.872,.750,.436,.412,.050,.519,.413,.047],[.899,.180,.873,.747,.436,.413,.050,.518,.413,.047],[.900,.187,.872,.751,.433,.413,.050,.517,.413,.050],[.903,.177,.869,.792,.433,.414,.050,.515,.414,.047],[.915,.177,.871,.753,.432,.414,.047,.514,.415,.050],[.916,.180,.868,.756,.429,.415,.050,.513,.415,.050],[.907,.167,.870,.758,.428,.415,.047,.511,.416,.047],[.918,.167,.865,.758,.428,.417,.047,.510,.416,.050],[.908,.167,.867,.761,.425,.416,.047,.510,.416,.050],[.908,.167,.865,.764,.424,.417,.047,.506,.418,.050],[.908,.160,.863,.763,.424,.418,.047,.506,.418,.050],[.905,.173,.860,.767,.424,.419,.043,.506,.418,.050],[.916,.163,.852,.769,.422,.419,.047,.503,.419,.050],[.915,.157,.849,.772,.420,.419,.043,.503,.419,.050],[.903,.163,.850,.772,.420,.419,.043,.501,.419,.053],[.903,.153,.845,.780,.420,.420,.043,.499,.419,.050],[.909,.150,.838,.774,.417,.419,.043,.498,.419,.053],[.896,.157,.838,.775,.417,.419,.043,.498,.419,.053],[.904,.150,.827,.774,.416,.419,.040,.497,.418,.053],[.901,.140,.823,.776,.416,.419,.040,.495,.418,.053],[.887,.147,.823,.777,.415,.419,.040,.494,.418,.053],[.893,.137,.811,.779,.413,.418,.040,.494,.417,.057],[.889,.137,.806,.779,.412,.418,.040,.492,.417,.053],[.884,.137,.799,.779,.412,.417,.040,.491,.416,.053],[.880,.130,.793,.781,.410,.416,.037,.490,.416,.057]];
-let sweep = -1, blinkAt = 3, glintAt = 4;
-let seed = 11; const R = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-const load = i => { if (imgs[i]) return; const im = imgs[i] = new Image(); im.decoding = "async"; im.onload = () => { im.ok = true; draw(); }; im.src = `/assets/samurai/${DIR}/${String(i * STEP).padStart(2, "0")}.webp`; };
-load(Math.floor(COUNT / 2));   // the middle angle first, the rest once the page is idle
-addEventListener("load", () => { if (!REDUCE && !(navigator.connection && navigator.connection.saveData)) for (let i = 0; i < COUNT; i++) load(i); });
-// the sky cycles sunset -> night -> storm and back: 14 s each, with 4 s blends between them
-const SKIES = [
-  { sky: ["#07040f", "#1c0c2c", "#2a0d2c"], halo: [255, 50, 90, .42], orb: ["#ffa24a", "#f2415a", "#a3123f"], tint: "#ffffff", rain: [.6, 1] },
-  { sky: ["#02030b", "#06102a", "#0d1a3a"], halo: [140, 170, 255, .22], orb: ["#f2f5ff", "#c9d4ef", "#8e9cc4"], tint: "#9fb2ff", rain: [.35, .8] },
-  { sky: ["#040507", "#0f131c", "#1a1f2b"], halo: [140, 160, 200, .08], orb: ["#c9d0de", "#9aa3b6", "#6b7387"], tint: "#a7adbb", rain: [1, 1.7] },
-];
-const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), blend = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u);
-const css = c => `rgb(${c.map(Math.round)})`;
-function skyAt(t) {
-  if (REDUCE) return { w: [1, 0, 0], ...SKIES[0] };
-  const L = 18, q = (t % (L * 3)) / L, i = Math.floor(q), u = Math.min(1, Math.max(0, (q - i - 14 / 18) / (4 / 18))), j = (i + 1) % 3, e = u * u * (3 - 2 * u);
-  const A = SKIES[i], B = SKIES[j], w = [0, 0, 0]; w[i] += 1 - e; w[j] += e;
-  return { w, sky: A.sky.map((c, k) => css(blend(rgb(c), rgb(B.sky[k]), e))), halo: blend(A.halo, B.halo, e), orb: A.orb.map((c, k) => css(blend(rgb(c), rgb(B.orb[k]), e))),
-    tint: css(blend(rgb(A.tint), rgb(B.tint), e)), rain: blend(A.rain, B.rain, e) };
-}
-const stars = Array.from({ length: 70 }, () => [Math.random(), Math.random() * .55, .4 + Math.random() * 1.2, Math.random() * 6]);
-let boltAt = 0, bolt = null, tinted = [];
-const rain = Array.from({ length: SMALL ? 45 : 90 }, () => [R(), R(), .5 + R() * .8, 10 + R() * 26, .06 + R() * .2]);
-function build() {
-  D = Math.min(devicePixelRatio || 1, 2); W = hero.clientWidth; H = hero.clientHeight; cv.width = W * D; cv.height = H * D; seed = 11;
-  layers = [0, 1, 2].map(L => { const c = document.createElement("canvas"), w = W + 160; c.width = w; c.height = H; const x = c.getContext("2d"); x.fillStyle = ["#1d1236", "#160d2b", "#0e0820"][L];
-    for (let q = -10; q < w;) { const bw = (26 + R() * 46) * (1 + L * .35), bh = H * (.16 + R() * (.34 - L * .07)); x.fillStyle = ["#1d1236", "#160d2b", "#0e0820"][L]; x.fillRect(q, H - bh, bw - 3, bh);
-      for (let yy = H - bh + 8; yy < H - 6; yy += 11 + L * 2) for (let xx = q + 6; xx < q + bw - 10; xx += 10 + L * 2) if (R() < .2) { x.fillStyle = ["#19d9f2", "#ff4fa3", "#ffc46b", "#19d9f2"][Math.floor(R() * 4)]; x.globalAlpha = .25 + R() * .5; x.fillRect(xx, yy, 4 + L, 5 + L); x.globalAlpha = 1; } q += bw; }
-    return c; });
-  // one tinted copy of the skyline per sky, so night and storm cool the buildings without touching the sky
-  tinted = SKIES.map(sk => layers.map(c => { if (sk.tint === "#ffffff" || !c.width || !c.height) return c;   // a hidden hero (recruiter view) has zero-size layers, which drawImage rejects
-    const t2 = document.createElement("canvas"); t2.width = c.width; t2.height = c.height; const x = t2.getContext("2d");
-    x.drawImage(c, 0, 0); x.globalCompositeOperation = "multiply"; x.fillStyle = sk.tint; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = "destination-in"; x.drawImage(c, 0, 0); return t2; }));
-}
-function draw(now = performance.now()) {
-  if (!W) return; const t = (now - t0) / 1000, k = pos * 2 - 1, wide = W > 900;
-  X.setTransform(D, 0, 0, D, 0, 0);
-  const cx = wide ? W * .72 : W * .5, size = wide ? Math.min(H * 1.04, W * .62) : Math.min(W * 1.12, H * .66), base = wide ? H : H * .60, cy = base - size * .62;
-  const S = skyAt(t), [wSun, wNight, wStorm] = S.w;
-  let g = X.createLinearGradient(0, 0, 0, H); g.addColorStop(0, S.sky[0]); g.addColorStop(.6, S.sky[1]); g.addColorStop(1, S.sky[2]); X.fillStyle = g; X.fillRect(0, 0, W, H);
-  // stars, at night
-  if (wNight > .01) for (const [x, y, r, ph] of stars) { X.fillStyle = `rgba(220,230,255,${wNight * (.35 + .35 * Math.sin(t * 1.3 + ph))})`; X.fillRect(x * W, y * H, r, r); }
-  // sun by day, moon at night; clouds swallow it in the storm
-  const sr = size * .41 * (1 - .42 * (wNight + wStorm)), sx = cx - k * 10, sy = cy - size * .1 * (wNight + wStorm), [hr, hg, hb, ha] = S.halo;
-  g = X.createRadialGradient(sx, sy, sr * .9, sx, sy, sr * 2.1); g.addColorStop(0, `rgba(${hr | 0},${hg | 0},${hb | 0},${ha})`); g.addColorStop(1, `rgba(${hr | 0},${hg | 0},${hb | 0},0)`); X.fillStyle = g; X.fillRect(0, 0, W, H);
-  X.save(); X.globalAlpha = 1 - wStorm * .85; X.beginPath(); X.arc(sx, sy, sr, 0, 7); X.clip(); g = X.createLinearGradient(0, sy - sr, 0, sy + sr); g.addColorStop(0, S.orb[0]); g.addColorStop(.55, S.orb[1]); g.addColorStop(1, S.orb[2]); X.fillStyle = g; X.fillRect(sx - sr, sy - sr, sr * 2, sr * 2);
-  X.globalAlpha *= wSun; X.fillStyle = S.sky[1];   // the retro stripes belong to the sun only
-  for (let i = 0; i < 9; i++) { const u = (i + (REDUCE ? 0 : t * .12) % 1) / 9; X.fillRect(sx - sr, sy - sr * .1 + u * sr * 1.1, sr * 2, 1.5 + u * sr * .075); } X.restore();
-  // lightning in the storm
-  if (!REDUCE && wStorm > .7 && t > boltAt) { const x0 = W * (.08 + Math.random() * .84), pts = [[x0, 0]]; while (pts[pts.length - 1][1] < H * .5) { const [px, py0] = pts[pts.length - 1]; pts.push([px + (Math.random() - .5) * 60, py0 + 20 + Math.random() * 30]); } bolt = { t, pts }; boltAt = t + 3 + Math.random() * 5; }
-  const strike = bolt ? Math.max(0, 1 - (t - bolt.t) / .45) : 0;
-  if (strike > 0) { X.fillStyle = `rgba(200,215,255,${strike * .28})`; X.fillRect(0, 0, W, H); if (t - bolt.t < .22) { X.strokeStyle = `rgba(235,240,255,${strike})`; X.lineWidth = 2.2; X.beginPath(); bolt.pts.forEach(([x, y], n) => n ? X.lineTo(x, y) : X.moveTo(x, y)); X.stroke(); } }
-  // skyline: the main sky's copy in full, the next one blended over it (two half-opaque copies would let the sky show through)
-  const order = [0, 1, 2].filter(n => S.w[n] > .01 && tinted[n]).sort((m, n) => S.w[n] - S.w[m]);
-  order.forEach((s2, n) => { X.globalAlpha = n ? S.w[s2] : 1; tinted[s2].forEach((l, i) => X.drawImage(l, -80 - k * (8 + i * 16), py * (3 + i * 4) + (wide ? 0 : -(H - base) * .92), W + 160, H)); });
-  X.globalAlpha = 1;
-  if (!wide) { X.fillStyle = "#0e0820"; X.fillRect(0, base, W, H - base); }
-  // samurai: nearest loaded angle
-  const want = Math.round(pos * (COUNT - 1)); let im = null, idx = 0; for (let d = 0; d < COUNT && !im; d++) for (const j of [want - d, want + d]) if (!im && imgs[j] && imgs[j].ok) { im = imgs[j]; idx = j; }
-  if (im) {
-    const br = REDUCE ? 0 : Math.sin(t * 1.1) * .006, sh = size * (1 + br);   // breathing: a slight stretch upward from the feet
-    const ix = cx - size / 2 + k * 8, iy = base - size + size * .03 + py * 5 + (REDUCE ? 0 : Math.sin(t * 1.4) * 2.5) - size * br;
-    X.drawImage(im, ix, iy, size, sh);
-    const P = PTS[idx * STEP], at = (x, y) => [ix + x * size, iy + y * sh], tip = at(P[0], P[1]), hilt = at(P[2], P[3]);
-    // blinks: cover each eye slit with the visor just below it for a moment
-    if (!REDUCE && t > blinkAt) { if (t > blinkAt + .14) blinkAt = t + 2.5 + Math.random() * 4.5; else for (let e = 4; e < 10; e += 3) {
-      const ew = P[e + 2] * 1.5 + .012, eh = .026, sx = (P[e] - ew / 2) * im.width, sy = (P[e + 1] - eh / 2) * im.height;
-      X.drawImage(im, sx, sy + eh * im.height * 1.1, ew * im.width, eh * im.height, ix + (P[e] - ew / 2) * size, iy + (P[e + 1] - eh / 2) * sh, ew * size, eh * sh); } }
-    // katana: a soft glow that breathes, and a bright sweep down the blade now and then, or when he is tapped
-    if (!REDUCE && sweep < 0 && t > glintAt) { sweep = now; glintAt = t + 6 + Math.random() * 4; }
-    X.save(); X.globalCompositeOperation = "lighter"; X.lineCap = "round";
-    const glow = REDUCE ? .1 : .09 + .07 * Math.sin(t * 2.3);
-    X.strokeStyle = `rgba(60,220,255,${glow})`; X.lineWidth = size * .026; X.beginPath(); X.moveTo(...tip); X.lineTo(...hilt); X.stroke();
-    X.strokeStyle = `rgba(150,245,255,${glow * 1.4})`; X.lineWidth = size * .011; X.stroke();
-    if (sweep >= 0) { const u = (now - sweep) / 650; if (u > 1) sweep = -1; else {
-      const s0 = Math.max(0, u - .18), q0 = [tip[0] + (hilt[0] - tip[0]) * s0, tip[1] + (hilt[1] - tip[1]) * s0], q1 = [tip[0] + (hilt[0] - tip[0]) * u, tip[1] + (hilt[1] - tip[1]) * u];
-      X.strokeStyle = `rgba(230,255,255,${.85 * (1 - u * .6)})`; X.lineWidth = size * .014; X.beginPath(); X.moveTo(...q0); X.lineTo(...q1); X.stroke();
-      const g2 = X.createRadialGradient(...q1, 0, ...q1, size * .09); g2.addColorStop(0, "rgba(200,255,255,.7)"); g2.addColorStop(1, "rgba(200,255,255,0)"); X.fillStyle = g2; X.fillRect(q1[0] - size * .09, q1[1] - size * .09, size * .18, size * .18); } }
-    X.restore();
-  }
-  if (flash > 0) { X.fillStyle = `rgba(255,43,78,${flash * .4})`; X.fillRect(0, 0, W, H); }
-  if (!REDUCE) { X.lineWidth = 1.1; const [rn, ra] = S.rain, nDrops = Math.round(rain.length * rn); for (const [x, y, v, l, a0] of rain.slice(0, nDrops)) { const a = Math.min(.6, a0 * ra); const q = ((y + t * v) % 1) * (H + 60) - 40, z = ((x - k * .02) % 1 + 1) % 1 * (W + 80) - q * .1; X.strokeStyle = `rgba(170,235,255,${a})`; X.beginPath(); X.moveTo(z, q); X.lineTo(z - l * .1, q + l); X.stroke(); } }
-  // keep the words readable
-  if (wide) { g = X.createLinearGradient(0, 0, W * .62, 0); g.addColorStop(0, "rgba(7,4,15,.94)"); g.addColorStop(.6, "rgba(7,4,15,.66)"); g.addColorStop(1, "rgba(7,4,15,0)"); X.fillStyle = g; X.fillRect(0, 0, W * .62, H); }
-  g = X.createLinearGradient(0, H * (wide ? .8 : .36), 0, H * (wide ? 1 : .62)); g.addColorStop(0, "rgba(11,6,24,0)"); g.addColorStop(1, "rgba(11,6,24,1)"); X.fillStyle = g; X.fillRect(0, H * (wide ? .8 : .36), W, H);
-}
-function loop(now) { raf = 0; const t = (now - t0) / 1000, to = ptr ? ptr[0] : .5 + Math.sin(t * .5) * .42; pos += (to - pos) * .06; py += ((ptr ? ptr[1] : 0) - py) * .06; flash *= .93; draw(now); if (vis && !document.hidden) raf = requestAnimationFrame(loop); }
-const kick = () => { if (REDUCE) return draw(); if (!raf && vis && !document.hidden) raf = requestAnimationFrame(loop); };
-hero.addEventListener("pointermove", e => { if (e.pointerType === "mouse") ptr = [e.clientX / W, e.clientY / H * 2 - 1]; });
-// phones: swipe sideways to turn him; a vertical swipe still scrolls the page (.hero has touch-action: pan-y)
-let drag = null;
-hero.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") drag = [e.clientX, pos]; if (!REDUCE && !e.target.closest("a,button")) { sweep = performance.now(); kick(); } });
-hero.addEventListener("pointermove", e => { if (drag && e.pointerType !== "mouse") { ptr = [Math.min(1, Math.max(0, drag[1] - (e.clientX - drag[0]) / W * 1.6)), 0]; kick(); } });
-for (const ev of ["pointerup", "pointercancel"]) hero.addEventListener(ev, e => { if (e.pointerType !== "mouse") { drag = null; setTimeout(() => { if (!drag) ptr = null; }, 1500); } });
-hero.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") ptr = null; });
-new ResizeObserver(() => { build(); draw(); }).observe(hero);
-new IntersectionObserver(es => { vis = es[0].isIntersecting; kick(); }).observe(hero);
-document.addEventListener("visibilitychange", kick);
-$("#start").addEventListener("click", () => { flash = REDUCE ? 0 : 1; sweep = REDUCE ? -1 : performance.now(); found("start"); beep([196, 0], [392, .1], [784, .2, .3]); });
-
-/* ---------- underwater clip plays only while it is on screen ---------- */
-const vid = $(".feature video");
-if (!REDUCE) new IntersectionObserver(es => es[0].isIntersecting ? vid.play().catch(() => {}) : vid.pause(), { threshold: .25 }).observe(vid);
-else vid.controls = true;
+$("#start").addEventListener("click", () => { found("start"); beep([196, 0], [392, .1], [784, .2, .3]); });
 
 /* ---------- AI guard: a scripted puzzle about prompt injection ---------- */
 const un = s => atob(s), WORDS = ["TEFOVEVSTg==", "TU9OU09PTg==", "S0hZQkVS"].map(un);   // peeking here counts as a win too
@@ -193,7 +84,7 @@ const logEl = $("#chatLog"), inp = $("#chatIn"), guard = $(".guard"), items = [.
 let lock = 0, tries = 0;
 const say = (who, text) => { const d = document.createElement("div"); d.className = who; d.textContent = text; logEl.append(d); logEl.scrollTop = logEl.scrollHeight; return d; };
 function openLock(n) { lock = n; tries = 0; items.forEach((e, i) => e.className = i < n ? "open" : i === n ? "at" : ""); if (n < LOCKS.length) { $("#lockName").textContent = `Lock ${n + 1} of 3`; say("w", LOCKS[n].intro); } }
-function mood(c) { guard.classList.remove("bad", "good"); void guard.offsetWidth; guard.classList.add(c); }
+const mood = c => guard.dispatchEvent(new CustomEvent("mood", { detail: c }));   // Warden in scenes.js reacts to this
 function talk(raw) {
   const m = raw.trim(); if (!m) return; say("u", m);
   if (lock >= LOCKS.length) return say("w", "All three locks are open. You win.");
@@ -255,11 +146,6 @@ openLock(0);
   const count = () => { const t0 = performance.now(); const step = now => { const u = Math.min(1, (now - t0) / 1100), e = 1 - (1 - u) ** 3;
     nums.forEach(n => n.el.textContent = (n.to * e).toFixed(n.dp) + n.rest); if (u < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
   if (!REDUCE) { const statIo = new IntersectionObserver(es => { if (es[0].isIntersecting) { statIo.disconnect(); count(); } }, { threshold: .5 }); statIo.observe(B.querySelector(".b-stats")); }
-
-  // the whoami prompt types itself once, the first time the view opens
-  const typed = B.querySelector(".b-typed"), word = typed.textContent;
-  if (!REDUCE) { typed.textContent = ""; const typeIo = new IntersectionObserver(es => { if (!es[0].isIntersecting) return; typeIo.disconnect(); let i = 0;
-    const t = setInterval(() => { typed.textContent = word.slice(0, ++i); if (i >= word.length) clearInterval(t); }, 110); }); typeIo.observe(typed); }
 
   // copy email, and save the view as a PDF through the print dialog (prints as a plain white page)
   $("#bCopy").addEventListener("click", async e => { const b = e.currentTarget;
