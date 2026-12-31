@@ -184,9 +184,9 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 .path{position:relative;list-style:none;margin:28px 0 0;padding:26px 0 0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
 /* the road: a line that fills up when the map comes into view */
 .path::before,.path::after{content:"";position:absolute;left:0;top:4px;height:6px;width:100%;background:repeating-linear-gradient(90deg,var(--line) 0 12px,transparent 12px 18px)}
-.path::after{background:repeating-linear-gradient(90deg,var(--accent) 0 12px,transparent 12px 18px);width:25%;transition:width 4s .4s linear}.path.wait::after{width:0;transition:none}
+.path::after{background:repeating-linear-gradient(90deg,var(--accent) 0 12px,transparent 12px 18px);width:var(--done,0);transition:width var(--walk,0s) .4s linear}.path.wait::after{width:0;transition:none}
 .path li{padding-right:20px;font-size:15px;line-height:1.5;color:var(--soft)}.path li b{display:block;font:400 26px/1.05 var(--head);color:var(--ink);margin-bottom:4px}
-.path li{counter-increment:step}.path li::before{content:"Step " counter(step);display:block;font-weight:600;font-size:14px}.path .done::before{content:"Done";color:var(--accent)}.path .goal::before{content:"Goal"}.path .now::before{content:"Step " counter(step) ": I am here";color:var(--accent)}.path .now~li b{color:var(--soft)}
+.path li{counter-increment:step}.path li::before{content:"Step " counter(step);display:block;font-weight:600;font-size:14px}.path .goal::before{content:"Goal"}.path .done::before{content:"Done";color:var(--accent)}.path .now::before{content:"Step " counter(step) ": I am here";color:var(--accent)}.path .now~li b{color:var(--soft)}
 .rec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
 .record canvas{height:220px}.record .pic canvas{height:176px}/* the sign takes the other 44px, so all three pictures end level */
 .rec h3{font-size:36px;margin:20px 0 12px}.rec ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}.rec li{font-size:16px;color:var(--soft)}.rec li b{display:block;color:var(--ink);font-weight:600}
