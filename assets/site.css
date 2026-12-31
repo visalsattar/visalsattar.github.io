@@ -185,7 +185,7 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 .rec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
 .record canvas{height:220px}.record .pic canvas{height:176px}/* the sign takes the other 44px, so all three pictures end level */
 .rec h3{font-size:36px;margin:20px 0 12px}.rec ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}.rec li{font-size:16px;color:var(--soft)}.rec li b{display:block;color:var(--ink);font-weight:600}
-.contact{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:48px}.contact canvas{height:270px}.contact p{margin:0 0 24px;color:var(--soft)}.last canvas{height:220px}
+.contact{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:48px}.contact canvas{height:270px}.contact p{margin:0 0 24px;color:var(--soft)}
 .email{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-bottom:18px;font-weight:600}.email a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
 .links{display:flex;gap:12px;flex-wrap:wrap}
 .foot{position:relative;padding-block:28px;border-top:3px solid var(--line);font-size:15px;color:var(--soft)}
