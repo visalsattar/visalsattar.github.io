@@ -12,7 +12,7 @@ const P = {
   orb: ["#fff3c4", "#f1f3e2"], orb2: ["#ffe08a", "#c9d0d2"], cloud: ["#ffffff", "#34456f"], star: ["#a3cde6", "#dfe7ff"],
   far: ["#9dbccb", "#1b2949"], near: ["#7499ac", "#121c36"], nearS: ["#668a9e", "#0e162c"], glass: ["#8fb0c0", "#1f2d50"], glassN: ["#a9c6d2", "#18233f"],
   lit: ["#f3efc9", "#ffd98a"],
-  wall: ["#cddcd3", "#1c2422"], wallS: ["#c0d2c8", "#181f1d"], trim: ["#f4f3ea", "#5b6f80"], trimS: ["#dcdfd3", "#475a6b"],
+  wall: ["#cddcd3", "#1c2422"], wallS: ["#c0d2c8", "#181f1d"], trim: ["#f4f3ea", "#5c6966"], trimS: ["#dcdfd3", "#46524f"],
   floor: ["#c79a6b", "#584a4f"], floorS: ["#b98a5c", "#4d4147"], floorL: ["#d4aa7c", "#62535a"],
   rug: ["#4f8c78", "#2c5653"], rugL: ["#6ba48f", "#386661"], rugD: ["#417864", "#244846"],
   wood: ["#9a6a45", "#5d4543"], woodL: ["#b5835a", "#74564f"], woodD: ["#7a5136", "#453437"],
