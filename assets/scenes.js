@@ -2,8 +2,8 @@
    top, then the small scenes for the sections.
    Everything is a function of time, which lets it stop, resume or show a still at any moment. */
 (() => {
-const cv = document.querySelector("#room"); if (!cv) return;
-const X = cv.getContext("2d"), root = document.documentElement;
+const cv = document.querySelector("#room"); if (!cv && !document.querySelector("canvas[data-scene]")) return;   // a writeup has a small scene but no room
+const X = cv?.getContext("2d"), root = document.documentElement;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 
 /* every colour is a [day, night] pair */
@@ -356,6 +356,36 @@ const ART = {
     const k = s.hot ? 4 : Math.floor(t * .9) % 7; for (let i = 0; i < 4; i++) { const y = F - 33 + i * 6; r(c + 6, y, 4, 4, i < k ? "leaf" : "paperS"); if (i < k) { r(c + 7, y + 2, 1, 1, "paper"); r(c + 8, y + 1, 1, 1, "paper"); } r(c + 12, y + 1, [11, 8, 10, 7][i], 1, "metal"); }
     person(c - 24, F + 4, 1, { step: 0, cup: s.hot ? .6 : 0, bob: Math.floor(t * 1.2) % 2, blink: t % 3.7 < .14 });
   } },
+  // writeup 1: three machines push a flood through the firewall, and the web server cannot keep up
+  flood: { min: [116, 80], bg() {
+    indoor(); for (const y of [54, 34, 14]) { r(c - 57, F - y + 12, 26, 2, "woodL"); r(c - 57, F - y + 14, 26, 1, "woodD"); r(c - 53, F - y, 18, 11, "dark"); r(c - 55, F - y + 11, 22, 1, "metalL"); }
+    for (const [a, b] of [[F - 62, F - 30], [F - 18, F + 3]]) for (let y = a, j = 0; y < b; y += 4, j++) { r(c - 15, y, 13, 4, "red"); r(c - 15, y + 3, 13, 1, "woodD"); r(c - 15 + (j % 2 ? 3 : 8), y, 1, 3, "woodD"); }
+    r(c - 17, F - 64, 17, 3, "metal"); r(c - 16, F - 31, 15, 2, "metal"); r(c - 16, F - 18, 15, 2, "metal");
+  }, fg(t) {
+    for (const [i, y] of [54, 34, 14].entries()) { r(c - 51, F - y + 2, 14, 7, SB); for (let k = 0; k < 3; k++) r(c - 50, F - y + 3 + k * 2, 3 + (Math.floor(t * 5) + k * 3 + i) % 8, 1, BAD); }
+    for (let i = 0; i < 42; i++) { const u = (t * .55 + hash(i, 61)) % 1, from = F - [48, 28, 8][i % 3], gate = F - 27 + hash(i, 62) * 6; let x, y; if (u < .4) { x = c - 34 + u / .4 * 20; y = from + (gate - from) * ease(u / .4); } else { x = c - 14 + (u - .4) / .6 * 40; y = gate + Math.sin(i) * (u - .4) * 9; } r(x, y, 3, 2, i % 5 ? "red" : "yellow"); }
+    const q = Math.floor(t * 9) % 2, x = c + 27 + q; r(x, F - 56, 28, 60, "dark"); r(x + 1, F - 55, 26, 58, "metal"); r(x + 3, F - 52, 22, 15, SB);
+    for (let i = 0; i < 10; i++) { const h = i < 3 ? 2 : Math.min(12, 7 + (Math.floor(t * 6) + i * 5) % 6); r(x + 4 + i * 2, F - 38 - h, 1, h, i < 3 ? OK : BAD); }
+    for (let j = 0; j < 5; j++) { const y = F - 33 + j * 7; r(x + 3, y, 22, 5, "dark"); r(x + 5, y + 2, 9, 1, "metalL"); r(x + 19, y + 2, 2, 1, (Math.floor(t * 8) + j) % 3 ? BAD : "yellow"); r(x + 22, y + 2, 2, 1, (Math.floor(t * 6) + j) % 2 ? BAD : "dark"); }
+    for (let i = 0; i < 4; i++) { const u = (t * .45 + i / 4) % 1; g.globalAlpha = .6 * (1 - u); r(x + 6 + i * 5 + Math.sin(t * 2 + i) * 2, F - 58 - u * 12, 2, 2, "metalL"); } g.globalAlpha = 1;
+  } },
+  // writeup 2: nobody is at the desk, but the computer calls the same server on a timer, three tries each time, and never gets in
+  beacon: { min: [116, 80], bg() {
+    indoor(); table(c - 57, 40, 15); r(c - 43, F - 14, 6, 3, "metal"); r(c - 47, F - 11, 14, 1, "metalL"); r(c - 53, F - 36, 28, 22, "dark"); r(c - 51, F - 34, 24, 17, SB);
+    r(c - 13, F - 14, 2, 12, "metal"); r(c - 24, F - 3, 13, 2, "metal"); r(c - 19, F - 1, 2, 4, "metal"); r(c - 23, F + 3, 10, 1, "metal");
+    for (let j = -7; j <= 7; j++) { const w = Math.round(Math.sqrt(56 - j * j)); r(c - 39 - w, F - 54 + j, w * 2 + 1, 1, "dark"); } for (let j = -6; j <= 6; j++) { const w = Math.round(Math.sqrt(41 - j * j)); r(c - 39 - w, F - 54 + j, w * 2 + 1, 1, "paper"); }
+    for (const [a, b] of [[0, -5], [5, 0], [0, 5], [-5, 0]]) r(c - 39 + a, F - 54 + b, 1, 1, "ink");
+    r(c - 20, F - 64, 42, 20, "woodD"); r(c - 19, F - 63, 40, 18, "paper"); r(c - 16, F - 49, 34, 1, "metalL");
+    r(c + 30, F - 48, 26, 52, "dark"); r(c + 31, F - 47, 24, 50, "metal"); for (let j = 0; j < 3; j++) { r(c + 33, F - 44 + j * 6, 20, 4, "dark"); r(c + 35, F - 43 + j * 6, 8, 1, "metalL"); } r(c + 33, F - 24, 20, 24, "dark");
+    r(c + 39, F - 20, 8, 2, "metalL"); r(c + 38, F - 18, 2, 5, "metalL"); r(c + 46, F - 18, 2, 5, "metalL"); r(c + 36, F - 13, 14, 10, "yellow"); r(c + 42, F - 10, 2, 4, "ink");
+  }, fg(t) {
+    const T = 5, k = t % T, n = Math.floor(t / T), a = k / T * Math.PI * 2 - Math.PI / 2; for (let i = 0; i < 6; i++) r(c - 39 + Math.cos(a) * i, F - 54 + Math.sin(a) * i, 1, 1, i ? "red" : "ink");
+    for (let i = 0; i < 5; i++) r(c - 15 + i * 7, F - 58, 2, 9, i < n % 5 + 1 ? "red" : "paperS");
+    for (let i = 0; i < 4; i++) r(c - 49, F - 32 + i * 4, [12, 7, 15, 9][i], 1, i === n % 4 && k < 1.2 ? BAD : OK2);
+    for (let i = 0; i < 3; i++) { const u = (k - i * .4) / 2.2; if (u > 0 && u < 1) { const go = u < .55, v = go ? u / .55 : 1 - (u - .55) / .45; r(c - 24 + v * 51, F - 27, 4, 3, go ? "blue" : "red"); } }
+    const hit = k > 1 && k < 2.3; for (let j = 0; j < 3; j++) { r(c + 47, F - 43 + j * 6, 2, 1, hit ? BAD : OK2); r(c + 50, F - 43 + j * 6, 2, 1, hit && Math.floor(t * 8) % 2 ? BAD : "dark"); }
+    cat(c + 1, F + 7, 1, "nap", t);
+  } },
   // the small picture on the recruiter page
   me: { min: [56, 56], bg: indoor, fg(t) { person(c - 18, F + 5, 1, { step: 0, cup: 0, bob: Math.floor(t * 1.2) % 2, blink: t % 3.7 < .14 }); cat(c + 7, F + 6, -1, "sit", t); } },
 };
@@ -373,14 +403,15 @@ rooms.draw = (o, dt) => {
   C = keep;
 };
 addEventListener("quest", () => { rooms.find(o => o.art === ART.path).start = undefined; if (reduce.matches) still(); wake(); });   // a new step: walk again
-document.querySelector(".guard").addEventListener("mood", e => { const o = rooms.find(o => o.art === ART.guard); o.mood = e.detail; o.moodAt = clock; wake(); if (reduce.matches) setTimeout(() => { o.mood = ""; wake(); }, 1200); });
+document.querySelector(".guard")?.addEventListener("mood", e => { const o = rooms.find(o => o.art === ART.guard); o.mood = e.detail; o.moodAt = clock; wake(); if (reduce.matches) setTimeout(() => { o.mood = ""; wake(); }, 1200); });
 }
 
 /* ---------- size, theme, clock ---------- */
 const themeNow = () => root.dataset.theme === "dark" ? 1 : 0, FRAME = 1 / 14;   // 14 pictures a second: enough for pixel art, light on a cheap phone
-let clock = 3, last = 0, raf = 0, seen = true, acc = 0;
+let clock = 3, last = 0, raf = 0, seen = !!cv, acc = 0;
 function paint() { mix(night); if (W) { paintSky(); paintBack(); draw(clock); } }
 function size() {
+  if (!cv) return paint();
   const box = cv.getBoundingClientRect(), D = devicePixelRatio || 1; if (!box.width || !box.height) return void (W = 0);
   const s = Math.max(1, Math.floor(Math.min(box.width * D / 168, box.height * D / 116)));   // whole device pixels, so every square is the same size
   W = cv.width = Math.ceil(box.width * D / s); H = cv.height = Math.ceil(box.height * D / s);
@@ -403,20 +434,22 @@ function go() { if (!raf && !document.hidden && !reduce.matches && (seen || room
 const still = () => { night = themeNow(); paint(); for (const o of rooms) rooms.draw(o, 0); };
 const wake = () => { last = performance.now(); if (reduce.matches) still(); go(); };
 night = themeNow(); size(); rooms.forEach(rooms.size); still(); wake();
-new ResizeObserver(size).observe(cv);
+if (cv) new ResizeObserver(size).observe(cv);
 {
   const ro = new ResizeObserver(es => es.forEach(e => { const o = rooms.find(o => o.el === e.target); rooms.size(o); rooms.draw(o, 0); }));
   const io = new IntersectionObserver(es => { for (const e of es) if (e.target === cv) seen = e.isIntersecting; else rooms.find(o => o.el === e.target).seen = e.isIntersecting; wake(); });
-  io.observe(cv); for (const o of rooms) { ro.observe(o.el); io.observe(o.el); }
+  if (cv) io.observe(cv); for (const o of rooms) { ro.observe(o.el); io.observe(o.el); }
 }
 document.addEventListener("visibilitychange", wake); reduce.addEventListener("change", wake);
 new MutationObserver(wake).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
-new MutationObserver(() => { if (reduce.matches) still(); }).observe(document.querySelector(".pipe"), { subtree: true, attributes: true, attributeFilter: ["class"] });
+if (document.querySelector(".pipe")) new MutationObserver(() => { if (reduce.matches) still(); }).observe(document.querySelector(".pipe"), { subtree: true, attributes: true, attributeFilter: ["class"] });
 for (const type of ["pointermove", "pointerdown"]) addEventListener(type, e => {
   const box = !reduce.matches && e.target.closest?.("canvas,.view,.pic"), el = box && (box.matches("canvas") ? box : box.querySelector("canvas")), touch = e.pointerType !== "mouse"; if (touch && type === "pointermove") return;
   hand = el ? { el, cx: e.clientX, cy: e.clientY, touch, near: hand?.el === el && !touch ? hand.near : 0, until: touch ? performance.now() + 2500 : Infinity } : null;
 }, { passive: true });
 document.documentElement.addEventListener("pointerleave", () => { if (hand && !hand.touch) hand = null; });
+window.roomAt = t => { clock = t; still(); };   // lets a test or a picture export ask for one exact moment
+if (!cv) return;
 // look out of the window: a flock of birds goes by
 document.querySelector("#windowBtn").addEventListener("click", () => {
   birds = reduce.matches ? clock - 2.5 : clock; if (reduce.matches) { still(); setTimeout(() => { birds = -9; still(); }, 3000); } dispatchEvent(new CustomEvent("found", { detail: "city" }));
@@ -432,5 +465,4 @@ const tap = e => {
 room.addEventListener("pointerup", tap);   // not click: phones drop some clicks when taps are fast
 room.addEventListener("click", e => { if (!e.detail) tap(e); });   // the keyboard
 addEventListener("pageshow", () => { taps = 0; room.classList.remove("opening"); });   // Back can bring this page back as it was
-window.roomAt = t => { clock = t; still(); };   // lets a test or a picture export ask for one exact moment
 })();
