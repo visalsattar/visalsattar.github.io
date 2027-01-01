@@ -36,7 +36,7 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .panel,.card,.term,.log,.guard{background:var(--card);border:2px solid var(--line);border-radius:8px}
 /* text that sits straight on the wallpaper gets a clear patch with soft edges, so it stays easy to read */
-.words,.status,.sec-head,.facts,.ids-foot,.path,.rec h3,.rec ul,.contact p,.email,.wu section,.foot .wrap{background:var(--bg);box-shadow:0 0 12px 10px var(--bg)}.sec-head{width:fit-content}
+.words,.status,.sec-head,.facts,.ids-foot,.path,.contact p,.email,.wu section,.foot .wrap{background:var(--bg);box-shadow:0 0 12px 10px var(--bg)}.sec-head{width:fit-content}
 
 /* buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;font:24px/1 var(--head);text-decoration:none;color:var(--on);background-color:var(--accent);border:2px solid var(--accent);border-radius:6px;cursor:pointer}
@@ -189,10 +189,6 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 .path::after{background:repeating-linear-gradient(90deg,var(--accent) 0 12px,transparent 12px 18px);width:var(--done,0);transition:width var(--walk,0s) .4s linear}.path.wait::after{width:0;transition:none}
 .path li{padding-right:20px;font-size:15px;line-height:1.5;color:var(--soft)}.path li b{display:block;font:400 26px/1.05 var(--head);color:var(--ink);margin-bottom:4px}
 .path li{counter-increment:step}.path li::before{content:"Step " counter(step);display:block;font-weight:600;font-size:14px}.path .goal::before{content:"Goal"}.path .done::before{content:"Done";color:var(--accent)}.path .now::before{content:"Step " counter(step) ": I am here";color:var(--accent)}.path .now~li b{color:var(--soft)}
-.rec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
-.record canvas{height:220px}.record .pic canvas{height:176px}/* the sign takes the other 44px, so all three pictures end level */
-.rec h3{font-size:36px;margin:20px 0 12px}.rec ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}.rec li{font-size:16px;color:var(--soft)}.rec li b{display:block;color:var(--ink);font-weight:600}
-@media(min-width:1001px){.record .rec{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.7fr)}}@media(min-width:561px){.rec .two{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px}}
 .contact{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:48px}.contact canvas{height:270px}.contact p{margin:0 0 24px;color:var(--soft)}
 .email{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-bottom:18px;font-weight:600}.email a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
 .links{display:flex;gap:12px;flex-wrap:wrap}
@@ -290,12 +286,12 @@ canvas{display:block;width:100%;image-rendering:pixelated}
   :is(.reach,.email,.status,.card-text p,.wu p,.wu li,.b-where) a:not(.btn):hover{--bg:var(--accent);color:var(--on);background-size:100% 100%;box-shadow:0 0 0 4px var(--accent);text-decoration:none}
 }
 /* the card you point at goes darker and its neighbours dim; theme.js moves .hot around */
-:where(.card,.fact,.node,.path li,.rec>div,.pics>.scene,.status dl>div,.vault li,.b-stats li,.b-entry,.b-skills>div,#badgeList li,.bits li,.cols>*,.next li,.plan>li),:where(.card,.node,.rec,.pics,.cols) canvas{transition:background-color .2s,border-color .2s,box-shadow .2s,filter .2s,opacity .2s,transform .3s}
+:where(.card,.fact,.node,.path li,.pics>.scene,.status dl>div,.vault li,.b-stats li,.b-entry,.b-skills>div,#badgeList li,.bits li,.cols>*,.next li,.plan>li),:where(.card,.node,.pics,.cols) canvas{transition:background-color .2s,border-color .2s,box-shadow .2s,filter .2s,opacity .2s,transform .3s}
 .hot.hot{background-color:var(--hot)}
 .hot:is(.card,.node,.scene,.plan>li,.bits li,#badgeList li){border-color:var(--accent)}
-.hot:is(.fact,.rec>div,.b-stats li,.cols>*){box-shadow:0 0 0 10px var(--hot)}
+.hot:is(.fact,.b-stats li,.cols>*){box-shadow:0 0 0 10px var(--hot)}
 .path .hot{box-shadow:-10px 0 0 var(--hot),inset -10px 0 0 var(--bg)}   /* the steps touch, so stop before the next one */
-.hot:is(.status dl>div,.b-entry,.b-skills>div,.next li){box-shadow:-10px 0 0 var(--hot),10px 0 0 var(--hot)}
+.hot:is(.status dl>div,.b-entry,.b-skills>div,.skills li,.next li){box-shadow:-10px 0 0 var(--hot),10px 0 0 var(--hot)}
 .hot :is(h3,ul){background:none;box-shadow:none}
 :has(>.hot):not(.pipe)>:not(.hot,h2,p),.pipe:has(.hot) .node:not(.hot){filter:opacity(.88)}
 :has(>.hot)>:not(.hot) canvas,.pipe:has(.hot) .node:not(.hot) canvas{opacity:.45}
@@ -314,7 +310,7 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 @media(max-width:900px){
   .hero{display:flex;flex-direction:column-reverse;height:auto;max-height:none;min-height:0}.view{height:min(72vw,430px)}.words{align-self:stretch;padding:22px 24px 36px}
   .deck .wrap,.ids-foot,.guard,.contact{grid-template-columns:minmax(0,1fr)}
-  .rec{grid-template-columns:minmax(0,1fr);gap:32px}.contact{gap:32px}
+  .contact{gap:32px}
   .vault{border-right:0;border-bottom:2px solid var(--line)}.vault canvas{flex:none;height:250px}
   .path{grid-template-columns:minmax(0,1fr);gap:20px}#path canvas{height:260px}.path{padding:0}.path::before,.path::after{display:none}
 }
