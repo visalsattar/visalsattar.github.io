@@ -52,8 +52,7 @@
   #writeups .card canvas{height:200px}#writeups .card-text{padding:0;gap:8px}
 }
 
-/* 6. the quest map is as wide as the screen */
-#path .scene{border-width:2px 0;border-radius:0}
+/* 6. the quest map is as wide as the steps, so each flag stands over its own step */
 @media(min-width:901px){#path canvas{height:min(46vh,480px)}}
 
 /* 7. small pictures for the short facts, one large line to end on */
