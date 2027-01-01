@@ -168,6 +168,7 @@ assets/plan.js           reads the saved plan: a step number and ticks
 assets/site.css          shared styles (homepage and writeups)
 assets/site.js           terminal and IDS demo
 assets/game.js           AI guard, badges, sound, recruiter view
+assets/season.js         the day in the window: place, weather, season, special days
 assets/scenes.js         all pixel art scenes
 assets/motion.css, .js   movements on scroll, hover, tap and Tab (icon movements adapted from AnimateIcons, MIT)
 assets/design.css        layout of the homepage, loaded after site.css
