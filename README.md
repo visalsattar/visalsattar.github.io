@@ -19,9 +19,11 @@ My security portfolio, drawn as pixel art rooms, by day and by night. **[Open th
 </tr>
 <tr>
 <td width="50%" valign="top"><a href="https://visalsattar.github.io/#path"><img src="./assets/readme/path.webp" width="100%" alt="Pixel art: flags along a path up a hill at night" /></a><br /><b><a href="https://visalsattar.github.io/#path">Path</a></b><br />A quest map of where I'm headed, with my education, certifications and skills after it.</td>
-<td width="50%" valign="top"><a href="https://visalsattar.github.io/#contact"><img src="./assets/readme/contact.webp" width="100%" alt="Pixel art: a red mailbox and a white cat under a street lamp at night" /></a><br /><b><a href="https://visalsattar.github.io/#contact">Contact</a></b><br />There are two flags on the site. If you find one, email it to <a href="mailto:visalsattar.dev@gmail.com">visalsattar.dev@gmail.com</a>.</td>
+<td width="50%" valign="top"><a href="https://visalsattar.github.io/#contact"><img src="./assets/readme/contact.webp" width="100%" alt="Pixel art: a red mailbox and a white cat under a street lamp at night" /></a><br /><b><a href="https://visalsattar.github.io/#contact">Contact</a></b><br />Email, GitHub, LinkedIn and X, and my CV to download.</td>
 </tr>
 </table>
+
+There are two flags on the site. If you find one, email it to visalsattar.dev@gmail.com.
 
 ### <img src="./assets/readme/heading-how-its-built.svg" height="34" alt="How it's built" />
 
