@@ -177,7 +177,7 @@ assets/window.css, .js   styles and code of the window page
 assets/media/            page wallpapers and footer pictures for day and night, and a still picture of the room for visitors without JavaScript
 assets/readme/           the pictures in this README
 assets/fonts/            self-hosted fonts
-assets/Visal_Sattar_CV.pdf  public CV (no phone number; the full one goes to employers directly)
+assets/Visal_Sattar_CV.pdf  public CV (no photo, no phone number; the full one goes to employers directly)
 window/                  a page that opens with a word; its text is encrypted in data.json
 writeups/_template/      starting point for a new writeup
 404.html                 shown for an address that does not exist
