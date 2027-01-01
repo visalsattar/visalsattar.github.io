@@ -467,10 +467,10 @@ for (const type of ["pointermove", "pointerdown"]) addEventListener(type, e => {
   hand = el ? { el, cx: e.clientX, cy: e.clientY, touch, near: hand?.el === el && !touch ? hand.near : 0, until: touch ? performance.now() + 2500 : Infinity } : null;
 }, { passive: true });
 document.documentElement.addEventListener("pointerleave", () => { if (hand && !hand.touch) hand = null; });
-// outside the pictures the same light follows the mouse, so it is easy to find
+// outside the pictures the same light follows the mouse, so it is easy to find. Links, buttons and tags fill up instead: light over them makes the words hard to read
 glow.className = "glow"; glow.setAttribute("aria-hidden", "true"); document.body.append(glow);
 addEventListener("pointermove", e => {
-  const on = e.pointerType === "mouse" && !reduce.matches && !hand; glow.classList.toggle("on", on);
+  const on = e.pointerType === "mouse" && !reduce.matches && !hand && !e.target.closest?.("a,button,:is(.stack,.b-chips) span"); glow.classList.toggle("on", on);
   if (on) glow.style.transform = `translate(${Math.round(e.clientX / 3) * 3 - GLOW * 3}px,${Math.round(e.clientY / 3) * 3 - GLOW * 3}px)`;
 }, { passive: true });
 document.documentElement.addEventListener("pointerleave", () => glow.classList.remove("on"));

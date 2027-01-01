@@ -15,7 +15,7 @@
     all.forEach(b => b.addEventListener("click", () => { saved = root.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem("theme", saved); } catch {} apply(); label(); })); label();
   });
   // the card under the pointer, finger or Tab key gets .hot; site.css darkens it and dims the ones beside it
-  const items = ".card,.fact,.node,.path li,.rec>div,.pics>.scene,.stack span,.status dl>div,.vault li,.b-stats li,.b-entry,.b-skills>div,#badgeList li,.bits li,.cols>*,.next li,.plan>li";
+  const items = ".card,.fact,.node,.path li,.rec>div,.pics>.scene,.status dl>div,.vault li,.b-stats li,.b-entry,.b-skills>div,#badgeList li,.bits li,.cols>*,.next li,.plan>li";
   const heat = at => { const now = new Set(); for (let e = at?.closest?.(items); e; e = e.parentElement?.closest(items)) now.add(e);
     document.querySelectorAll(".hot").forEach(e => now.has(e) || e.classList.remove("hot")); now.forEach(e => e.classList.add("hot")); };
   addEventListener("pointerover", e => { if (e.pointerType === "mouse") heat(e.target); });
