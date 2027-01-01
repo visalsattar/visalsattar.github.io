@@ -1,7 +1,7 @@
 /* One loud place, the control room. Everything around it is quieter, on one left edge. */
 
 /* 1. wallpaper only behind the intro, the writeups and the contact part; the rest is plain wall */
-#projects,#path,.record,#guard{background:var(--bg)}
+#projects,#experience,#path,.record,#guard{background:var(--bg)}
 .sec{border-top:0;padding-block:104px}
 .sec-head h2{font-size:clamp(46px,5.4vw,76px)}
 
@@ -30,15 +30,18 @@
 
 /* 4. projects: a picture and its story side by side, the side changes each time */
 #projects .cards{gap:72px 48px}
-#projects .card,#writeups .card{background-color:transparent;border-color:transparent;border-radius:8px}
-#projects .card canvas,#writeups .pic{border:2px solid var(--line);border-radius:8px}
-#projects .card-text{padding:22px 0 0}
+#experience .card,#projects .card,#writeups .card{background-color:transparent;border-color:transparent;border-radius:8px}
+#experience .card canvas,#projects .card canvas,#writeups .pic{border:2px solid var(--line);border-radius:8px}
+#experience .card-text,#projects .card-text{padding:22px 0 0}
 #projects .card h3{font-size:36px}
 @media(min-width:901px){
-  #projects .wide{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:48px;align-items:center}
-  #projects .wide canvas{height:400px}#projects .wide h3{font-size:48px}#projects .wide .card-text{padding:0}
+  #experience .wide,#projects .wide{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:48px;align-items:center}
+  #projects .wide canvas{height:400px}#experience .wide canvas{height:340px}#projects .wide h3{font-size:48px}#experience h3{font-size:40px}#experience .wide .card-text,#projects .wide .card-text{padding:0}
+  #projects .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:72px 32px}#projects .card h3{font-size:32px}#projects .card.wide h3{font-size:48px}
   #projects .wide+.wide{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}#projects .wide+.wide canvas{order:1}
 }
+@media(min-width:641px) and (max-width:900px){#projects .card:last-child{grid-column:1/-1}}
+#experience ul{margin:0;padding-left:20px;color:var(--soft)}#experience li{margin:6px 0}#experience p b{color:var(--ink);font-weight:600}
 
 /* 5. writeups: a reading list */
 #writeups .cards{grid-template-columns:minmax(0,1fr);gap:0}
@@ -62,7 +65,7 @@
 @supports(animation-timeline:view()){@media screen and (prefers-reduced-motion:no-preference){.card{animation:none}}}
 .card::after{content:none!important}
 .card.card:hover{transform:none;box-shadow:none}
-#projects .hot.hot,#writeups .hot.hot{background-color:var(--hot);box-shadow:0 0 0 14px var(--hot);border-color:transparent;overflow:visible}
+#experience .hot.hot,#projects .hot.hot,#writeups .hot.hot{background-color:var(--hot);box-shadow:0 0 0 14px var(--hot);border-color:transparent;overflow:visible}
 .btn{translate:none!important}
 .btn,.small,.scen button,.chips button{transition-timing-function:cubic-bezier(.23,1,.32,1)}
 
@@ -72,12 +75,3 @@
   .bench .scen{flex-wrap:wrap}#projects .cards{gap:52px}#writeups .card{padding:22px 0}#writeups .card-text{padding:18px 0 0}
   .fact{grid-template-columns:116px minmax(0,1fr);gap:14px}.fact .n{font-size:44px}
 }
-
-/* 9. the notch hangs from the top bar and stretches when it has something to say */
-.notch{position:absolute;left:50%;top:100%;translate:-50% 0;max-width:min(620px,calc(100vw - 48px));height:32px;padding:0 16px;display:flex;align-items:center;justify-content:center;overflow:visible;pointer-events:none;color:#eef3f1;background:#10141c;border-radius:0 0 12px 12px;transition:width .4s cubic-bezier(.3,1.4,.5,1)}
-.notch::before,.notch::after{content:"";position:absolute;top:0;width:12px;height:12px;background:radial-gradient(circle at 0 100%,#0000 11.5px,#10141c 12px)}
-.notch::before{right:100%}.notch::after{left:100%;transform:scaleX(-1)}
-.notch span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 14px/1 var(--body);line-height:20px}
-.notch[data-kind=hit]{color:#f59a8c}.notch[data-kind=ok]{color:#8ad0b2}.notch[data-kind=w]{color:#e6c274}
-.is-brief .notch{display:none}
-@media(min-width:641px){.notch span{text-overflow:clip}}
