@@ -41,6 +41,7 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 /* buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;font:24px/1 var(--head);text-decoration:none;color:var(--on);background-color:var(--accent);border:2px solid var(--accent);border-radius:6px;cursor:pointer}
 .btn.ghost{background-color:var(--bg);color:var(--accent)}
+.code-link{display:flex;flex-wrap:wrap;gap:12px 32px}
 .small{min-height:44px;padding:0 14px;font-weight:600;font-size:15px;color:var(--accent);background:none;border:2px solid var(--line);border-radius:6px;cursor:pointer}
 
 /* header */
@@ -68,7 +69,7 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 /* where you are: the cat sits next to the section you are reading */
 .rail{display:none}
 @media(min-width:1100px){
-  :root[data-theme] :is(.deck,.sec,.foot) .wrap{padding-left:clamp(24px,calc(124px - (100vw - 1200px)/2),124px)}
+  :root[data-theme] :is(.deck,.sec,.foot) .wrap{padding-left:clamp(24px,calc(136px - (100vw - 1200px)/2),136px)}
   .rail{--step:38px;display:block;position:fixed;left:6px;top:50%;z-index:10;transform:translateY(-50%);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
   .rail.on{opacity:1;visibility:visible}
   .rail::before{content:"";position:absolute;left:0;top:calc((var(--step) - 26px)/2);width:26px;height:26px;background:url(/favicon.svg) center/contain;transform:translateY(calc(var(--at,0)*var(--step)));transition:transform .35s}
@@ -195,6 +196,7 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 .contact{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:48px}.contact canvas{height:270px}.contact p{margin:0 0 24px;color:var(--soft)}
 .email{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-bottom:18px;font-weight:600}.email a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
 .links{display:flex;gap:12px;flex-wrap:wrap}
+.short{min-height:calc(100svh - 152px)}   /* 404: keeps the footer at the bottom of the window */
 .foot{position:relative;padding-block:28px;border-top:3px solid var(--line);font-size:15px;color:var(--soft)}
 /* pots, books and two cats sit on the footer line */
 .foot::before{content:"";position:absolute;right:max(20px,calc((100% - 1152px)/2));bottom:calc(100% + 3px);width:450px;max-width:calc(100% - 40px);height:54px;background:var(--sill) left bottom no-repeat}
@@ -318,7 +320,7 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 }
 @media(max-width:640px){
   .wrap{padding-inline:20px}.toc{margin-inline:-20px;padding-inline:9px}.words{padding-inline:20px}.sec{padding-block:60px}
-  .doors{gap:18px}.doors>div:first-child{flex:1}.doors .scene{flex-basis:168px}.doors .btn{padding:0 14px}.reach{gap:0 16px}
+  .doors{gap:14px}.doors>div:first-child{flex:1 0 auto}.doors .scene{flex:0 1 168px;min-width:0}.doors .btn{padding:0 14px}.reach{gap:0 16px}
   .scen button{flex:1 1 100%}
   .cards{grid-template-columns:minmax(0,1fr)}.card.wide canvas{height:220px}.card canvas{height:180px}.card-text{padding:18px 18px 10px}
   .chips button,.b-skill{min-height:44px}.log{font-size:14px}.chat-log{height:380px}.pics{grid-template-columns:minmax(0,1fr)}.contact canvas{height:210px}
