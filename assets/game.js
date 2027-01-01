@@ -163,11 +163,12 @@ openLock(0);
   addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(spy); } }, { passive: true });
   addEventListener("resize", spy);
 
-  // key numbers count up once, when they first scroll into view
-  const nums = [...B.querySelectorAll(".b-stats b")].map(el => { const m = el.textContent.match(/^([\d.]+)(.*)$/); return m && { el, to: +m[1], dp: (m[1].split(".")[1] || "").length, rest: m[2] }; }).filter(Boolean);
-  const count = () => { const t0 = performance.now(); const step = now => { const u = Math.min(1, (now - t0) / 1100), e = 1 - (1 - u) ** 3;
-    nums.forEach(n => n.el.textContent = (n.to * e).toFixed(n.dp) + n.rest); if (u < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); };
-  if (!REDUCE) { const statIo = new IntersectionObserver(es => { if (es[0].isIntersecting) { statIo.disconnect(); count(); } }, { threshold: .5 }); statIo.observe(B.querySelector(".b-stats")); }
+  // key numbers, here and in "Defend the network", each count up once when they first scroll into view
+  if (!REDUCE) { const io = new IntersectionObserver(es => es.forEach(({ target: el, isIntersecting }) => {
+    if (!isIntersecting) return; io.unobserve(el);
+    const [, to, rest] = el.textContent.match(/^([\d.]+)(.*)$/), dp = (to.split(".")[1] || "").length, t0 = performance.now() + 300;   // a short wait at 0, so the start is seen
+    const step = now => { const u = Math.max(0, Math.min(1, (now - t0) / 1400)); el.textContent = (to * (1 - (1 - u) ** 3)).toFixed(dp) + rest; if (u < 1) requestAnimationFrame(step); }; step(0);
+  })); document.querySelectorAll(".b-stats b,.fact .n").forEach(el => io.observe(el)); }
 
   // copy email, and save the view as a PDF through the print dialog (prints as a plain white page)
   $("#bCopy").addEventListener("click", async e => { const b = e.currentTarget;
