@@ -26,6 +26,9 @@
 /* 7. Skeleton: a picture's place breathes until the picture is drawn over it */
 .card canvas{background:var(--tint);animation:breathe 1.2s steps(5) .15s 6 alternate}
 @keyframes breathe{to{background-color:var(--line)}}
+.wu img.wait{background:var(--tint);animation:breathe 1.2s steps(5) infinite alternate}
 /* 8. Arrows that move, and pixels that fly out of the Badges button */
 .ar{display:inline-block;white-space:pre}
 .px1{position:fixed;z-index:50;width:8px;height:8px;margin:-4px;pointer-events:none}
+/* 9. Pages fade into each other */
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
