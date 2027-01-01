@@ -29,3 +29,6 @@
 .who{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px;padding:0;border:0}.who legend{margin-bottom:8px;padding:0;background:var(--bg);font-weight:600}.who label{position:relative;margin:0}.who input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .who span{display:grid;min-height:44px;place-content:center;padding:0 18px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:6px}.who input:checked+span{color:var(--on);background:var(--accent);border-color:var(--accent)}.who input:focus-visible+span{outline:3px solid var(--accent);outline-offset:3px}
 .pair{display:grid;margin-top:64px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}.pair .note{margin:0}.pair .btn{margin-top:18px}
+.ico{width:48px;height:48px;margin-right:14px;fill:var(--accent);shape-rendering:crispEdges;vertical-align:-3px}.window h2 .ico{width:36px;height:36px;margin-right:12px}.window :is(label,summary) .ico{width:24px;height:24px;margin-right:8px;vertical-align:-6px}
+#lock .show{display:flex;width:fit-content;gap:10px;align-items:center;min-height:44px;margin:6px 0 0;font-weight:400;cursor:pointer}:is(#lock,.reword) .show input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--accent)}
+@media(max-width:600px){.ico{width:36px;height:36px;margin-right:12px}}

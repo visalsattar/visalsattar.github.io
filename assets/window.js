@@ -24,6 +24,10 @@ const menu = page => {
   addEventListener("scroll", spy, { passive: true }); addEventListener("resize", spy);
   nav.hidden = false; page.append(rail); spy();
 };
+// pixel icons, picked by what a section holds, so no locked name is written here
+const ICONS = { plan: "M2 0h2v1h-2zM2 1h8v1h-8zM2 2h9v1h-9zM2 3h10v1h-10zM2 4h9v1h-9zM2 5h8v1h-8zM2 6h2v1h-2zM2 7h2v1h-2zM2 8h2v1h-2zM2 9h2v1h-2zM2 10h2v1h-2z", notes: "M1 0h8v1h-8zM1 1h1v1h-1zM8 1h2v1h-2zM1 2h1v1h-1zM8 2h3v1h-3zM1 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM3 4h6v1h-6zM10 4h1v1h-1zM1 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM3 6h6v1h-6zM10 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM3 8h4v1h-4zM10 8h1v1h-1zM1 9h1v1h-1zM10 9h1v1h-1zM1 10h10v1h-10z", bits: "M3 2h1v1h-1zM8 2h1v1h-1zM2 3h1v1h-1zM9 3h1v1h-1zM1 4h1v1h-1zM5 4h2v1h-2zM10 4h1v1h-1zM0 5h1v1h-1zM5 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM4 6h2v1h-2zM11 6h1v1h-1zM1 7h1v1h-1zM4 7h1v1h-1zM10 7h1v1h-1zM2 8h1v1h-1zM9 8h1v1h-1zM3 9h1v1h-1zM8 9h1v1h-1z", cols: "M2 0h2v1h-2zM1 1h4v1h-4zM0 2h2v1h-2zM4 2h2v1h-2zM8 2h2v1h-2zM0 3h2v1h-2zM8 3h3v1h-3zM1 4h2v1h-2zM7 4h4v1h-4zM2 5h2v1h-2zM6 5h3v1h-3zM3 6h5v1h-5zM3 7h4v1h-4zM2 8h4v1h-4zM1 9h4v1h-4zM0 10h4v1h-4zM1 11h2v1h-2z", next: "M2 0h1v1h-1zM9 0h1v1h-1zM1 1h10v1h-10zM0 2h1v1h-1zM11 2h1v1h-1zM0 3h12v1h-12zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM2 5h2v1h-2zM5 5h2v1h-2zM8 5h2v1h-2zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM0 7h1v1h-1zM2 7h2v1h-2zM5 7h2v1h-2zM8 7h2v1h-2zM11 7h1v1h-1zM0 8h1v1h-1zM11 8h1v1h-1zM0 9h12v1h-12z", key: "M2 2h4v1h-4zM1 3h2v1h-2zM5 3h2v1h-2zM1 4h1v1h-1zM6 4h1v1h-1zM1 5h1v1h-1zM6 5h6v1h-6zM1 6h1v1h-1zM6 6h6v1h-6zM1 7h2v1h-2zM5 7h2v1h-2zM9 7h1v1h-1zM11 7h1v1h-1zM2 8h4v1h-4zM9 8h1v1h-1zM11 8h1v1h-1z", other: "M0 0h12v1h-12zM0 1h1v1h-1zM5 1h2v1h-2zM11 1h1v1h-1zM0 2h1v1h-1zM5 2h2v1h-2zM11 2h1v1h-1zM0 3h1v1h-1zM5 3h2v1h-2zM11 3h1v1h-1zM0 4h1v1h-1zM5 4h2v1h-2zM11 4h1v1h-1zM0 5h12v1h-12zM0 6h1v1h-1zM5 6h2v1h-2zM11 6h1v1h-1zM0 7h1v1h-1zM5 7h2v1h-2zM11 7h1v1h-1zM0 8h1v1h-1zM5 8h2v1h-2zM11 8h1v1h-1zM0 9h12v1h-12z" };
+const icon = name => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS(s.namespaceURI, "path"); s.setAttribute("class", "ico"); s.setAttribute("viewBox", "0 0 12 12"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", ICONS[name]); s.append(p); return s; };
+const badge = page => page.querySelectorAll("section h2").forEach(h => { const s = h.closest("section"); h.prepend(icon(Object.keys(ICONS).find(k => s.matches("." + k) || s.querySelector("." + k)) ?? "other")); });
 const make = (tag, props = {}, ...kids) => { const el = Object.assign(document.createElement(tag), props); el.append(...kids); return el; };
 // the plan: every line gets a box. A tick is kept on this device at once; "Save for everyone" hands it to GitHub, where only the owner's save counts (see plan.js)
 const plan = list => {
@@ -121,8 +125,9 @@ const reword = (page, text, old) => {
     } catch { out.textContent = "It did not work. Try again, or use another browser."; }
     btn.disabled = false;
   });
-  page.append(make("details", { className: "reword" }, make("summary", { textContent: "Change the secret word" }), f));
+  page.append(make("details", { className: "reword" }, make("summary", {}, icon("key"), "Change the secret word"), f));
 };
+document.querySelector("#eye").addEventListener("change", e => { word.type = e.target.checked ? "text" : "password"; });
 form.addEventListener("submit", async e => {
   e.preventDefault(); if (go.disabled) return;
   go.disabled = true; say.textContent = "Checking…";
@@ -133,7 +138,7 @@ form.addEventListener("submit", async e => {
     const key = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: bytes(box.salt), iterations: box.rounds }, raw, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
     const text = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(box.iv) }, key, bytes(box.data)));
     const page = document.querySelector("#page"); page.innerHTML = text;   // safe: the lock also proves nobody changed it
-    plan(page.querySelector(".plan")); const note = page.querySelector(".note[data-key]"); if (note) notes(page, note); reword(page, text, word.value); menu(page);
+    plan(page.querySelector(".plan")); const note = page.querySelector(".note[data-key]"); if (note) notes(page, note); reword(page, text, word.value); badge(page); menu(page);
     const h = page.querySelector("h1"); h.tabIndex = -1; h.focus(); scrollTo(0, 0);
   } catch (err) {
     say.textContent = err.name === "OperationError" ? "That is not it. Try again." : "The page did not load. Check your connection and try again.";
