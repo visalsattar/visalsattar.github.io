@@ -131,13 +131,15 @@ function sideMarker(links, parent) {
 {
   const head = document.querySelector(".top"), links = [...head.querySelectorAll(".nav a")], secs = links.map(a => document.querySelector(a.getAttribute("href")));
   let lit = null, queued = false;
-  const mark = sideMarker(links, document.querySelector("#top"));
+  const mark = sideMarker(links, document.querySelector("#top")), labels = [...document.querySelectorAll("#top .rail a")];
   const update = () => {
     queued = false;
     if (document.documentElement.classList.contains("is-brief")) return; // the recruiter view owns the page and its ?brief address
     const line = head.getBoundingClientRect().bottom + 24; // just under the sticky header, whose height differs on phones
     let i = secs.findLastIndex(s => s && s.getBoundingClientRect().top <= line);
     if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) i = secs.length - 1; // a short last section never reaches the line
+    const tops = secs.map(s => s ? s.getBoundingClientRect().top : Infinity), mids = labels.map(b => { const r = b.getBoundingClientRect(); return r.top + r.height / 2; });
+    labels.forEach((b, n) => { b.dataset.on = secs[tops.findLastIndex(t => t <= mids[n])]?.id || ""; });   // the section behind each label, which near an edge is not the one being read
     const a = links[i] || null;
     if (a === lit) return;
     lit = a; links.forEach(b => b === a ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"));
