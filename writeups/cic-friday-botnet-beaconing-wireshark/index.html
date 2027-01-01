@@ -18,7 +18,7 @@
 <meta property="og:image" content="https://visalsattar.github.io/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <script src="/assets/theme.js?v=fc17360f"></script>
-<link rel="stylesheet" href="/assets/site.css?v=3678e920">
+<link rel="stylesheet" href="/assets/site.css?v=4cf30003">
 <link rel="stylesheet" href="/assets/motion.css?v=2b8a7a33">
 </head>
 <body>
@@ -62,7 +62,7 @@
         <h2>Recon</h2>
         <p>I filtered for the server's address, which showed 704 packets. Every connection was started from the inside, by <code>192.168.10.5</code>, <code>.8</code>, <code>.9</code>, <code>.14</code> or <code>.15</code>, and always to port 8080.</p>
         <p>The server answered with RST, which means nothing was listening on that port. Near the end, from about 1,587 seconds, the firewall <code>172.16.0.1</code> also began to report “Host unreachable”. No connection ever opened.</p>
-        <figure><a href="1-all-traffic.png"><img src="1-all-traffic.png" width="1366" height="720" loading="lazy" alt="Wireshark packet list filtered for 205.174.165.73 and TCP. Internal hosts send SYN packets to port 8080 and each one gets a red RST, ACK row back. The status bar says 704 displayed."></a><figcaption>All traffic with the server: 704 packets. In this part, each SYN to port 8080 gets a RST back.</figcaption></figure>
+        <figure><a href="1-all-traffic.png"><img src="1-all-traffic.png" width="1366" height="720" loading="lazy" alt="Wireshark packet list filtered for 205.174.165.73 and TCP. Internal hosts send SYN packets to port 8080 and each one gets a red RST, ACK row back. The status bar says 704 displayed."></a><figcaption><dl><dt>What it is</dt><dd>All traffic with the server.</dd><dt>What I wanted to find</dt><dd>Who starts the connections.</dd><dt>What it shows</dt><dd>704 packets. In this part, each SYN to port 8080 gets a RST back.</dd></dl></figcaption></figure>
       </section>
 
       <section>
@@ -78,16 +78,16 @@
         <h2>What failed</h2>
         <p>“Every few seconds” was wrong. One attempt is three SYNs from the same source port, usually about half a second apart. Those are the retries. The next attempt comes much later, from a new source port.</p>
         <p>The 532 packets had no destination in the filter, so they were mostly this host's normal web traffic to many servers. The calls to port 8080 were hidden among it.</p>
-        <figure><a href="2-no-destination.png"><img src="2-no-destination.png" width="1920" height="1020" loading="lazy" alt="Wireshark packet list for SYN packets from 192.168.10.14. Only the first row goes to 205.174.165.73 port 8080. The rest go to many servers on ports 443 and 80. The status bar says 532 displayed."></a><figcaption>No destination in the filter: 532 displayed. Only the first row here goes to the server.</figcaption></figure>
+        <figure><a href="2-no-destination.png"><img src="2-no-destination.png" width="1920" height="1020" loading="lazy" alt="Wireshark packet list for SYN packets from 192.168.10.14. Only the first row goes to 205.174.165.73 port 8080. The rest go to many servers on ports 443 and 80. The status bar says 532 displayed."></a><figcaption><dl><dt>What it is</dt><dd>SYN packets from <code>192.168.10.14</code>, with no destination in the filter.</dd><dt>What I wanted to find</dt><dd>The timing of this host's calls.</dd><dt>What it shows</dt><dd>532 displayed. Only the first row here goes to the server.</dd></dl></figcaption></figure>
         <p>The 21 packets had 4 extra: firewall error messages (ICMP) that carry a copy of the SYN that failed, so the filter matched the copy. I met the same trap in <a href="/writeups/cic-friday-ddos-wireshark/">my first writeup</a>. There, adding both addresses fixed it. Here it didn't, because the copy inside has the same two addresses.</p>
-        <figure><a href="3-icmp-errors.png"><img src="3-icmp-errors.png" width="1920" height="1020" loading="lazy" alt="Wireshark packet list with source and destination in the filter. 17 rows are SYN packets to port 8080, and 4 rows near the end are ICMP Destination unreachable messages from 172.16.0.1. The status bar says 21 displayed."></a><figcaption>21 displayed: 17 attempts and 4 ICMP errors from the firewall.</figcaption></figure>
+        <figure><a href="3-icmp-errors.png"><img src="3-icmp-errors.png" width="1920" height="1020" loading="lazy" alt="Wireshark packet list with source and destination in the filter. 17 rows are SYN packets to port 8080, and 4 rows near the end are ICMP Destination unreachable messages from 172.16.0.1. The status bar says 21 displayed."></a><figcaption><dl><dt>What it is</dt><dd>The same filter, with the server's address as the destination.</dd><dt>What I wanted to find</dt><dd>Only the calls to the server.</dd><dt>What it shows</dt><dd>21 displayed: 17 attempts and 4 ICMP errors from the firewall.</dd></dl></figcaption></figure>
       </section>
 
       <section>
         <h2>What worked (filter)</h2>
         <p>I added <code>!icmp</code>, and exactly 17 attempts were left. The Delta column shows the time since the row before. It says 101 seconds 15 times in a row, and only the last gap is longer, at about 110 seconds. No person clicks a link every 101 seconds for almost half an hour.</p>
         <pre><code>ip.src == 192.168.10.14 &amp;&amp; ip.dst == 205.174.165.73 &amp;&amp; tcp.flags.syn == 1 &amp;&amp; tcp.flags.ack == 0 &amp;&amp; !tcp.analysis.reused_ports &amp;&amp; !tcp.analysis.retransmission &amp;&amp; !icmp</code></pre>
-        <figure><a href="4-timer.png"><img src="4-timer.png" width="1920" height="1020" loading="lazy" alt="Wireshark packet list with the final filter. All 17 rows go from 192.168.10.14 to 205.174.165.73 port 8080. The Delta column reads about 101 seconds on 15 rows and 109.89 on the last one. The status bar says 17 displayed."></a><figcaption>The final filter: 17 displayed. The Delta column shows the timer.</figcaption></figure>
+        <figure><a href="4-timer.png"><img src="4-timer.png" width="1920" height="1020" loading="lazy" alt="Wireshark packet list with the final filter. All 17 rows go from 192.168.10.14 to 205.174.165.73 port 8080. The Delta column reads about 101 seconds on 15 rows and 109.89 on the last one. The status bar says 17 displayed."></a><figcaption><dl><dt>What it is</dt><dd>The final filter, with <code>!icmp</code> added.</dd><dt>What I wanted to find</dt><dd>Whether the timing looks like a person or a program.</dd><dt>What it shows</dt><dd>17 displayed. The Delta column shows the timer: 101 seconds, 15 times in a row.</dd></dl></figcaption></figure>
         <p>Why would a bot do this? A firewall usually blocks connections coming in, so the attacker can't simply connect to the infected machine. The bot connects out instead. It doesn't know when a new command will be ready, so it keeps asking on a timer. This is called beaconing.</p>
         <p>The packets show the timer, the port and the refused connections. They don't show which malware it was or how it got there, because no data was exchanged. That part comes from the <a href="https://www.unb.ca/cic/datasets/ids-2017.html" target="_blank" rel="noopener">dataset page ↗</a>, which lists the Ares botnet on Friday from 10:02 to 11:02, with <code>205.174.165.73</code> as the attacker and the same five hosts as victims. My capture starts at 15:50, so these hosts were still calling almost five hours later.</p>
       </section>
@@ -109,7 +109,8 @@
 </main>
 
 <footer class="foot"><div class="wrap">© 2026 Visal Sattar · built and broken in Peshawar</div></footer>
-<script src="/assets/scenes.js?v=f9061f38"></script>
+<script src="/assets/scenes.js?v=8be2159e"></script>
+<script src="/assets/writeup.js?v=4bc27fea"></script>
 <script src="/assets/motion.js?v=62db896b"></script>
 </body>
 </html>

@@ -191,6 +191,10 @@ const corners = (x, y, w, h, k) => { for (const [a, b] of [[x, y], [x + w - 4, y
 const { bg: SB, line: SL, bar: OK, bar2: OK2, bad: BAD, text: ST } = SCREEN;
 const hill = x => Math.round(F - 6 - x / W * H * .3 - Math.sin(x / W * 9 + 1) * 3);
 
+// big letters for a board or a screen: each digit is one row of three squares
+const FONT = { K: "55655", H: "55755", O: "75557", R: "65655", J: "11157", G: "74557", N: "75555", Q: "75571", I: "72227", F: "74644", M: "57755", P: "75744", E: "74647", L: "44447", 1: "26227", 2: "71747", 3: "71317", 4: "55711", 5: "74717", 6: "74757" };
+const word = (s, x, y, k) => [...s].forEach((ch, i) => [...FONT[ch]].forEach((d, j) => { for (let b = 0; b < 3; b++) if (d & (4 >> b)) r(x + i * 8 + b * 2, y + j * 2, 2, 2, k); }));
+
 const ART = {
   // a laptop with an aerial: packets drop in from the network
   cap: { min: [56, 40], bg: indoor, fg(t, s) {
@@ -266,6 +270,21 @@ const ART = {
     const k = Math.floor(t * .8) % 5; for (let i = 0; i < 4; i++) { const y = F - 36 + i * 5, bad = i === 2 && k >= 2; r(c - 32, y, 3, 3, i <= k ? bad ? BAD : OK : SL); r(c - 27, y + 1, 20 + hash(i, 6) * 10, 1, bad ? BAD : i <= k ? ST : SL); } if (k < 4) corners(c - 33, F - 38 + k * 5, 38, 7, OK2);
     r(c + 17, F - 17, 13, 3, "paper"); r(c + 18, F - 19, 13, 2, "paperS");
     const sw = Math.sin(t * 1.2) * 3; for (let j = 0; j < F - 38; j++) r(c + 23 + sw * j / (F - 38), j, 1, 1, "metalL"); const x = c + 17 + sw, y = F - 39; letter(x, y + 5, true); r(x + 6, y, 1, 6, "metal"); r(x + 3, y + 5, 4, 1, "metal"); r(x + 3, y + 3, 1, 2, "metal");
+  } },
+  // the same five letters tried with each shift in turn, until the letter counts fit English
+  cipher: { min: [100, 62], bg() { indoor(); r(c - 47, F - 46, 50, 34, "woodD"); r(c - 45, F - 44, 46, 30, "rugD"); r(c - 45, F - 30, 46, 1, "rug"); table(c + 5, 42, 11); r(c + 9, F - 33, 34, 23, "dark"); r(c + 11, F - 31, 30, 18, SB); r(c + 23, F - 10, 6, 3, "metal"); r(c + 20, F - 8, 12, 1, "metalL"); },
+  fg(t) { t %= 9;
+    const k = Math.min(3, Math.floor(t / 1.6)), ok = k === 3; word("KHOOR", c - 41, F - 42, "paper"); word(["KHOOR", "JGNNQ", "IFMMP", "HELLO"][k], c - 41, F - 27, ok ? OK : "yellow");
+    const want = [3, 5, 4, 13, 6, 3, 9, 5, 7, 2]; for (let i = 0; i < 10; i++) { const h = want[(i + 30 - (3 - k)) % 10]; r(c + 12 + i * 3, F - 14 - h, 2, h, ok ? OK : "blue"); r(c + 12 + i * 3, F - 15 - want[i], 2, 1, "yellow"); }
+  } },
+  // a leaked password is refused, a long one is let through
+  password: { min: [100, 62], bg() { indoor(); table(c - 46, 92, 11); r(c - 42, F - 42, 56, 31, "dark"); r(c - 40, F - 40, 52, 26, SB); r(c - 17, F - 11, 6, 3, "metal"); r(c - 22, F - 8, 16, 1, "metalL"); },
+  fg(t) { t %= 12;
+    const weak = t < 5.5, u = weak ? t : t - 5.5, n = Math.min(weak ? 6 : 12, Math.floor(u * (weak ? 3 : 5))), done = u > 2.8, good = done && !weak, k = good ? OK : done ? BAD : ST;
+    r(c - 39, F - 37, 50, 14, SL); if (weak) word("123456".slice(0, n), c - 37, F - 35, k); else for (let i = 0; i < n; i++) r(c - 37 + i * 4, F - 31, 2, 2, k);
+    r(c - 37, F - 20, 46, 3, SL); r(c - 37, F - 20, done ? weak ? 8 : 46 : 0, 3, k);
+    const x = c + 20, y = F - 11, up = good ? 0 : 4; r(x + 3, y - 24 - up, 14, 3, "metalL"); r(x + 3, y - 24 - up, 3, 11 + up, "metalL"); r(x + 14, y - 24 - up, 3, good ? 11 : 6, "metalL");
+    r(x, y - 15, 20, 15, good ? "leaf" : done ? "red" : "yellow"); r(x, y - 2, 20, 2, "dark"); r(x + 8, y - 11, 4, 4, "ink"); r(x + 9, y - 8, 2, 4, "ink");
   } },
   // the Bureau's office: a page on three screen sizes, and a tractor in the field outside
   farm: { min: [100, 62], bg() { indoor(); table(c - 2, 48, 13); r(c + 4, F - 35, 28, 21, "dark"); r(c + 6, F - 33, 24, 16, "paper"); r(c + 15, F - 14, 6, 5, "metal"); r(c + 12, F - 10, 12, 1, "metalL"); r(c + 36, F - 19, 7, 10, "dark"); r(c + 37, F - 18, 5, 7, "paper"); },
