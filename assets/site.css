@@ -252,6 +252,7 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 /* the section list: one sideways row that stays on top on small screens, a column with the cat marker when there is room */
 .toc{display:flex;position:sticky;top:0;z-index:15;margin:0 -24px;padding:0 13px;overflow-x:auto;scrollbar-width:none;background:var(--bg);border-block:1px solid var(--line)}.toc::-webkit-scrollbar{display:none}
 .toc a{flex:none;padding:12px 11px 9px;font:20px/1.2 var(--head);color:var(--soft);text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent}.toc a:hover,.toc a[aria-current]{color:var(--ink)}.toc a[aria-current]{border-color:var(--accent)}.toc a:focus-visible{outline-offset:-4px}
+.toc:empty{min-height:50px}   /* keeps its place until writeup.js fills it */
 .toc+section{border-top:0}
 @media(max-width:1099px){.toc a[aria-current]::before{content:"";display:inline-block;width:24px;height:24px;margin:-4px 9px -4px 0;vertical-align:middle;background:url(/favicon.svg) center/contain}}
 @media(max-width:1239px){.wu .sec-head{display:flex;flex-direction:column}.wu .sec-head>p{order:1}.wu .sec-head .scene{width:100%}}   /* the picture comes right after the title */

@@ -57,7 +57,7 @@ const plan = list => {
 const notes = (page, top) => {
   const CACHE = "notes", DRAFT = "note-draft", MAX = 12000, get = k => { try { return localStorage.getItem(k); } catch { return null; } }, put = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} };
   const { key: raw, at, url, api, pass, to, tags = "", empty = "" } = top.dataset, names = tags.split("|").filter(Boolean), key = crypto.subtle.importKey("raw", bytes(raw), "AES-GCM", false, ["encrypt", "decrypt"]), first = { at: Date.parse(at), to: names[to], body: [...top.childNodes] };
-  const ask = async (what, more) => { const res = await fetch(`${url}/rest/v1/rpc/page_notes_${what}`, { method: "POST", headers: { apikey: api, "Content-Type": "application/json" }, body: JSON.stringify({ k: pass, ...more }) }); if (!res.ok) throw new Error("notes " + res.status); return res; };
+  const ask = async (what, more) => { const res = await fetch(`${url}/rest/v1/rpc/page_notes_${what}`, { method: "POST", headers: { apikey: api, "Content-Type": "application/json" }, body: JSON.stringify({ k: pass, ...more }), signal: AbortSignal.timeout?.(15000) }); if (!res.ok) throw new Error("notes " + res.status); return res; };
   const lock = async (text, to) => {
     const iv = crypto.getRandomValues(new Uint8Array(12)), data = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await key, new TextEncoder().encode(JSON.stringify({ text, to, at: Date.now() }))));
     return btoa(Array.from([...iv, ...data], c => String.fromCharCode(c)).join("")).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
@@ -127,7 +127,7 @@ form.addEventListener("submit", async e => {
   e.preventDefault(); if (go.disabled) return;
   go.disabled = true; say.textContent = "Checking…";
   try {
-    const res = await fetch("/window/data.json", { cache: "no-cache" }); if (!res.ok) throw new Error("no data");
+    const res = await fetch("/window/data.json", { cache: "no-cache", signal: AbortSignal.timeout?.(30000) }); if (!res.ok) throw new Error("no data");
     const box = await res.json();
     const raw = await crypto.subtle.importKey("raw", new TextEncoder().encode(tidy(word.value)), "PBKDF2", false, ["deriveKey"]);
     const key = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: bytes(box.salt), iterations: box.rounds }, raw, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);

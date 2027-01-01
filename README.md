@@ -39,6 +39,8 @@ assets/fonts/            self-hosted fonts
 assets/Visal_Sattar_CV.pdf  public CV (no phone number; the full one goes to employers directly)
 window/                  a page that opens with a word; its text is encrypted in data.json
 writeups/_template/      starting point for a new writeup
+404.html                 shown for an address that does not exist
+tests/check.py           checks links, ?v= numbers and pictures; runs on every pull request
 favicon.svg, favicon.ico, og-image.png
 ```
 
@@ -46,7 +48,9 @@ favicon.svg, favicon.ico, og-image.png
 
 1. Copy `writeups/_template/` to `writeups/<lab-name>/`.
 2. Fill in every `[bracket]`, then delete the `robots` noindex line and set the canonical and `og:url` to the new address.
-3. Add a numbered card for the new page to the Writeups section of the homepage, and use the same number in the label at the top of the page.
+3. Save each screenshot as PNG and as lossless WebP with the same name (`cwebp -lossless 1-name.png -o 1-name.webp`).
+4. Add a numbered card for the new page to the Writeups section of the homepage, and use the same number in the label at the top of the page.
+5. Run `python3 tests/check.py`. It lists broken links, old `?v=` numbers and pictures with a wrong size or no WebP.
 
 ## Moving the quest map on
 

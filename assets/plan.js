@@ -8,7 +8,7 @@ const PLAN = (() => {
   const known = () => { try { const c = JSON.parse(localStorage.getItem(KEY)), p = c && read(c.text); return p ? { ...p, at: +c.at || 0, seen: +c.seen || 0 } : null; } catch { return null; } };   // what this browser saw last, for a slow or missing connection
   const load = async (age = 0) => {   // GitHub answers 60 times an hour for one address, so the front page reuses an answer for ten minutes
     const k = known(); if (k && Date.now() - k.seen < age) return k;
-    const res = await fetch(`https://api.github.com/repos/${REPO}/issues?creator=${OWNER}&labels=plan&state=all&per_page=1`, { cache: "no-cache" }); if (!res.ok) throw new Error("GitHub " + res.status);
+    const res = await fetch(`https://api.github.com/repos/${REPO}/issues?creator=${OWNER}&labels=plan&state=all&per_page=1`, { cache: "no-cache", signal: AbortSignal.timeout?.(8000) }); if (!res.ok) throw new Error("GitHub " + res.status);
     const [i] = await res.json(), p = i && i.user.login === OWNER && i.author_association === "OWNER" && !i.pull_request && read(i.body);
     if (!p) return null; p.at = Date.parse(i.created_at) || 0;
     try { localStorage.setItem(KEY, JSON.stringify({ text: write(p), at: p.at, seen: Date.now() })); } catch {}
