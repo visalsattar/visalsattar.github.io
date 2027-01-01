@@ -39,9 +39,8 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 .words,.status,.sec-head,.facts,.ids-foot,.path,.rec h3,.rec ul,.contact p,.email,.wu section,.foot .wrap{background:var(--bg);box-shadow:0 0 12px 10px var(--bg)}.sec-head{width:fit-content}
 
 /* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;font:24px/1 var(--head);text-decoration:none;color:var(--on);background:var(--accent);border:2px solid var(--accent);border-radius:6px;cursor:pointer}
-.btn.ghost{background:var(--bg);color:var(--accent)}
-.btn:hover{background:color-mix(in srgb,var(--accent) 78%,#000)}.btn.ghost:hover{color:var(--on);background:var(--accent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;font:24px/1 var(--head);text-decoration:none;color:var(--on);background-color:var(--accent);border:2px solid var(--accent);border-radius:6px;cursor:pointer}
+.btn.ghost{background-color:var(--bg);color:var(--accent)}
 .small{min-height:44px;padding:0 14px;font-weight:600;font-size:15px;color:var(--accent);background:none;border:2px solid var(--line);border-radius:6px;cursor:pointer}
 
 /* header */
@@ -272,23 +271,25 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 }
 
 /* pointing, tapping and the Tab key */
-/* the smaller buttons and the links inside sentences fill up in steps; motion.css moves the rest */
-:is(.small,.scen button,.chips button,.b-skill){background-image:linear-gradient(var(--accent),var(--accent));background-size:100% 0;background-position:0 100%;background-repeat:no-repeat;transition:background-size .16s steps(4),box-shadow .12s steps(2),color .1s}
-:is(.small,.scen button,.chips button,.b-skill):is(:focus-visible,:active){color:var(--on);background-size:100% 100%;box-shadow:3px 3px 0 var(--ink)}
+/* buttons, project links, skill tags and links inside sentences fill up in steps. A solid button already has the fill colour, so it fills with ink. Tags are not links and keep the normal cursor */
+:is(.btn,.small,.scen button,.chips button,.b-skill,.more,.b-code a,:is(.stack,.b-chips) span){--fill:var(--accent);--fore:var(--on);--edge:var(--ink);background-image:linear-gradient(var(--fill),var(--fill));background-size:100% 0;background-position:0 100%;background-repeat:no-repeat;transition:background-size .16s steps(4),box-shadow .12s steps(2),color .1s,translate .18s ease-out}
+.btn:not(.ghost){--fill:var(--ink);--fore:var(--bg);--edge:var(--accent)}
+:is(.more,.b-code a){padding:0 10px;margin-inline:-10px;border-radius:6px}
+:is(.btn,.small,.scen button,.chips button,.b-skill,.more,.b-code a):is(:focus-visible,:active){color:var(--fore);background-size:100% 100%;box-shadow:3px 3px 0 var(--edge);text-decoration:none}
 .scen button:is(:focus-visible,:active) small{color:inherit}
-:is(.btn,.small,.scen button,.chips button,.b-skill):active{transform:translateY(2px);box-shadow:none}
-:is(.reach,.email,.status,.card-text p,.wu p,.wu li) a:not(.btn){background:linear-gradient(var(--accent),var(--accent)) 0 100%/100% 0 no-repeat;transition:background-size .16s steps(4),color .1s}
-:is(.reach,.email,.status,.card-text p,.wu p,.wu li) a:not(.btn):is(:focus-visible,:active){--bg:var(--accent);color:var(--on);background-size:100% 100%;box-shadow:0 0 0 4px var(--accent);text-decoration:none}
+:is(.btn,.small,.scen button,.chips button,.b-skill,.more,.b-code a):active{transform:translateY(2px);box-shadow:none}
+:is(.reach,.email,.status,.card-text p,.wu p,.wu li,.b-where) a:not(.btn){background:linear-gradient(var(--accent),var(--accent)) 0 100%/100% 0 no-repeat;transition:background-size .16s steps(4),color .1s}
+:is(.reach,.email,.status,.card-text p,.wu p,.wu li,.b-where) a:not(.btn):is(:focus-visible,:active){--bg:var(--accent);color:var(--on);background-size:100% 100%;box-shadow:0 0 0 4px var(--accent);text-decoration:none}
 @media(hover:hover){
-  :is(.small,.scen button,.chips button,.b-skill):hover{color:var(--on);background-size:100% 100%}
-  :is(.small,.scen button,.chips button,.b-skill):hover:not(:active){box-shadow:3px 3px 0 var(--ink)}
+  :is(.btn,.small,.scen button,.chips button,.b-skill,.more,.b-code a,:is(.stack,.b-chips) span):hover{color:var(--fore);background-size:100% 100%;text-decoration:none}
+  :is(.btn,.small,.scen button,.chips button,.b-skill,.more,.b-code a,:is(.stack,.b-chips) span):hover:not(:active){box-shadow:3px 3px 0 var(--edge)}
   .scen button:hover small{color:inherit}
-  :is(.reach,.email,.status,.card-text p,.wu p,.wu li) a:not(.btn):hover{--bg:var(--accent);color:var(--on);background-size:100% 100%;box-shadow:0 0 0 4px var(--accent);text-decoration:none}
+  :is(.reach,.email,.status,.card-text p,.wu p,.wu li,.b-where) a:not(.btn):hover{--bg:var(--accent);color:var(--on);background-size:100% 100%;box-shadow:0 0 0 4px var(--accent);text-decoration:none}
 }
 /* the card you point at goes darker and its neighbours dim; theme.js moves .hot around */
-:where(.card,.fact,.node,.path li,.rec>div,.pics>.scene,.stack span,.status dl>div,.vault li,.b-stats li,.b-entry,.b-skills>div,#badgeList li,.bits li,.cols>*,.next li,.plan>li),:where(.card,.node,.rec,.pics,.cols) canvas{transition:background-color .2s,border-color .2s,box-shadow .2s,filter .2s,opacity .2s,transform .3s}
+:where(.card,.fact,.node,.path li,.rec>div,.pics>.scene,.status dl>div,.vault li,.b-stats li,.b-entry,.b-skills>div,#badgeList li,.bits li,.cols>*,.next li,.plan>li),:where(.card,.node,.rec,.pics,.cols) canvas{transition:background-color .2s,border-color .2s,box-shadow .2s,filter .2s,opacity .2s,transform .3s}
 .hot.hot{background-color:var(--hot)}
-.hot:is(.card,.node,.scene,.stack span,.plan>li,.bits li,#badgeList li){border-color:var(--accent)}
+.hot:is(.card,.node,.scene,.plan>li,.bits li,#badgeList li){border-color:var(--accent)}
 .hot:is(.fact,.rec>div,.b-stats li,.cols>*){box-shadow:0 0 0 10px var(--hot)}
 .path .hot{box-shadow:-10px 0 0 var(--hot),inset -10px 0 0 var(--bg)}   /* the steps touch, so stop before the next one */
 .hot:is(.status dl>div,.b-entry,.b-skills>div,.next li){box-shadow:-10px 0 0 var(--hot),10px 0 0 var(--hot)}

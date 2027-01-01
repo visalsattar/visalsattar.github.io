@@ -13,8 +13,7 @@
   .card:hover::after{opacity:1}
 }
 .glow{position:fixed;left:0;top:0;z-index:30;width:156px;height:156px;pointer-events:none;visibility:hidden;mix-blend-mode:multiply}.glow.on{visibility:visible}[data-theme=dark] .glow{mix-blend-mode:normal;opacity:.6}
-/* 4. Buttons lean to the mouse. motion.js sets translate, and this makes it glide. */
-@media(prefers-reduced-motion:no-preference){.btn{transition:background-color .15s,border-color .15s,translate .18s ease-out,transform .08s}}
+/* 4. Buttons lean to the mouse. motion.js sets translate; the glide is in site.css with the fill. */
 /* 5. The line under the menu slides to the new section */
 .nav .ind{position:absolute;pointer-events:none;background:linear-gradient(var(--accent),var(--accent)) 0 100%/100% 3px no-repeat}
 .nav a.sl[aria-current]{border-color:transparent}
