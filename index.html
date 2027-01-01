@@ -26,9 +26,9 @@
 <link rel="preload" href="/assets/fonts/jersey-10.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/assets/theme.js?v=fc17360f"></script>
-<link rel="stylesheet" href="/assets/site.css?v=4cf30003">
-<link rel="stylesheet" href="/assets/motion.css?v=2b8a7a33">
-<link rel="stylesheet" href="/assets/design.css?v=08bdb3aa">
+<link rel="stylesheet" href="/assets/site.css?v=a099e056">
+<link rel="stylesheet" href="/assets/motion.css?v=ca65a6a7">
+<link rel="stylesheet" href="/assets/design.css?v=d80444d8">
 <!-- recruiter? the terminal answers questions. hacker? there's more than one file in that directory. -->
 </head>
 <body>
@@ -37,7 +37,7 @@
   <div class="wrap">
     <a class="prompt" href="#top">Visal Sattar</a>
     <nav class="nav" aria-label="Sections">
-      <a href="#ids">IDS</a><a href="#projects">Projects</a><a href="#guard">AI guard</a><a href="#writeups">Writeups</a><a href="#path">Path</a><a href="#contact">Contact</a>
+      <a href="#ids">IDS</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#guard">AI guard</a><a href="#writeups">Writeups</a><a href="#path">Path</a><a href="#contact">Contact</a>
     </nav>
     <div class="tools needs-js">
       <div class="sound"><button type="button" class="icon" id="soundBtn" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 12 12" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 4h2V3h1V2h1V1h1v10H5v-1H4V9H3V8H1z"/><path class="waves" d="M8 4h1v4H8zM10 2h1v8h-1z"/><path class="mute" d="M7 4h1v1H7zM8 5h1v1H8zM9 6h1v1H9zM10 7h1v1h-1zM10 4h1v1h-1zM9 5h1v1H9zM8 6h1v1H8zM7 7h1v1H7z"/></svg></button><label class="vol"><span class="sr-only">Volume</span><input type="range" id="vol" min="0" max="100" step="5"></label></div>
@@ -45,7 +45,6 @@
       <button type="button" class="icon needs-js" id="themeBtn"><svg class="sun" viewBox="0 0 12 12" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 3h4v1h1v4H8v1H4V8H3V4h1zM5 0h2v2H5zM5 10h2v2H5zM0 5h2v2H0zM10 5h2v2h-2zM1 1h2v1H1zM1 2h1v1H1zM9 1h2v1H9zM10 2h1v1h-1zM1 10h2v1H1zM1 9h1v1H1zM9 10h2v1H9zM10 9h1v1h-1z"/></svg><svg class="moon" viewBox="0 0 12 12" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 1h3v1H6v1H5v3h1v1h1v1h3V7h1v2h-1v1H9v1H4v-1H3V9H2V8H1V4h1V3h1V2h1z"/></svg></button>
     </div>
   </div>
-  <div class="notch needs-js" id="notch" aria-hidden="true"><span></span></div>
 </header>
 
 <main id="top">
@@ -144,7 +143,7 @@
           </div>
         </div>
         <div class="ids-foot">
-          <div class="limits"><b>Known limits</b>Latency is measured only from Redis to the dashboard (2.5 ms median), not end to end from capture to browser. The models only recognise attack types they were trained on; that's why the rate rule exists. By design, unconfirmed anomaly alerts are capped at MEDIUM so a guess can never trigger blocking.</div>
+          <div class="limits"><b>Known limits</b>Latency is measured only from Redis to the dashboard (2.5 ms median), not end to end from capture to browser. The models only recognise attack types they were trained on; that's why the rate rule exists. By design, unconfirmed anomaly alerts are capped at MEDIUM so a guess can never trigger blocking. On 1,958 benign flows (a 56-minute capture) the system raised about 8 false alerts.</div>
           <div class="scene"><a class="pic" href="https://github.com/visalsattar/AI-Based-Intrusion-Detection-System-for-Real-Time-Threat-Detection" target="_blank" rel="noopener"><canvas data-scene="ids" aria-hidden="true"></canvas><span>See the code on GitHub ↗</span></a></div>
           <div class="stack"><span>Python</span><span>Scapy</span><span>scikit-learn</span><span>TensorFlow</span><span>Flask</span><span>Redis Streams</span><span>React</span><span>Docker Compose</span></div>
         </div>
@@ -154,7 +153,7 @@
 
   <section class="sec" id="projects">
     <div class="wrap">
-      <div class="sec-head"><h2>More projects and work</h2></div>
+      <div class="sec-head"><h2>More projects</h2></div>
       <div class="cards">
       <article class="card wide">
         <canvas data-scene="school" aria-hidden="true"></canvas>
@@ -170,7 +169,7 @@
         <canvas data-scene="sea" aria-hidden="true"></canvas>
         <div class="card-text">
           <h3>Underwater trash detection</h3>
-          <p>I fine-tuned a YOLOv8s segmentation model on the TrashCan underwater dataset and served it through a Flask app with filename sanitising and a file-type allowlist. It reached 0.712 box mAP@50 after a 10-epoch baseline run.</p>
+          <p>I fine-tuned a YOLOv8s segmentation model on the TrashCan underwater dataset and served it through a Flask app with filename sanitising and a file-type allowlist. It reached 0.712 box mAP@50 after a 10-epoch baseline run. I also compared four trash datasets.</p>
           <p>The scene is an illustration. The app works on one uploaded image at a time.</p>
           <div class="stack"><span>Python</span><span>YOLOv8</span><span>PyTorch</span><span>OpenCV</span><span>Flask</span></div>
           <p class="when">Personal project, Feb to Dec 2024</p>
@@ -207,13 +206,26 @@
           <a class="more" href="https://github.com/visalsattar/password-strength-checker" target="_blank" rel="noopener">Read the code ↗</a>
         </div>
       </article>
-      <article class="card">
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="experience">
+    <div class="wrap">
+      <div class="sec-head"><h2>Experience</h2></div>
+      <div class="cards">
+      <article class="card wide">
         <canvas data-scene="farm" aria-hidden="true"></canvas>
         <div class="card-text">
-          <h3>Bureau of Agriculture Information KP</h3>
-          <p>As a web development and database intern, I built responsive web pages for the Bureau, designed the SQL schemas behind the department's internal reports, and wrote a JavaScript time-tracking tool that staff used.</p>
+          <p class="when">Internship, Jun to Dec 2023</p>
+          <h3>Web Development &amp; Database Intern</h3>
+          <p><b>Bureau of Agriculture Information KP</b>, Peshawar, Pakistan</p>
+          <ul>
+            <li>Built responsive web pages for the Bureau, for phones, tablets and desktops.</li>
+            <li>Designed the SQL schemas and queries behind the department's internal reports.</li>
+            <li>Wrote a JavaScript time-tracking tool that staff used.</li>
+          </ul>
           <div class="stack"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Bootstrap</span><span>SQL</span></div>
-          <p class="when">Internship, Peshawar, Pakistan, Jun to Dec 2023</p>
         </div>
       </article>
       </div>
@@ -298,13 +310,13 @@
   <section class="sec record">
     <div class="wrap">
       <div class="sec-head">
-        <h2>Education, certificates and tools</h2>
+        <h2>Education, certificates and skills</h2>
       </div>
       <div class="rec">
         <div>
           <div class="scene"><canvas data-scene="edu" aria-hidden="true"></canvas></div>
           <h3>Education</h3>
-          <ul><li><b>BS Computer Science</b>The University of Agriculture, Peshawar · 2022 to 2026</li></ul>
+          <ul><li><b>BS Computer Science</b>The University of Agriculture, Peshawar · Dec 2022 to Oct 2026</li><li><b>Languages</b>English (B2), Urdu (C1), Pashto (native)</li></ul>
         </div>
         <div>
           <div class="scene"><a class="pic" href="https://www.credly.com/go/uoRYycZS" target="_blank" rel="noopener"><canvas data-scene="cert" aria-hidden="true"></canvas><span>Verify the Google certificate ↗</span></a></div>
@@ -316,10 +328,13 @@
         </div>
         <div>
           <div class="scene"><canvas data-scene="tools" aria-hidden="true"></canvas></div>
-          <h3>Tools</h3>
-          <ul>
-            <li><b>Security and networking</b>Scapy, Npcap, traffic analysis, TCP/IP, Linux, PowerShell</li>
-            <li><b>Building</b>Python, Docker, Flask, Redis, React, Git</li>
+          <h3>Skills</h3>
+          <ul class="two">
+            <li><b>Security and networking</b>Network traffic analysis, intrusion detection, packet capture, TCP/IP, Scapy, Npcap, phishing email analysis</li>
+            <li><b>Systems and tools</b>Linux, Windows, PowerShell, Docker, Docker Compose, Git</li>
+            <li><b>Programming</b>Python, SQL, JavaScript</li>
+            <li><b>Machine learning</b>scikit-learn, TensorFlow/Keras, Random Forest, Autoencoder, CNN, YOLOv8, PyTorch</li>
+            <li><b>Backend and web</b>Flask, Redis Streams, Socket.IO, React, HTML, CSS, Bootstrap, database design</li>
             <li><b>AI tools</b>AI-assisted development with Claude Code, Codex and Gemini</li>
           </ul>
         </div>
@@ -478,10 +493,9 @@
 
 <script src="/step.js"></script>
 <script src="/assets/plan.js?v=a2bbd27f"></script>
-<script src="/assets/site.js?v=78cd61a6"></script>
+<script src="/assets/site.js?v=114582ff"></script>
 <script src="/assets/game.js?v=4af110e0"></script>
-<script src="/assets/scenes.js?v=8be2159e"></script>
+<script src="/assets/scenes.js?v=c2135bf7"></script>
 <script src="/assets/motion.js?v=62db896b"></script>
-<script src="/assets/notch.js?v=5332a1fa"></script>
 </body>
 </html>
