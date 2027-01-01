@@ -244,12 +244,29 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 .wu .sec-head p{margin-top:14px}
 /* a picture beside the heading when there is room, under it when there is not */
 .wu .sec-head .scene{margin-top:24px;max-width:420px}.wu .sec-head canvas{height:230px}
-@media(min-width:1100px){.wu .sec-head:has(canvas){display:grid;grid-template-columns:minmax(0,72ch) minmax(0,1fr);column-gap:40px;width:auto;max-width:none}.wu .sec-head>*{grid-column:1}.wu .sec-head .scene{grid-column:2;grid-row:1/4;align-self:center;margin:0}.wu .sec-head canvas{height:270px}}
 .wu pre{margin:0;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;font:400 15px/1.6 var(--mono);background:var(--card);border:2px solid var(--line);border-radius:6px}
 .wu p code,.wu li code{font:400 .9em/1.4 var(--mono);color:var(--ink);overflow-wrap:anywhere}
 .wu figure{margin:14px 0 18px}.wu figure img{display:block;width:100%;height:auto;border:2px solid var(--line);border-radius:6px}
-.wu figcaption{margin-top:8px;font-size:15px;color:var(--soft)}
+.wu figcaption{margin-top:12px;font-size:15px;color:var(--soft)}.wu figcaption dl{margin:0}.wu figcaption dt{font-weight:600;color:var(--ink)}.wu figcaption dd{margin:0 0 10px}.wu figcaption code{font:400 .9em/1.4 var(--mono);color:var(--ink);overflow-wrap:anywhere}
 .wu-meta{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 20px;margin:0}.wu-meta dt{color:var(--soft)}.wu-meta dd{margin:0}
+/* the section list: one sideways row that stays on top on small screens, a column with the cat marker when there is room */
+.toc{display:flex;position:sticky;top:0;z-index:15;margin:0 -24px;padding:0 13px;overflow-x:auto;scrollbar-width:none;background:var(--bg);border-block:1px solid var(--line)}.toc::-webkit-scrollbar{display:none}
+.toc a{flex:none;padding:12px 11px 9px;font:20px/1.2 var(--head);color:var(--soft);text-decoration:none;white-space:nowrap;border-bottom:3px solid transparent}.toc a:hover,.toc a[aria-current]{color:var(--ink)}.toc a[aria-current]{border-color:var(--accent)}.toc a:focus-visible{outline-offset:-4px}
+.toc+section{border-top:0}
+@media(max-width:1099px){body:has(.wu) .top{position:static}html:has(.wu){scroll-padding-top:76px}}
+@media(min-width:1100px){
+  .wu .wrap,body:has(.wu) .foot .wrap{max-width:1408px}.wu .wrap{display:grid;grid-template-columns:196px minmax(0,1fr);column-gap:36px}.wu .wrap>*{grid-column:2}
+  .wu .toc{--step:40px;display:block;grid-column:1;grid-row:1/span 30;align-self:start;top:100px;margin:0;padding:0;overflow:visible;border:0;box-shadow:0 0 12px 10px var(--bg)}
+  .toc::before{content:"";position:absolute;left:0;top:calc((var(--step) - 26px)/2);width:26px;height:26px;background:url(/favicon.svg) center/contain;transform:translateY(calc(var(--at,0)*var(--step)));transition:transform .35s}
+  .toc a{display:flex;align-items:center;gap:15px;height:var(--step);padding:0 0 0 9px;font-size:22px;line-height:1;border:0}.toc a::before{content:"";width:8px;height:8px;background:var(--line)}.toc a[aria-current]::before{visibility:hidden}
+  .toc+section{border-top:1px solid var(--line)}
+}
+/* wide enough for a picture beside the heading, and a note beside each screenshot */
+@media(min-width:1240px){
+  .wu :is(section,.sec-head){max-width:none}.wu section>:not(figure){max-width:72ch}
+  .wu :is(.sec-head:has(canvas),figure){display:grid;grid-template-columns:minmax(0,72ch) minmax(270px,1fr);column-gap:28px}.wu .sec-head:has(canvas){width:auto;max-width:none}.wu figcaption{margin:0}
+  .wu .sec-head>*{grid-column:1}.wu .sec-head .scene{grid-column:2;grid-row:1/4;align-self:center;margin:0}.wu .sec-head canvas{height:270px}
+}
 
 /* pointing, tapping and the Tab key */
 /* the smaller buttons and the links inside sentences fill up in steps; motion.css moves the rest */
@@ -295,7 +312,7 @@ canvas{display:block;width:100%;image-rendering:pixelated}
   .path{grid-template-columns:minmax(0,1fr);gap:20px}#path canvas{height:260px}.path{padding:0}.path::before,.path::after{display:none}
 }
 @media(max-width:640px){
-  .wrap{padding-inline:20px}.words{padding-inline:20px}.sec{padding-block:60px}
+  .wrap{padding-inline:20px}.toc{margin-inline:-20px;padding-inline:9px}.words{padding-inline:20px}.sec{padding-block:60px}
   .doors{gap:18px}.doors>div:first-child{flex:1}.doors .scene{flex-basis:168px}.doors .btn{padding:0 14px}.reach{gap:0 16px}
   .scen button{flex:1 1 100%}
   .cards{grid-template-columns:minmax(0,1fr)}.card.wide canvas{height:220px}.card canvas{height:180px}.card-text{padding:18px 18px 10px}
@@ -309,6 +326,6 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 @media print{
   *{filter:none!important}.hot{background:none!important;box-shadow:none!important}
   :root,:root[data-theme]{color-scheme:light;--bg:#fff;--card:#fff;--ink:#111;--soft:#333;--line:#ccc;--accent:#23694f;--tint:#fff}
-  .b-top,.b-hint,.b-links,.b-back,.b-code,.b-head canvas,#toast,.rail,.is-brief .foot{display:none!important}.b-head{display:block}.b-mail{display:block;margin:0}.brief{padding:0}.brief>.wrap{margin:0 auto;padding:0 24px;border:0}.b-entry{opacity:1!important;box-shadow:none!important;break-inside:avoid}.b-skill{border:0;padding:0;min-height:0}.b-skill:not(:last-child)::after{content:","}.b-skill[aria-pressed=true]{color:#111;background:none}
+  .b-top,.b-hint,.b-links,.b-back,.b-code,.b-head canvas,#toast,.rail,.toc,.is-brief .foot{display:none!important}.b-head{display:block}.b-mail{display:block;margin:0}.brief{padding:0}.brief>.wrap{margin:0 auto;padding:0 24px;border:0}.b-entry{opacity:1!important;box-shadow:none!important;break-inside:avoid}.b-skill{border:0;padding:0;min-height:0}.b-skill:not(:last-child)::after{content:","}.b-skill[aria-pressed=true]{color:#111;background:none}
   body,.is-brief body{background:none}body{font-size:13px;line-height:1.45}.b-entry li,.b-where,.b-date,.b-skill,.b-chips span,.b-meta,.b-source,.b-langs,.b-stats{font-size:12px}.b-sec{margin-top:14px}.brief h1{font-size:44px}.brief h2{font-size:26px;padding-bottom:4px}.brief h3{font-size:21px}.b-stats b{font-size:32px}.b-entry{padding:8px 0 2px}.b-skills{gap:4px}.brief ul:not(.b-stats){margin:3px 0 5px}.b-entry li{margin-bottom:2px}
 }
