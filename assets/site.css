@@ -11,14 +11,14 @@
   --alert:#a93426;--warn:#7a5607;
   --head:"Jersey 10","Arial Narrow",system-ui,sans-serif;--body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
 }
-[data-theme=dark]{color-scheme:dark;--bg:#1a2133;--paper:url(media/wallpaper-night.svg);--sill:url(media/sill-night.svg);--card:#222b3f;--ink:#e9eff0;--soft:#acbac2;--line:#3a4760;--stripe:#1e263a;--accent:#8ad0b2;--on:#10201b;--tint:#28394a;--hot:#111726;--alert:#f59a8c;--warn:#e6c274}
+[data-theme=dark]{color-scheme:dark;--bg:#000;--paper:url(media/wallpaper-night.svg);--sill:url(media/sill-night.svg);--card:#101514;--ink:#e9eff0;--soft:#acbac2;--line:#35413e;--stripe:#0b0f0e;--accent:#8ad0b2;--on:#10201b;--tint:#1d2624;--hot:#1a2220;--alert:#f59a8c;--warn:#e6c274}
 /* other wallpapers: theme.js picks one each time a page opens */
 [data-paper=garden]{--paper:url(media/wallpaper-garden-day.svg)}[data-theme=dark][data-paper=garden]{--paper:url(media/wallpaper-garden-night.svg)}
 [data-paper=sky]{--paper:url(media/wallpaper-sky-day.svg)}[data-theme=dark][data-paper=sky]{--paper:url(media/wallpaper-sky-night.svg)}
 [data-paper=cats]{--paper:url(media/wallpaper-cats-day.svg)}[data-theme=dark][data-paper=cats]{--paper:url(media/wallpaper-cats-night.svg)}
 [data-paper=desk]{--paper:url(media/wallpaper-desk-day.svg)}[data-theme=dark][data-paper=desk]{--paper:url(media/wallpaper-desk-night.svg)}
 /* the same night colours when JavaScript is off and theme.js cannot choose */
-@media(prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--bg:#1a2133;--paper:url(media/wallpaper-night.svg);--sill:url(media/sill-night.svg);--card:#222b3f;--ink:#e9eff0;--soft:#acbac2;--line:#3a4760;--stripe:#1e263a;--accent:#8ad0b2;--on:#10201b;--tint:#28394a;--hot:#111726;--alert:#f59a8c;--warn:#e6c274}}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--bg:#000;--paper:url(media/wallpaper-night.svg);--sill:url(media/sill-night.svg);--card:#101514;--ink:#e9eff0;--soft:#acbac2;--line:#35413e;--stripe:#0b0f0e;--accent:#8ad0b2;--on:#10201b;--tint:#1d2624;--hot:#1a2220;--alert:#f59a8c;--warn:#e6c274}}
 :root:not([data-theme]) :is(canvas,.scene,.needs-js){display:none!important}
 
 *{box-sizing:border-box}
@@ -74,7 +74,7 @@ canvas{display:block;width:100%;image-rendering:pixelated}
   .rail.on{opacity:1;visibility:visible}
   .rail::before{content:"";position:absolute;left:0;top:calc((var(--step) - 26px)/2);width:26px;height:26px;background:url(/favicon.svg) center/contain;transform:translateY(calc(var(--at,0)*var(--step)));transition:transform .35s}
   .rail a{display:flex;align-items:center;gap:12px;height:var(--step);padding-left:9px;font:22px/1 var(--head);color:var(--soft);text-decoration:none;white-space:nowrap}
-  .rail a::before{content:"";width:8px;height:8px;background:var(--line);box-shadow:0 0 0 7px var(--bg)}.is-brief .rail a::before{box-shadow:none}
+  .rail a::before{content:"";width:8px;height:8px;background:#7a8883}   /* one grey that shows on cream and on black */
   .brief>.wrap,.is-brief .foot .wrap{margin-left:max(176px,calc((100% - 900px)/2))}   /* room for the marker */
   .rail span{background:var(--bg);opacity:0;transition:opacity .2s}.rail a:hover span,.rail .at span{opacity:1}.rail .at{color:var(--ink)}
 }
@@ -199,6 +199,7 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 
 /* recruiter view (?brief): a plain one-page summary that also prints well */
 .is-brief body{background:repeating-linear-gradient(90deg,var(--bg) 0 24px,var(--stripe) 24px 48px)}   /* the striped wall from the room, kept calm */
+[data-theme=dark].is-brief body{background:var(--bg)}   /* stripes are too loud on black */
 .brief{padding-bottom:96px}.brief>.wrap{--bg:var(--card);max-width:900px;margin-top:32px;padding:36px 36px 32px;background:var(--bg);border:2px solid var(--line);border-radius:8px}
 .is-brief .foot{background:var(--bg)}.is-brief .foot .wrap{max-width:900px;box-shadow:none}.is-brief .foot::before{right:max(20px,calc((100% - 860px)/2))}
 .b-head{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:28px;align-items:center;margin-bottom:28px}.b-head canvas{height:200px}
@@ -285,7 +286,7 @@ canvas{display:block;width:100%;image-rendering:pixelated}
   .scen button:hover small{color:inherit}
   :is(.reach,.email,.status,.card-text p,.wu p,.wu li,.b-where) a:not(.btn):hover{--bg:var(--accent);color:var(--on);background-size:100% 100%;box-shadow:0 0 0 4px var(--accent);text-decoration:none}
 }
-/* the card you point at goes darker and its neighbours dim; theme.js moves .hot around */
+/* the card you point at goes darker (lighter at night, on black) and its neighbours dim; theme.js moves .hot around */
 :where(.card,.fact,.node,.path li,.pics>.scene,.status dl>div,.vault li,.b-stats li,.b-entry,.b-skills>div,#badgeList li,.bits li,.cols>*,.next li,.plan>li),:where(.card,.node,.pics,.cols) canvas{transition:background-color .2s,border-color .2s,box-shadow .2s,filter .2s,opacity .2s,transform .3s}
 .hot.hot{background-color:var(--hot)}
 .hot:is(.card,.node,.scene,.plan>li,.bits li,#badgeList li){border-color:var(--accent)}
