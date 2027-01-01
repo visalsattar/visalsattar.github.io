@@ -139,11 +139,12 @@ form.addEventListener("submit", async e => {
     const key = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: bytes(box.salt), iterations: box.rounds }, raw, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
     const text = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(box.iv) }, key, bytes(box.data)));
     const page = document.querySelector("#page"); page.innerHTML = text;   // safe: the lock also proves nobody changed it
-    plan(page.querySelector(".plan")); const note = page.querySelector(".note[data-key]"); if (note) notes(page, note); reword(page, text, word.value); badge(page); menu(page);
+    plan(page.querySelector(".plan")); const note = page.querySelector(".note[data-key]"); if (note) notes(page, note); reword(page, text, word.value); badge(page); menu(page); SEASON.dress(page.querySelector(".scene"));
     const h = page.querySelector("h1"); h.tabIndex = -1; h.focus(); scrollTo(0, 0);
   } catch (err) {
     say.textContent = err.name === "OperationError" ? "That is not it. Try again." : "The page did not load. Check your connection and try again.";
     go.disabled = false; word.select();
   }
 });
+SEASON.dress(document.querySelector(".scene"));
 })();

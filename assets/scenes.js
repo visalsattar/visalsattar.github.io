@@ -83,24 +83,28 @@ let sky;
 function paintSky() {
   sky = Object.assign(document.createElement("canvas"), { width: win.w, height: win.h }); g = sky.getContext("2d"); const b = win.h / 4.4;
   ["sky1", "sky2", "sky3", "sky4"].forEach((c, i) => { r(0, Math.round(i * b), win.w, win.h, c); if (i) dither(0, win.w, Math.round(i * b) - 4, 4, c); });
-  const oy = 10; for (let j = -6; j <= 6; j++) { const c = Math.round(Math.sqrt(42 - j * j)); r(18 - c, oy + j, c * 2, 1, "orb"); }
-  if (night > .5) { r(15, oy - 3, 3, 2, "orb2"); r(20, oy + 1, 2, 2, "orb2"); r(16, oy + 3, 2, 1, "orb2"); }
+  const oy = 10, thin = night > .5 && SEASON.today.event?.moon; for (let j = -6; j <= 6; j++) { const c = Math.round(Math.sqrt(42 - j * j)); r(18 - c, oy + j, thin && Math.abs(j) < 6 ? c + 4 - Math.round(Math.sqrt(30 - j * j)) : c * 2, 1, "orb"); }   // a new moon on the days that start with one
+  if (night > .5 && !thin) { r(15, oy - 3, 3, 2, "orb2"); r(20, oy + 1, 2, 2, "orb2"); r(16, oy + 3, 2, 1, "orb2"); }
 }
 let birds = -9;
+// the place, weather and lights of the day come from season.js; its colours are the day ones, so the night dims them here
+const dim = h => night ? `rgb(${hex(h).map((v, i) => Math.round(v + ([27, 41, 73][i] - v) * .5 * night))})` : h, box = (x, y, w, h, c, a = 1) => { g.globalAlpha = a; r(win.x + x, win.y + y, Math.round(w), Math.round(h), c); g.globalAlpha = 1; };
 function city(t) {
   const { x, y, w, h } = win; X.drawImage(sky, x, y); g = X; X.save(); X.beginPath(); X.rect(x, y, w, h); X.clip();
   if (night > .3) for (let i = 0; i < 16; i++) if (Math.sin(t * .8 + i * 2) > -.6) r(x + hash(i) * w, y + hash(i, 2) * h * .5, 1, 1, "star");
   for (const [k, cy, v] of [[0, 9, .9], [40, 17, .6], [75, 6, .75]]) { const q = x + (k + t * v) % (w + 30) - 24; r(q + 3, y + cy, 12, 2, "cloud"); r(q, y + cy + 2, 20, 3, "cloud"); }
   for (let i = 0, q = -3; q < w; i++) { const bw = 7 + Math.floor(hash(i, 4) * 7), bh = Math.round(h * (.3 + hash(i, 5) * .3)); r(x + q, y + h - bh, bw, bh, "far"); q += bw; }
   for (let i = 0, q = -5; q < w; i++) {
-    const bw = 11 + Math.floor(hash(i, 7) * 8), bh = Math.round(h * (.18 + hash(i, 8) * .34)), top = y + h - bh; r(x + q, top, bw, bh, "near"); r(x + q + bw - 2, top, 2, bh, "nearS"); if (hash(i, 9) > .6) r(x + q + 4, top - 4, 1, 4, "near");
+    const bw = 11 + Math.floor(hash(i, 7) * 8), bh = Math.round(h * (.18 + hash(i, 8) * .34)), top = y + h - bh; r(x + q, top, bw, bh, "near"); r(x + q + bw - 2, top, 2, bh, "nearS"); if (SEASON.today.weather === "w") r(x + q, top, bw, 1, "cloud"); if (hash(i, 9) > .6) r(x + q + 4, top - 4, 1, 4, "near");
     // each light has its own bedtime, so the city keeps changing
     for (let a = 2; a < bw - 3; a += 3) for (let b = 3; b < bh; b += 4) { const s = hash(i * 31 + a, b), on = (s * 90 + t) % 90 < 52 * night; r(x + q + a, top + b, 1, 2, on ? "lit" : "glass"); }
     q += bw;
   }
+  SEASON.landmark((a, b, c, d, e) => box(a, b, c, d, dim(e)), -1, h);
   // the wide block on the right keeps a fixed window pattern
   const bx = x + 45, by = y + h - 21; r(bx, by, 28, 21, "near"); r(bx + 26, by, 2, 21, "nearS"); r(bx + 20, by - 3, 1, 3, "near");
   [83, 60, 51, 86].forEach((row, j) => { for (let k = 0; k < 8; k++) r(bx + 2 + k * 3, by + 3 + j * 4, 1, 2, row >> (7 - k) & 1 ? (night > .5 ? "lit" : "glassN") : "glass"); });
+  SEASON.lights(box, w - 33, h - 21, 28, t, night, 21); SEASON.flag(box, w - 29, h - 21, t); SEASON.air(box, w, h, t, night);
   const u = (t - birds) / 5; if (u < 1) for (const [a, b] of [[0, 0], [-7, 4], [-8, -4], [-15, 7], [-16, -7]]) { const q = x + a + u * (w + 24), f = Math.floor(t * 6 + a) % 2; r(q, y + 24 + b - u * 8, 2, 1, "ink"); r(q - 2, y + 24 + b - u * 8 - f, 2, 1, "ink"); r(q + 2, y + 24 + b - u * 8 - f, 2, 1, "ink"); }
   X.restore();
 }
@@ -477,6 +481,7 @@ document.documentElement.addEventListener("pointerleave", () => glow.classList.r
 window.roomAt = t => { clock = t; still(); };   // lets a test or a picture export ask for one exact moment
 if (!cv) return;
 // look out of the window: a flock of birds goes by
+document.querySelector("#windowBtn").title = "Today: " + SEASON.today.words; cv.setAttribute("aria-label", cv.getAttribute("aria-label") + ". Today it shows " + SEASON.today.words);
 document.querySelector("#windowBtn").addEventListener("click", () => {
   birds = reduce.matches ? clock - 2.5 : clock; if (reduce.matches) { still(); setTimeout(() => { birds = -9; still(); }, 3000); } dispatchEvent(new CustomEvent("found", { detail: "city" }));
 });
