@@ -18,7 +18,7 @@
 <meta property="og:image" content="https://visalsattar.github.io/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <script src="/assets/theme.js?v=fc17360f"></script>
-<link rel="stylesheet" href="/assets/site.css?v=8ff73d3d">
+<link rel="stylesheet" href="/assets/site.css?v=3678e920">
 <link rel="stylesheet" href="/assets/motion.css?v=2b8a7a33">
 </head>
 <body>
@@ -39,6 +39,7 @@
         <div class="label">Writeup #2 · Traffic analysis · January 2027</div>
         <h1>Finding botnet beaconing in CIC's Friday capture with Wireshark</h1>
         <p>In this investigation, I looked at why several Windows machines in CIC's Friday capture keep contacting <code>205.174.165.73</code>. Five internal hosts called port 8080 on that server, and no connection ever opened. I followed one of them, <code>192.168.10.14</code>, and found 17 connection attempts in about 27 minutes, almost all 101 seconds apart. That is a program on a timer, not a person.</p>
+        <div class="scene"><canvas data-scene="beacon" aria-hidden="true"></canvas></div>
       </header>
 
       <section>
@@ -108,6 +109,7 @@
 </main>
 
 <footer class="foot"><div class="wrap">© 2026 Visal Sattar · built and broken in Peshawar</div></footer>
+<script src="/assets/scenes.js?v=f9061f38"></script>
 <script src="/assets/motion.js?v=62db896b"></script>
 </body>
 </html>

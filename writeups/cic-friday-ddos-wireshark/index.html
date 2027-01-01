@@ -18,7 +18,7 @@
 <meta property="og:image" content="https://visalsattar.github.io/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <script src="/assets/theme.js?v=fc17360f"></script>
-<link rel="stylesheet" href="/assets/site.css?v=8ff73d3d">
+<link rel="stylesheet" href="/assets/site.css?v=3678e920">
 <link rel="stylesheet" href="/assets/motion.css?v=2b8a7a33">
 </head>
 <body>
@@ -39,6 +39,7 @@
         <div class="label">Writeup #1 · Traffic analysis · December 2026</div>
         <h1>Finding the DDoS in CIC's Friday capture with Wireshark</h1>
         <p>In this investigation, I analyzed 30 minutes of CIC's Friday capture in Wireshark to find a DDoS attack against a web server. Using Conversations, the I/O graph and display filters, I isolated 95,683 connection attempts (SYN packets) sent to port 80 on <code>192.168.10.50</code>. That is about 81 every second, which points to an automated flood and not a normal user.</p>
+        <div class="scene"><canvas data-scene="flood" aria-hidden="true"></canvas></div>
       </header>
 
       <section>
@@ -104,6 +105,7 @@
 </main>
 
 <footer class="foot"><div class="wrap">© 2026 Visal Sattar · built and broken in Peshawar</div></footer>
+<script src="/assets/scenes.js?v=f9061f38"></script>
 <script src="/assets/motion.js?v=62db896b"></script>
 </body>
 </html>
