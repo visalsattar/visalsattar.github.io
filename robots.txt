@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://visalsattar.github.io/sitemap.xml

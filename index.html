@@ -25,10 +25,10 @@
 <meta name="twitter:image" content="https://visalsattar.github.io/og-image.png">
 <link rel="preload" href="/assets/fonts/jersey-10.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
-<script src="/assets/theme.js?v=dc62ff85"></script>
-<link rel="stylesheet" href="/assets/site.css?v=8c321509">
+<script src="/assets/theme.js?v=7448f6ad"></script>
+<link rel="stylesheet" href="/assets/site.css?v=46c25636">
 <link rel="stylesheet" href="/assets/motion.css?v=beca394a">
-<link rel="stylesheet" href="/assets/design.css?v=180fb6ba">
+<link rel="stylesheet" href="/assets/design.css?v=016a55fc">
 <!-- recruiter? the terminal answers questions. hacker? there's more than one file in that directory. -->
 </head>
 <body>
@@ -37,7 +37,7 @@
   <div class="wrap">
     <a class="prompt" href="#top">Visal Sattar</a>
     <nav class="nav" aria-label="Sections">
-      <a href="#ids">IDS</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#guard">AI guard</a><a href="#writeups">Writeups</a><a href="#path">Path</a><a href="#contact">Contact</a>
+      <a href="#ids">IDS</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#guard">AI guard</a><a href="#writeups">Writeups</a><a href="#path">Path</a><a href="#education">Education</a><a href="#skills">Skills</a><a href="#contact">Contact</a>
     </nav>
     <div class="tools needs-js">
       <div class="sound"><button type="button" class="icon" id="soundBtn" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 12 12" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 4h2V3h1V2h1V1h1v10H5v-1H4V9H3V8H1z"/><path class="waves" d="M8 4h1v4H8zM10 2h1v8h-1z"/><path class="mute" d="M7 4h1v1H7zM8 5h1v1H8zM9 6h1v1H9zM10 7h1v1h-1zM10 4h1v1h-1zM9 5h1v1H9zM8 6h1v1H8zM7 7h1v1H7z"/></svg></button><label class="vol"><span class="sr-only">Volume</span><input type="range" id="vol" min="0" max="100" step="5"></label></div>
@@ -305,38 +305,46 @@
     </div>
   </section>
 
-  <section class="sec record">
+  <section class="sec" id="education">
     <div class="wrap">
-      <div class="sec-head">
-        <h2>Education, certificates and skills</h2>
+      <div class="sec-head"><h2>Education and certificates</h2></div>
+      <div class="cards">
+      <article class="card wide">
+        <canvas data-scene="edu" aria-hidden="true"></canvas>
+        <div class="card-text">
+          <p class="when">Dec 2022 to Oct 2026</p>
+          <h3>BS Computer Science</h3>
+          <p><b>The University of Agriculture</b>, Peshawar, Pakistan</p>
+          <p>Final-year project: the <a href="#ids">intrusion detection system</a> above.</p>
+          <p><b>Languages:</b> English (B2), Urdu (C1), Pashto (native)</p>
+        </div>
+      </article>
+      <article class="card wide">
+        <canvas data-scene="cert" aria-hidden="true"></canvas>
+        <div class="card-text">
+          <p class="when">Completed May 2026</p>
+          <h3>Google Cybersecurity Professional Certificate</h3>
+          <a class="more" href="https://www.credly.com/go/uoRYycZS" target="_blank" rel="noopener">Verify the certificate ↗</a>
+          <p class="when">In progress, exam planned for early 2027</p>
+          <h3>CompTIA Security+</h3>
+        </div>
+      </article>
       </div>
-      <div class="rec">
-        <div>
-          <div class="scene"><canvas data-scene="edu" aria-hidden="true"></canvas></div>
-          <h3>Education</h3>
-          <ul><li><b>BS Computer Science</b>The University of Agriculture, Peshawar · Dec 2022 to Oct 2026</li><li><b>Languages</b>English (B2), Urdu (C1), Pashto (native)</li></ul>
-        </div>
-        <div>
-          <div class="scene"><a class="pic" href="https://www.credly.com/go/uoRYycZS" target="_blank" rel="noopener"><canvas data-scene="cert" aria-hidden="true"></canvas><span>Verify the Google certificate ↗</span></a></div>
-          <h3>Certificates</h3>
-          <ul>
-            <li><b>Google Cybersecurity Professional Certificate</b>Completed May 2026</li>
-            <li><b>CompTIA Security+</b>In progress, exam planned for early 2027</li>
-          </ul>
-        </div>
-        <div>
-          <div class="scene"><canvas data-scene="tools" aria-hidden="true"></canvas></div>
-          <h3>Skills</h3>
-          <ul class="two">
-            <li><b>Security and networking</b>Network traffic analysis, intrusion detection, packet capture, TCP/IP, Scapy, Npcap, phishing email analysis</li>
-            <li><b>Systems and tools</b>Linux, Windows, PowerShell, Docker, Docker Compose, Git</li>
-            <li><b>Programming</b>Python, SQL, JavaScript</li>
-            <li><b>Machine learning</b>scikit-learn, TensorFlow/Keras, Random Forest, Autoencoder, CNN, YOLOv8, PyTorch</li>
-            <li><b>Backend and web</b>Flask, Redis Streams, Socket.IO, React, HTML, CSS, Bootstrap, database design</li>
-            <li><b>AI tools</b>AI-assisted development with Claude Code, Codex and Gemini</li>
-          </ul>
-        </div>
-      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="skills">
+    <div class="wrap">
+      <div class="sec-head"><h2>Skills</h2></div>
+      <div class="scene"><canvas data-scene="tools" aria-hidden="true"></canvas></div>
+      <ul class="skills">
+        <li><b>Security and networking</b>Network traffic analysis, intrusion detection, packet capture, TCP/IP, Scapy, Npcap, phishing email analysis</li>
+        <li><b>Systems and tools</b>Linux, Windows, PowerShell, Docker, Docker Compose, Git</li>
+        <li><b>Programming</b>Python, SQL, JavaScript</li>
+        <li><b>Machine learning</b>scikit-learn, TensorFlow/Keras, Random Forest, Autoencoder, CNN, YOLOv8, PyTorch</li>
+        <li><b>Backend and web</b>Flask, Redis Streams, Socket.IO, React, HTML, CSS, Bootstrap, database design</li>
+        <li><b>AI tools</b>AI-assisted development with Claude Code, Codex and Gemini</li>
+      </ul>
     </div>
   </section>
 
@@ -352,6 +360,7 @@
           <div class="links">
             <a class="btn ghost" href="https://github.com/visalsattar" target="_blank" rel="noopener">GitHub ↗</a>
             <a class="btn ghost" href="https://linkedin.com/in/visalsattar" target="_blank" rel="noopener">LinkedIn ↗</a>
+            <a class="btn ghost" href="https://x.com/visalsattardev" target="_blank" rel="noopener">X ↗</a>
           </div>
         </div>
         <div class="pics">

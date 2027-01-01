@@ -1,6 +1,6 @@
 """Checks the pages without a browser: python3 tests/check.py
 Every local link and file exists, every ?v= matches its file, every picture has alt text,
-and every screenshot has its true size and a WebP copy."""
+every screenshot has its true size and a WebP copy, and every public page is in sitemap.xml."""
 import hashlib, struct, sys
 from html.parser import HTMLParser
 from pathlib import Path
@@ -53,7 +53,11 @@ class Page(HTMLParser):
             self.webp = None
 
 pages = [p for p in ROOT.rglob("*.html") if "_template" not in p.parts]
+sitemap = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
 for p in pages:
     Page(p)
+    url = "https://visalsattar.github.io/" + p.relative_to(ROOT).as_posix().removesuffix("index.html")
+    if 'name="robots" content="noindex' not in p.read_text(encoding="utf-8") and f"<loc>{url}</loc>" not in sitemap:
+        errors.append(f"{p.relative_to(ROOT)}: not in sitemap.xml")
 print("\n".join(errors) or f"{len(pages)} pages are fine")
 sys.exit(bool(errors))
