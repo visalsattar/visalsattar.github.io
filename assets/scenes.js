@@ -12,7 +12,7 @@ const P = {
   orb: ["#fff3c4", "#f1f3e2"], orb2: ["#ffe08a", "#c9d0d2"], cloud: ["#ffffff", "#34456f"], star: ["#a3cde6", "#dfe7ff"],
   far: ["#9dbccb", "#1b2949"], near: ["#7499ac", "#121c36"], nearS: ["#668a9e", "#0e162c"], glass: ["#8fb0c0", "#1f2d50"], glassN: ["#a9c6d2", "#18233f"],
   lit: ["#f3efc9", "#ffd98a"],
-  wall: ["#cddcd3", "#33465a"], wallS: ["#c0d2c8", "#2d3f52"], trim: ["#f4f3ea", "#5b6f80"], trimS: ["#dcdfd3", "#475a6b"],
+  wall: ["#cddcd3", "#1c2422"], wallS: ["#c0d2c8", "#181f1d"], trim: ["#f4f3ea", "#5b6f80"], trimS: ["#dcdfd3", "#475a6b"],
   floor: ["#c79a6b", "#584a4f"], floorS: ["#b98a5c", "#4d4147"], floorL: ["#d4aa7c", "#62535a"],
   rug: ["#4f8c78", "#2c5653"], rugL: ["#6ba48f", "#386661"], rugD: ["#417864", "#244846"],
   wood: ["#9a6a45", "#5d4543"], woodL: ["#b5835a", "#74564f"], woodD: ["#7a5136", "#453437"],
@@ -25,7 +25,7 @@ const P = {
   sea1: ["#9fd3d8", "#1d3f57"], sea2: ["#7fbfcb", "#193750"], sea3: ["#63a9bb", "#152f47"], sea4: ["#4c93a9", "#12283d"], sand: ["#dcc596", "#5a5a58"], sandS: ["#c9b080", "#4b4c4d"],
 };
 // the small scenes have no lamp, so their nights are a little brighter
-const BRIGHT = { metal: "#4f5f6b", metalL: "#7a8c9d", paper: "#c3ccd0", red: "#e0705f", yellow: "#d6b058", blue: "#5a88bb", leaf: "#3a7a60", leafL: "#549272" };
+const BRIGHT = { dark: "#3b4a50", hair: "#332c33", hairL: "#4a4048", metal: "#4f5f6b", metalL: "#7a8c9d", paper: "#c3ccd0", red: "#e0705f", yellow: "#d6b058", blue: "#5a88bb", leaf: "#3a7a60", leafL: "#549272" };
 const SCREEN = { bg: "#10212b", line: "#1c3947", bar: "#5cc3a0", bar2: "#3b8f7b", bad: "#f0705c", text: "#a9d9cb" };   // a screen looks the same by day and by night
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const pairs = Object.entries(P).map(([k, v]) => [k, hex(v[0]), hex(v[1])]);
@@ -228,7 +228,7 @@ const ART = {
     const y = F - 5; r(c - 10, F - 4, 20, 7, "wood"); r(c - 12, F + 2, 24, 2, "woodD");
     for (let a = 0; a <= 24; a++) { const q = Math.PI * a / 24; for (const R of [19, 18, 17]) r(c - Math.cos(q) * R, y - Math.sin(q) * R, 1.4, 1.4, a > 17 ? "red" : a > 11 ? "yellow" : "leaf"); }
     s.v += ((s.hit ? .9 : s.on ? .3 : .06) - s.v) * (reduce.matches ? 1 : .3); const q = Math.PI * (s.v + (s.hit && !reduce.matches ? Math.sin(t * 14) * .015 : 0));
-    for (let k = 0; k < 15; k++) r(c - Math.cos(q) * k, y - Math.sin(q) * k, 1.4, 1.4, "ink"); r(c - 2, y - 2, 4, 4, "metal");
+    for (let k = 0; k < 15; k++) r(c - Math.cos(q) * k, y - Math.sin(q) * k, 1.4, 1.4, "dark"); r(c - 2, y - 2, 4, 4, "metal");
   } },
   // the dashboard, with the cat on duty
   dash: { min: [56, 40], bg: indoor, fg(t, s) {
@@ -335,7 +335,7 @@ const ART = {
   edu: { min: [84, 54], bg() {
     indoor(); r(c - 36, F - 40, 36, 27, "woodD"); r(c - 34, F - 38, 32, 23, "paper"); r(c - 26, F - 34, 16, 1, "metal"); for (const y of [30, 27]) r(c - 29, F - y, 22, 1, "paperS"); r(c - 21, F - 23, 6, 6, "red"); r(c - 20, F - 22, 4, 4, "yellow");
     table(c + 5, 34, 12); r(c + 9, F - 12, 26, 4, "blue"); r(c + 11, F - 16, 23, 4, "red"); for (const y of [11, 15]) r(c + 12, F - y, 20, 1, "paper");
-    r(c + 14, F - 21, 17, 5, "dark"); r(c + 9, F - 24, 27, 3, "ink"); r(c + 15, F - 26, 15, 2, "ink"); r(c + 22, F - 25, 2, 1, "yellow");
+    r(c + 14, F - 21, 17, 5, "dark"); r(c + 9, F - 24, 27, 3, "dark"); r(c + 15, F - 26, 15, 2, "dark"); r(c + 22, F - 25, 2, 1, "yellow");
   }, fg(t) { const q = Math.round(Math.sin(t * 1.6)); r(c + 34, F - 23, 1, 4, "yellow"); r(c + 34 + q, F - 19, 1, 3, "yellow"); r(c + 33 + q, F - 16, 3, 2, "yellow"); } },
   // the certificate I have, and the book for the exam that is still ahead
   cert: { min: [84, 43], bg() {
