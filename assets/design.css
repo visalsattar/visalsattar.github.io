@@ -2,7 +2,7 @@
 
 /* 1. wallpaper only behind the intro, the writeups and the contact part; the rest is plain wall */
 #projects,#experience,#path,#education,#skills,#guard{background:var(--bg)}
-#experience,#education{--bg:var(--stripe)}   /* every other room gets its own wall, so the sections read as separate places */
+#ids,#experience,#education{--bg:var(--stripe)}   /* every other room gets its own wall, so the sections read as separate places */
 .sec{border-top:0;padding-block:104px}
 .sec-head h2{font-size:clamp(46px,5.4vw,76px)}
 .ico{width:48px;height:48px;margin-right:16px;fill:var(--accent);shape-rendering:crispEdges;vertical-align:-3px}
@@ -19,10 +19,9 @@
 }
 .hero h1{font-size:clamp(64px,7.6vw,116px)}
 
-/* 3. the control room: dark by day too */
-#ids{--bg:#121a2b;--card:#1b2539;--ink:#eef3f1;--soft:#b3c0c7;--line:#34435e;--accent:#8ad0b2;--on:#10201b;--tint:#1f2d42;--hot:#0a0f1b;--alert:#f59a8c;--warn:#e6c274;
-  color-scheme:dark;color:var(--ink);background:var(--bg);padding-block:120px}
-[data-theme=dark] #ids{--bg:#0d1220;--card:#172033}
+/* 3. the control room: a deeper night than the rest of the page */
+#ids{color:var(--ink);background:var(--bg);padding-block:120px}
+[data-theme=dark] #ids{--bg:#0d1220;--card:#172033;--ink:#eef3f1;--soft:#b3c0c7;--line:#34435e;--tint:#1f2d42;--hot:#0a0f1b}
 #ids .ids-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;margin-bottom:56px}
 .bench{display:flex;flex-direction:column;gap:12px;min-width:0}
 .bench .scen{flex-wrap:nowrap}.bench .scen button{flex:1}
