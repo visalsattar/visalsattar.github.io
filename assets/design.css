@@ -19,11 +19,9 @@
 }
 .hero h1{font-size:clamp(64px,7.6vw,116px)}
 
-/* 3. the control room: black by day, dark grey on the black page at night. A label at the side takes its colours while it is in front of it */
+/* 3. the control room: dark grey by day and at night. A label at the side takes its colours while it is in front of it */
 @media screen{   /* on paper it keeps the plain print colours */
-#ids,.rail [data-on=ids]{--bg:#000;--card:#202725;--ink:#eef3f1;--soft:#b3c0c7;--line:#3d4946;--accent:#8ad0b2;--on:#10201b;--tint:#29322f;--hot:#2d3734;--alert:#f59a8c;--warn:#e6c274;color-scheme:dark}
-[data-theme=dark] :is(#ids,.rail [data-on=ids]){--bg:#171c1b}
-@media(prefers-color-scheme:dark){:root:not([data-theme]) #ids{--bg:#171c1b}}
+#ids,.rail [data-on=ids]{--bg:#171c1b;--card:#202725;--ink:#eef3f1;--soft:#b3c0c7;--line:#3d4946;--accent:#8ad0b2;--on:#10201b;--tint:#29322f;--hot:#2d3734;--alert:#f59a8c;--warn:#e6c274;color-scheme:dark}
 }
 #ids{color:var(--ink);background:var(--bg);padding-block:120px}
 #ids .ids-top{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;margin-bottom:56px}
