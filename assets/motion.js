@@ -25,27 +25,7 @@ SOFTWARE.
 
 // Small movements. None run when the device asks for less motion.
 {
-const calm = matchMedia("(prefers-reduced-motion:reduce)"), mouse = matchMedia("(hover:hover) and (pointer:fine)"), D = document;
-
-/* light on the cards, and buttons that lean to the mouse by at most 6 pixels */
-let pull = null;
-const letGo = () => { if (pull) pull.style.translate = ""; pull = null; };
-D.addEventListener("pointermove", e => {
-  if (e.pointerType !== "mouse" || calm.matches || !mouse.matches) return;
-  const t = e.target.closest?.(".btn");
-  if (pull !== t) letGo();
-  if (t) {
-    const b = t.getBoundingClientRect(), q = v => Math.max(-6, Math.min(6, v * .14));
-    pull = t; t.style.translate = `${q(e.clientX - b.left - b.width / 2)}px ${q(e.clientY - b.top - b.height / 2)}px`;
-  }
-  const c = e.target.closest?.(".card");
-  if (c) {   // steps of 8 pixels, to match the pixel art
-    const b = c.getBoundingClientRect();
-    c.style.setProperty("--mx", Math.round((e.clientX - b.left) / 8) * 8 + "px");
-    c.style.setProperty("--my", Math.round((e.clientY - b.top) / 8) * 8 + "px");
-  }
-}, { passive: true });
-D.documentElement.addEventListener("pointerleave", letGo);
+const calm = matchMedia("(prefers-reduced-motion:reduce)"), D = document;
 
 /* the menu line slides from the old section to the new one */
 for (const n of D.querySelectorAll(".nav")) {

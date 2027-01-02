@@ -75,11 +75,8 @@
 .contact .links{gap:10px}.contact .links .btn{padding-inline:12px}   /* three in one row, on phones too */
 
 /* 8. fewer effects at once: what you point at darkens and the rest dims, and that is all */
-@supports(animation-timeline:view()){@media screen and (prefers-reduced-motion:no-preference){.card{animation:none}}}
-.card::after{content:none!important}
-.card.card:hover{transform:none;box-shadow:none}
+.card{position:relative}   /* the edge of a card you point at lies over the card before it */
 #experience .hot.hot,#education .hot.hot,#projects .hot.hot,#writeups .hot.hot{background-color:var(--hot);box-shadow:0 0 0 14px var(--hot);border-color:transparent;overflow:visible}
-.btn{translate:none!important}
 .btn,.small,.scen button,.chips button{transition-timing-function:cubic-bezier(.23,1,.32,1)}
 
 @media(max-width:1000px){#ids .ids-top{grid-template-columns:minmax(0,1fr)}#ids .node canvas,#ids .det canvas{height:112px}}

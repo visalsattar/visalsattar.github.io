@@ -26,9 +26,9 @@
 <link rel="preload" href="/assets/fonts/jersey-10.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/assets/theme.js?v=7448f6ad"></script>
-<link rel="stylesheet" href="/assets/site.css?v=9886440e">
-<link rel="stylesheet" href="/assets/motion.css?v=beca394a">
-<link rel="stylesheet" href="/assets/design.css?v=5708d578">
+<link rel="stylesheet" href="/assets/site.css?v=2ced71ca">
+<link rel="stylesheet" href="/assets/motion.css?v=a54e8005">
+<link rel="stylesheet" href="/assets/design.css?v=fe17171f">
 <!-- recruiter? the terminal answers questions. hacker? there's more than one file in that directory. -->
 </head>
 <body>
@@ -340,7 +340,7 @@
       <div class="scene"><canvas data-scene="tools" aria-hidden="true"></canvas></div>
       <ul class="skills">
         <li><b>Security and networking</b>Network traffic analysis, intrusion detection, packet capture, TCP/IP, Scapy, Npcap, phishing email analysis</li>
-        <li><b>Systems and tools</b>Linux, Windows, PowerShell, Docker, Docker Compose, Git</li>
+        <li><b>Systems and tools</b>Linux, Windows, PowerShell, Wireshark, Docker, Docker Compose, Git</li>
         <li><b>Programming</b>Python, SQL, JavaScript</li>
         <li><b>Machine learning</b>scikit-learn, TensorFlow/Keras, Random Forest, Autoencoder, CNN, YOLOv8, PyTorch</li>
         <li><b>Backend and web</b>Flask, Redis Streams, Socket.IO, React, HTML, CSS, Bootstrap, database design</li>
@@ -373,18 +373,18 @@
   </section>
 </main>
 
-<section class="brief" id="brief" aria-label="Short summary for recruiters" hidden>
+<div class="brief" id="brief" hidden>
   <header class="top b-top">
     <div class="wrap">
       <a class="prompt" href="#brief">Visal Sattar</a>
       <nav class="nav" aria-label="Recruiter view sections">
-        <a href="#b-proj">Projects</a><a href="#b-exp">Experience</a><a href="#b-edu">Education</a><a href="#b-cert">Certifications</a><a href="#b-skills">Skills</a><a href="#b-lang">Languages</a>
+        <a href="#b-proj">Projects</a><a href="#b-write">Writeups</a><a href="#b-exp">Experience</a><a href="#b-edu">Education</a><a href="#b-cert">Certifications</a><a href="#b-skills">Skills</a><a href="#b-lang">Languages</a>
       </nav>
       <div class="tools"><button type="button" class="b-full">← Full site</button><button type="button" class="icon theme"><svg class="sun" viewBox="0 0 12 12" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 3h4v1h1v4H8v1H4V8H3V4h1zM5 0h2v2H5zM5 10h2v2H5zM0 5h2v2H0zM10 5h2v2h-2zM1 1h2v1H1zM1 2h1v1H1zM9 1h2v1H9zM10 2h1v1h-1zM1 10h2v1H1zM1 9h1v1H1zM9 10h2v1H9zM10 9h1v1h-1z"/></svg><svg class="moon" viewBox="0 0 12 12" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 1h3v1H6v1H5v3h1v1h1v1h3V7h1v2h-1v1H9v1H4v-1H3V9H2V8H1V4h1V3h1V2h1z"/></svg></button></div>
     </div>
     <span class="b-filter" hidden><span class="b-filter-text"></span><button type="button" class="b-clear" aria-label="Clear the skill filter">✕</button></span>
   </header>
-  <div class="wrap">
+  <main class="wrap" id="b-main">
     <header class="b-head">
       <div>
       <h1>Visal Sattar</h1>
@@ -392,8 +392,8 @@
       <p class="b-meta">Peshawar, Pakistan · Open to entry-level security and IT roles: on-site in Pakistan, remote, or relocating abroad</p>
       </div>
       <canvas data-scene="me" aria-hidden="true"></canvas>
-      <p class="b-links"><a class="btn" href="/assets/Visal_Sattar_CV.pdf" download>Download CV ↓</a><a class="btn ghost" href="mailto:visalsattar.dev@gmail.com">Email</a><button type="button" class="btn ghost" id="bCopy">Copy email</button><button type="button" class="btn ghost" id="bPrint">Save as PDF</button><a class="btn ghost" href="https://github.com/visalsattar" target="_blank" rel="noopener">GitHub ↗</a><a class="btn ghost" href="https://linkedin.com/in/visalsattar" target="_blank" rel="noopener">LinkedIn ↗</a><a class="btn ghost" href="https://x.com/visalsattardev" target="_blank" rel="noopener">X ↗</a></p>
-      <p class="b-mail">visalsattar.dev@gmail.com</p>
+      <p class="b-links"><a class="btn" href="/assets/Visal_Sattar_CV.pdf" download>Download CV ↓</a><a class="btn ghost" href="mailto:visalsattar.dev@gmail.com">Email</a><button type="button" class="btn ghost" id="bCopy">Copy email</button><a class="btn ghost" href="https://github.com/visalsattar" target="_blank" rel="noopener">GitHub ↗</a><a class="btn ghost" href="https://linkedin.com/in/visalsattar" target="_blank" rel="noopener">LinkedIn ↗</a><a class="btn ghost" href="https://x.com/visalsattardev" target="_blank" rel="noopener">X ↗</a></p>
+      <p class="b-mail">visalsattar.dev@gmail.com · github.com/visalsattar · linkedin.com/in/visalsattar</p>
     </header>
 
     <ul class="b-stats" aria-label="Key results, measured on my intrusion detection system">
@@ -440,6 +440,22 @@
         </div>
     </section>
 
+    <section class="b-sec" aria-labelledby="b-write">
+      <h2 id="b-write"><svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 0h8v1h-8zM1 1h1v1h-1zM8 1h2v1h-2zM1 2h1v1h-1zM8 2h3v1h-3zM1 3h1v1h-1zM10 3h1v1h-1zM1 4h1v1h-1zM3 4h6v1h-6zM10 4h1v1h-1zM1 5h1v1h-1zM10 5h1v1h-1zM1 6h1v1h-1zM3 6h6v1h-6zM10 6h1v1h-1zM1 7h1v1h-1zM10 7h1v1h-1zM1 8h1v1h-1zM3 8h4v1h-4zM10 8h1v1h-1zM1 9h1v1h-1zM10 9h1v1h-1zM1 10h10v1h-10z"/></svg>Writeups</h2>
+        <div class="b-entry" data-skills="wireshark,network traffic analysis,packet capture,tcp/ip" data-name="DDoS writeup">
+          <div class="b-row"><h3>Finding the DDoS</h3><span class="b-date">Dec 2026</span></div>
+          <p class="b-where">Traffic analysis in Wireshark, on CIC's public Friday capture</p>
+          <ul><li>Isolated 95,683 attack connections to one web server, about 81 every second, after two filters that weren't good enough.</li></ul>
+          <p class="b-code"><a href="/writeups/cic-friday-ddos-wireshark/">Read this writeup →</a></p>
+        </div>
+        <div class="b-entry" data-skills="wireshark,network traffic analysis,packet capture,tcp/ip" data-name="Botnet writeup">
+          <div class="b-row"><h3>Finding botnet beaconing</h3><span class="b-date">Jan 2027</span></div>
+          <p class="b-where">Traffic analysis in Wireshark, on CIC's public Friday capture</p>
+          <ul><li>Found a Windows machine calling the same outside server every 101 seconds, and explained why my first guess about the timing was wrong.</li></ul>
+          <p class="b-code"><a href="/writeups/cic-friday-botnet-beaconing-wireshark/">Read this writeup →</a></p>
+        </div>
+    </section>
+
     <section class="b-sec" aria-labelledby="b-exp">
       <h2 id="b-exp"><svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 0h4v1h-4zM4 1h1v1h-1zM7 1h1v1h-1zM0 2h12v1h-12zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM11 4h1v1h-1zM0 5h5v1h-5zM7 5h5v1h-5zM0 6h1v1h-1zM4 6h4v1h-4zM11 6h1v1h-1zM0 7h1v1h-1zM5 7h2v1h-2zM11 7h1v1h-1zM0 8h1v1h-1zM11 8h1v1h-1zM0 9h12v1h-12z"/></svg>Experience</h2>
         <div class="b-entry" data-skills="javascript,sql,html/css,bootstrap" data-name="Web development internship">
@@ -474,7 +490,7 @@
       <p class="b-hint">Tap a skill to highlight where I used it.</p>
       <dl class="b-skills">
         <div><dt>Security &amp; networking</dt><dd><button type="button" class="b-skill" data-skill="network traffic analysis" aria-pressed="false">Network traffic analysis</button><button type="button" class="b-skill" data-skill="intrusion detection" aria-pressed="false">intrusion detection</button><button type="button" class="b-skill" data-skill="packet capture" aria-pressed="false">packet capture</button><button type="button" class="b-skill" data-skill="tcp/ip" aria-pressed="false">TCP/IP</button><button type="button" class="b-skill" data-skill="scapy" aria-pressed="false">Scapy</button><button type="button" class="b-skill" data-skill="npcap" aria-pressed="false">Npcap</button><button type="button" class="b-skill" data-skill="geoip and abuseipdb enrichment" aria-pressed="false">GeoIP and AbuseIPDB enrichment</button><button type="button" class="b-skill" data-skill="phishing email analysis" aria-pressed="false">phishing email analysis</button></dd></div>
-        <div><dt>Systems &amp; tools</dt><dd><button type="button" class="b-skill" data-skill="linux" aria-pressed="false">Linux</button><button type="button" class="b-skill" data-skill="windows" aria-pressed="false">Windows</button><button type="button" class="b-skill" data-skill="powershell" aria-pressed="false">PowerShell</button><button type="button" class="b-skill" data-skill="docker" aria-pressed="false">Docker</button><button type="button" class="b-skill" data-skill="docker compose" aria-pressed="false">Docker Compose</button><button type="button" class="b-skill" data-skill="git/github" aria-pressed="false">Git/GitHub</button></dd></div>
+        <div><dt>Systems &amp; tools</dt><dd><button type="button" class="b-skill" data-skill="linux" aria-pressed="false">Linux</button><button type="button" class="b-skill" data-skill="windows" aria-pressed="false">Windows</button><button type="button" class="b-skill" data-skill="powershell" aria-pressed="false">PowerShell</button><button type="button" class="b-skill" data-skill="wireshark" aria-pressed="false">Wireshark</button><button type="button" class="b-skill" data-skill="docker" aria-pressed="false">Docker</button><button type="button" class="b-skill" data-skill="docker compose" aria-pressed="false">Docker Compose</button><button type="button" class="b-skill" data-skill="git/github" aria-pressed="false">Git/GitHub</button></dd></div>
         <div><dt>Programming</dt><dd><button type="button" class="b-skill" data-skill="python" aria-pressed="false">Python</button><button type="button" class="b-skill" data-skill="sql" aria-pressed="false">SQL</button><button type="button" class="b-skill" data-skill="javascript" aria-pressed="false">JavaScript</button></dd></div>
         <div><dt>Machine learning</dt><dd><button type="button" class="b-skill" data-skill="scikit-learn" aria-pressed="false">scikit-learn</button><button type="button" class="b-skill" data-skill="tensorflow/keras" aria-pressed="false">TensorFlow/Keras</button><button type="button" class="b-skill" data-skill="random forest" aria-pressed="false">Random Forest</button><button type="button" class="b-skill" data-skill="autoencoder" aria-pressed="false">Autoencoder</button><button type="button" class="b-skill" data-skill="yolov8" aria-pressed="false">YOLOv8</button><button type="button" class="b-skill" data-skill="pytorch" aria-pressed="false">PyTorch</button></dd></div>
         <div><dt>Backend &amp; web</dt><dd><button type="button" class="b-skill" data-skill="flask" aria-pressed="false">Flask</button><button type="button" class="b-skill" data-skill="redis streams" aria-pressed="false">Redis Streams</button><button type="button" class="b-skill" data-skill="socket.io" aria-pressed="false">Socket.IO</button><button type="button" class="b-skill" data-skill="react" aria-pressed="false">React</button><button type="button" class="b-skill" data-skill="html/css" aria-pressed="false">HTML/CSS</button><button type="button" class="b-skill" data-skill="bootstrap" aria-pressed="false">Bootstrap</button></dd></div>
@@ -488,8 +504,8 @@
     </section>
 
     <p class="b-back"><button type="button" class="btn ghost" id="gameBtn">← Back to the full site</button></p>
-  </div>
-</section>
+  </main>
+</div>
 
 <dialog id="badges" aria-labelledby="badgesH">
   <div class="bd-head"><h2 id="badgesH">Badges</h2><button type="button" class="small" id="badgesX">Close</button></div>
@@ -497,14 +513,14 @@
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<footer class="foot"><div class="wrap">© 2026 Visal Sattar · built and broken in Peshawar</div></footer>
+<footer class="foot"><div class="wrap">© 2027 Visal Sattar · built and broken in Peshawar</div></footer>
 
 <script src="/step.js"></script>
-<script src="/assets/plan.js?v=87a39ea4"></script>
-<script src="/assets/site.js?v=38daec7f"></script>
-<script src="/assets/game.js?v=6f613e01"></script>
+<script src="/assets/plan.js?v=3e849b41"></script>
+<script src="/assets/site.js?v=4310ae8a"></script>
+<script src="/assets/game.js?v=d3d297e0"></script>
 <script src="/assets/season.js?v=a7ef4927"></script>
-<script src="/assets/scenes.js?v=9ed38799"></script>
-<script src="/assets/motion.js?v=62db896b"></script>
+<script src="/assets/scenes.js?v=fbbd5a0c"></script>
+<script src="/assets/motion.js?v=e1dd7e51"></script>
 </body>
 </html>
