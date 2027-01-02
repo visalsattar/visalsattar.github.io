@@ -7,11 +7,11 @@
 @font-face{font-family:"JetBrains Mono";font-weight:400 700;font-display:swap;src:url(fonts/jetbrains-mono-latin.woff2) format("woff2")}
 :root{
   color-scheme:light;
-  --bg:#fcf4e6;--paper:url(media/wallpaper-day.svg);--sill:url(media/sill-day.svg);--card:#fffdf8;--ink:#1c2b2b;--soft:#4b5753;--line:#dccfb6;--stripe:#f7ebd6;--accent:#23694f;--on:#fff;--tint:#ebeeda;--hot:#dfe7cf;
+  --bg:#fcf4e6;--paper:url(media/wallpaper-day.svg);--sill:url(media/sill-day.svg);--card:#fffdf8;--ink:#1c2b2b;--soft:#4b5753;--line:#dccfb6;--stripe:#f7ebd6;--accent:#23694f;--on:#fff;--tint:#ebeeda;--hot:#dfe7cf;--later:#cdd3cf;
   --alert:#a93426;--warn:#7a5607;
   --head:"Jersey 10","Arial Narrow",system-ui,sans-serif;--body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
 }
-[data-theme=dark]{color-scheme:dark;--bg:#000;--paper:url(media/wallpaper-night.svg);--sill:url(media/sill-night.svg);--card:#101514;--ink:#e9eff0;--soft:#acbac2;--line:#35413e;--stripe:#0b0f0e;--accent:#8ad0b2;--on:#10201b;--tint:#1d2624;--hot:#1a2220;--alert:#f59a8c;--warn:#e6c274}
+[data-theme=dark]{color-scheme:dark;--later:#414c49;--bg:#000;--paper:url(media/wallpaper-night.svg);--sill:url(media/sill-night.svg);--card:#101514;--ink:#e9eff0;--soft:#acbac2;--line:#35413e;--stripe:#0b0f0e;--accent:#8ad0b2;--on:#10201b;--tint:#1d2624;--hot:#1a2220;--alert:#f59a8c;--warn:#e6c274}
 /* other wallpapers: theme.js picks one each time a page opens */
 [data-paper=garden]{--paper:url(media/wallpaper-garden-day.svg)}[data-theme=dark][data-paper=garden]{--paper:url(media/wallpaper-garden-night.svg)}
 [data-paper=sky]{--paper:url(media/wallpaper-sky-day.svg)}[data-theme=dark][data-paper=sky]{--paper:url(media/wallpaper-sky-night.svg)}
@@ -189,12 +189,15 @@ canvas[data-scene]{cursor:pointer;-webkit-tap-highlight-color:transparent}   /* 
 .pic:focus-visible{outline-offset:-6px}
 .pics{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
 #path canvas{height:420px}
-.path{position:relative;list-style:none;margin:28px 0 0;padding:26px 0 0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.path{position:relative;list-style:none;margin:28px 0 0;padding:26px 0 0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 /* the road: a line that fills up when the map comes into view */
 .path::before,.path::after{content:"";position:absolute;left:0;top:4px;height:6px;width:100%;background:repeating-linear-gradient(90deg,var(--line) 0 12px,transparent 12px 18px)}
 .path::after{background:repeating-linear-gradient(90deg,var(--accent) 0 12px,transparent 12px 18px);width:var(--done,0);transition:width var(--walk,0s) .4s linear}.path.wait::after{width:0;transition:none}
-.path li{padding-right:20px;font-size:15px;line-height:1.5;color:var(--soft)}.path li b{display:block;font:400 26px/1.05 var(--head);color:var(--ink);margin-bottom:4px}
-.path li{counter-increment:step}.path li::before{content:"Step " counter(step);display:block;font-weight:600;font-size:14px}.path .goal::before{content:"Goal"}.path .done::before{content:"Done";color:var(--accent)}.path .now::before{content:"Step " counter(step) ": I am here";color:var(--accent)}.path .now~li b{color:var(--soft)}
+/* done is green, the step I am on is yellow, the ones to come are grey. Pointed at, a step fills with its own colour */
+.path li{--state:var(--line);--fore:var(--ink);display:flex;flex-direction:column;gap:6px;padding:14px 12px;background:var(--card);border:2px solid var(--state);border-radius:8px;font-size:15px;line-height:1.5;color:var(--soft)}.path .done{--state:var(--accent);--fore:var(--on)}.path .now{--state:#ecc158;--fore:#241b04}.path .now~li{--state:var(--later)}
+.path li b{display:block;font:400 26px/1.05 var(--head);color:var(--ink);margin-bottom:4px}
+.path li{counter-increment:step}.path li::before{content:"Step " counter(step);display:block;font-weight:600;font-size:14px}.path .goal::before{content:"Goal"}.path .now::before{content:"Step " counter(step) ": I'm here"}.path .goal.now::before{content:"Goal: I'm here"}
+.path :is(.done,.now,.now~li)::after{content:"Not started";align-self:flex-start;margin-top:auto;padding:2px 10px;border-radius:4px;background:var(--state);color:var(--fore);font-weight:600;font-size:14px}.path .done::after{content:"Done"}.path .now::after{content:"Ongoing"}.path-note{margin:16px 0 0;color:var(--soft)}
 .contact{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:48px}.contact canvas{height:270px}.contact p{margin:0 0 24px;color:var(--soft)}
 .email{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-bottom:18px;font-weight:600}.email a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
 .short{min-height:calc(100svh - 152px)}   /* 404: keeps the footer at the bottom of the window */
@@ -296,13 +299,14 @@ canvas[data-scene]{cursor:pointer;-webkit-tap-highlight-color:transparent}   /* 
 .hot.hot{background-color:var(--hot)}
 .hot:is(.card,.node,.scene,.plan>li,.bits li,#badgeList li){border-color:var(--accent)}
 .hot:is(.fact,.b-stats li,.cols>*){box-shadow:0 0 0 10px var(--hot)}
-.path .hot{box-shadow:-10px 0 0 var(--hot),inset -10px 0 0 var(--bg)}   /* the steps touch, so stop before the next one */
+@media screen{.path .hot.hot{background:var(--state)}.path .hot,.path .hot b{color:var(--fore)}}
 .hot:is(.status dl>div,.b-entry,.b-skills>div,.skills li,.next li){box-shadow:-10px 0 0 var(--hot),10px 0 0 var(--hot)}
 .hot :is(h3,ul){background:none;box-shadow:none}
 :has(>.hot):not(.pipe)>:not(.hot,h2,p),.pipe:has(.hot) .node:not(.hot){filter:opacity(.88)}
 :has(>.hot)>:not(.hot) canvas,.pipe:has(.hot) .node:not(.hot) canvas{opacity:.45}
 
 @media(max-width:1000px){
+  .path li b{font-size:24px}
   .hero{min-height:680px}.doors{gap:18px}.doors .btn{padding:0 14px}
   html{scroll-padding-top:120px}
   /* the header takes two rows, and the links scroll sideways */
@@ -318,7 +322,7 @@ canvas[data-scene]{cursor:pointer;-webkit-tap-highlight-color:transparent}   /* 
   .deck .wrap,.ids-foot,.guard,.contact{grid-template-columns:minmax(0,1fr)}
   .contact{gap:32px}
   .vault{border-right:0;border-bottom:2px solid var(--line)}.vault canvas{flex:none;height:250px}
-  .path{grid-template-columns:minmax(0,1fr);gap:20px}#path canvas{height:260px}.path{padding:0}.path::before,.path::after{display:none}
+  .path{grid-template-columns:minmax(0,1fr);gap:12px}#path canvas{height:260px}.path{padding:0}.path::before,.path::after{display:none}
 }
 @media(max-width:640px){
   .wrap{padding-inline:20px}.toc{margin-inline:-20px;padding-inline:9px}.words{padding-inline:20px}.sec{padding-block:60px}

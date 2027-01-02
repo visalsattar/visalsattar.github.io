@@ -1,7 +1,8 @@
 const $ = s => document.querySelector(s);
 // game.js listens for this to hand out badges
 const found = id => dispatchEvent(new CustomEvent("found", { detail: id }));
-let step = PLAN.known()?.step || Math.min(7, Math.max(1, Math.round(typeof STEP === "undefined" ? 1 : STEP) || 1)); const steps = [...document.querySelectorAll(".path li")];   // STEP comes from /step.js, PLAN from plan.js
+const START = { step: Math.min(7, Math.max(1, Math.round(typeof STEP === "undefined" ? 1 : STEP) || 1)), part: 0 };
+let { step, part, own } = PLAN.now() ?? START; const steps = [...document.querySelectorAll(".path li")];   // STEP comes from /step.js, PLAN from plan.js
 const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- terminal ---------- */
@@ -13,7 +14,7 @@ const CMDS = {
   whoami: () => ["Visal Sattar. CS graduate (BS, 2026), Peshawar.","I build network security tools and test where they break.","Looking for an entry-level security role.","Working toward offensive security and AI red teaming."],
   projects: () => [["h","[1] AI-based intrusion detection"],"    live capture, Random Forest + Autoencoder, 99.50% F1 (DDoS)",["h","[2] Zehn Academy"],"    free learning site, 130+ courses",["h","[3] Underwater trash detection"],"    YOLOv8s segmentation, 0.712 box mAP@50",["h","[4] Small projects"],"    phishing triage, Caesar cipher cracker, password checker","scroll down to run the IDS demo."],
   certs: () => ["Google Cybersecurity Professional Certificate  [done, May 2026]","CompTIA Security+                             [in progress, early 2027]"],
-  path: () => steps.map((li, i) => li.querySelector("b").textContent + (i < step - 1 ? "  [done]" : i === step - 1 ? "  [now]" : "")),
+  path: () => steps.map((li, i) => li.querySelector("b").textContent + (i < step - 1 ? "  [done]" : i === step - 1 ? "  [ongoing]" : "")),
   contact: () => ["email     visalsattar.dev@gmail.com","github    github.com/visalsattar","linkedin  linkedin.com/in/visalsattar","x         x.com/visalsattardev"],
   ls: a => a === "-a" || a === "-la" ? ["about.txt  projects/  writeups/  .flag.b64"] : ["about.txt  projects/  writeups/"],
   cat: a => a === ".flag.b64" ? (found("flag"), [FLAG_B64, ["h","decode it, then send it to me."]])
@@ -107,13 +108,17 @@ $("#copyMail").addEventListener("click", async e => {
 
 /* ---------- quest map: the line fills when the map first comes into view ---------- */
 {
-  const p = $(".path"); p.classList.add("wait");
+  const p = $(".path"), note = Object.assign(document.createElement("p"), { className: "path-note", textContent: "Only this browser shows your newest ticks. Press “Save for everyone” under the plan to show them to visitors." }); p.classList.add("wait"); p.after(note);
+  let at = 0;
   const mark = () => {
     steps.forEach((li, i) => { li.classList.toggle("done", i < step - 1); li.classList.toggle("now", i === step - 1); i === step - 1 ? li.setAttribute("aria-current", "step") : li.removeAttribute("aria-current"); });
-    p.style.setProperty("--done", Math.min(100, (step - .5) / 6 * 100) + "%"); p.style.setProperty("--walk", 1 + step * 1.5 + "s");
+    const to = step + part; p.style.setProperty("--done", Math.min(100, (to - .5) / 6 * 100) + "%"); p.style.setProperty("--walk", 1 + Math.abs(to - at) * 1.5 + "s"); at = to; note.hidden = !own;
   };
   mark();
-  PLAN.load(600000).then(q => { if (!q || q.step === step) return; step = q.step; mark(); dispatchEvent(new Event("quest")); }).catch(() => {});   // without GitHub the map shows the last step it knows
+  const look = q => { const n = PLAN.now(q) ?? START, was = step + part; ({ step, part, own } = n); mark(); if (step + part !== was) dispatchEvent(new Event("quest")); };
+  PLAN.load(600000).then(q => look(q ?? undefined)).catch(() => {});   // without GitHub the map shows the last step it knows
+  addEventListener("storage", e => { if (e.key === PLAN.MINE || e.key === "plan") look(); });   // a tick in another tab
+  addEventListener("pageshow", e => { if (e.persisted) look(); });   // back from the window page
   const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); p.classList.remove("wait"); } }, { threshold: .3 }); io.observe(p);
 }
 

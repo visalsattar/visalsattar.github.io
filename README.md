@@ -184,6 +184,7 @@ writeups/_template/      starting point for a new writeup
 404.html                 shown for an address that does not exist
 robots.txt, sitemap.xml  help search engines find the public pages
 tests/check.py           checks links, ?v= numbers, pictures and the sitemap; runs on every pull request
+tests/plan.mjs           checks the rule that moves the quest map
 favicon.svg, favicon.ico, og-image.png
 ```
 
@@ -206,7 +207,7 @@ favicon.svg, favicon.ico, og-image.png
 <summary><b>Moving the quest map on</b></summary>
 <br>
 
-The plan is ticked on the window page. "Save for everyone" there opens a prefilled GitHub issue with the label `plan`; the site reads the newest one, and only from the owner of this repository. It holds a step number and ticks, no text. Without a saved plan, the number in `step.js` counts. The walk, the flags, the labels under the map and the terminal's `path` command all follow it.
+The plan is ticked on the window page. "Save for everyone" there opens a prefilled GitHub issue with the label `plan`; the site reads the newest one, and only from the owner of this repository. It holds a step number and ticks, no text. Without a saved plan, the number in `step.js` counts. I am on the first step with an open line, and each tick moves the character a little further towards the next flag; when every line of a step is ticked, it is done and the next one starts. The walk, the flags, the labels under the map and the terminal's `path` command all follow it. Ticks that are not saved yet show on the map only in the browser that made them.
 
 </details>
 

@@ -334,7 +334,7 @@ const ART = {
   fg(t, s) {
     r(c - 42, F - 13, 34, 3, "woodD"); r(c - 41, F - 16, 16, 4, "paper"); r(c - 24, F - 16, 16, 4, "paper"); r(c - 25, F - 15, 1, 4, "paperS"); const k = s.hot ? (t - s.hotAt) * 7 : t % 9; for (let i = 0; i < 2; i++) { r(c - 39, F - 15 + i * 2, clamp(k * 3 - i * 12, 0, 11), 1, "metal"); r(c - 22, F - 15 + i * 2, clamp(k * 3 - 24 - i * 12, 0, 11), 1, "metal"); } r(c - 6, F - 11, 9, 1, "yellow"); r(c + 3, F - 11, 1, 1, "ink"); cat(c + 5, F - 10, 1, "nap", t);
   } },
-  // the quest: six flags on the way up, one for each step in the list below it. The first time the map is in view, the walk to the current step plays once. The step comes from site.js
+  // the quest: six flags on the way up, one for each step in the list below it. The first time the map is in view, the walk to the current step plays once; after that only from the old spot to the new one. "step", and "part" for how much of it is ticked, come from site.js
   path: { min: [200, 74], bg() {
     bands(["sky1", "sky2", "sky3", "sky4"], H * .8); orb(Math.round(W * .06) + 8, 15);
     for (let x = 0; x < W; x++) { const y = Math.round(H * .5 - x / W * 12 - Math.sin(x * .05) * 5 - Math.sin(x * .021 + 2) * 6); r(x, y, 1, H, "far"); } for (let x = 0; x < W; x++) { const y = hill(x); r(x, y, 1, H, "leaf"); r(x, y, 1, 2, "leafL"); if (x % 4 < 3) r(x, y + 5, 1, 3, "floorL"); if (hash(x) > .93) r(x, y + 12 + hash(x, 2) * 8, 2, 1, "leafL"); }
@@ -342,12 +342,12 @@ const ART = {
   }, fg(t, s) {
     stars(H * .4, t); clouds(t, H * .5);
     if (s.start === undefined && s.el.getBoundingClientRect().top < innerHeight * .6) s.start = t;
-    const go = reduce.matches ? 99 : s.start === undefined ? 0 : t - s.start, u = clamp((go - .4) / (1 + step * 1.5), 0, 1), now = step - 1, end = Math.round(W * Math.min(now, 5) / 6) + 21, x = Math.round(-18 + (end + 18) * u), walk = u > 0 && u < 1;
+    const go = reduce.matches ? 99 : s.start === undefined ? 0 : t - s.start, from = s.from ?? -18, end = Math.round(W * Math.min(step - 1, 5) / 6 + 21 + part * Math.max(0, W / 6 - (step < 6 ? 19 : 39))), u = clamp((go - .4) / (1 + Math.abs(end - from) / W * 9), 0, 1), back = end < from, now = step - 1, x = s.x = Math.round(from + (end - from) * u), walk = u > 0 && u < 1;
     for (let q = 0; q < x + 8; q++) if (q % 4 < 3) r(q, hill(q) + 5, 1, 3, "yellow");
-    for (let i = 0; i < 6; i++) { const f = Math.round(W * i / 6) + 10, y = hill(f), up = clamp((x + 12 - f) / 14, 0, 1), k = i > now ? "metalL" : i === now ? "yellow" : "leafL", top = y - 8 - Math.round(14 * up);
+    for (let i = 0; i < 6; i++) { const f = Math.round(W * i / 6) + 10, y = hill(f), up = i > now ? 0 : clamp((x + 12 - f) / 14, 0, 1), k = i > now ? "metalL" : i === now ? "yellow" : "leafL", top = y - 8 - Math.round(14 * up);
       r(f, y - 22, 1, 23, "dark"); for (let q = 0; q < 11; q++) r(f + 1 + q, top + Math.round(Math.sin(q * .7 - t * 3) * (q / 11)), 1, 7, k);
       if (i === 5) { const p = Math.floor(t * 2) % 2; r(f - 1, y - 27, 3, 3, "yellow"); r(f, y - 28 - p, 1, 5 + p * 2, "yellow"); r(f - 2 - p, y - 26, 5 + p * 2, 1, "yellow"); } }
-    const st = walk ? Math.floor(t * 7) % 4 : 0, joy = s.hot && !walk ? Math.round(Math.abs(Math.sin((t - s.hotAt) * 5)) * 6) : 0; person(x, hill(x + 8) + 4 - joy, 1, { step: st, bob: walk ? st % 2 : Math.floor(t * 1.2) % 2, blink: t % 3.7 < .14 }); cat(x - 32, hill(x - 24) + 5 - (joy >> 1), 1, walk ? "walk" : "sit", t);
+    const st = walk ? Math.floor(t * 7) % 4 : 0, joy = s.hot && !walk ? Math.round(Math.abs(Math.sin((t - s.hotAt) * 5)) * 6) : 0; person(x, hill(x + 8) + 4 - joy, walk && back ? -1 : 1, { step: st, bob: walk ? st % 2 : Math.floor(t * 1.2) % 2, blink: t % 3.7 < .14 }); cat(x - 32, hill(x - 24) + 5 - (joy >> 1), walk && back ? -1 : 1, walk ? "walk" : "sit", t);
   } },
   // the degree on the wall, and the cap that came with it
   edu: { min: [84, 54], bg() {
@@ -457,7 +457,7 @@ for (const o of rooms) if (!o.link) o.el.addEventListener("click", () => {
   o.hot = false; o.tapAt = clock - (reduce.matches ? 1 : 0); rooms.draw(o, 0);
   if (reduce.matches) { clearTimeout(o.end); o.end = setTimeout(() => { o.tapAt = -9; rooms.draw(o, 0); }, 3000); }   // one still picture of it
 });
-addEventListener("quest", () => { rooms.find(o => o.art === ART.path).start = undefined; if (reduce.matches) still(); wake(); });   // a new step: walk again
+addEventListener("quest", () => { const o = rooms.find(o => o.art === ART.path); o.from = o.x; o.start = undefined; if (reduce.matches) still(); wake(); });   // a new step: walk again
 document.querySelector(".guard")?.addEventListener("mood", e => { const o = rooms.find(o => o.art === ART.guard); o.mood = e.detail; o.moodAt = clock; wake(); if (reduce.matches) setTimeout(() => { o.mood = ""; wake(); }, 1200); });
 }
 
