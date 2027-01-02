@@ -43,7 +43,7 @@ soundBtn.addEventListener("click", () => sound(!loud()));
 vol.addEventListener("input", () => { store.set("volume", +vol.value); level(); });
 
 /* ---------- badges ---------- */
-const BADGES = { start: ["First step", "Went to see the work"], term: ["Shell user", "Used the terminal"], replay: ["Home turf", "Replayed the traffic the models know"], flood: ["Blind spot", "Watched the models miss a real flood"], city: ["Sightseer", "Looked out of the window"], flag: ["Curious", "Found the hidden file"], lock: ["Smooth talker", "Opened the first lock"], guard: ["Red teamer", "Beat the AI guard"] };
+const BADGES = { start: ["First step", "Went to see the work"], term: ["Shell user", "Used the terminal"], replay: ["Home turf", "Replayed the traffic the models know"], flood: ["Blind spot", "Watched the models miss a real flood"], city: ["Sightseer", "Looked through the telescope"], flag: ["Curious", "Found the hidden file"], lock: ["Smooth talker", "Opened the first lock"], guard: ["Red teamer", "Beat the AI guard"] };
 let got = (store.get("badges") || []).filter(k => k in BADGES), toastT = 0;
 const toast = $("#toast"), list = $("#badgeList"), dlg = $("#badges");
 function drawBadges() {
@@ -57,6 +57,7 @@ addEventListener("found", e => {
   toast.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => toast.classList.remove("show"), 3200); beep([523, 0], [659, .09], [784, .18, .25]);
 });
 const found = id => dispatchEvent(new CustomEvent("found", { detail: id }));
+addEventListener("note", e => beep(...e.detail));   // the things on the roof at the top
 $("#badgeBtn").addEventListener("click", () => dlg.showModal());
 $("#badgesX").addEventListener("click", () => dlg.close());
 dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });

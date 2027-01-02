@@ -1,6 +1,6 @@
 <a href="https://visalsattar.github.io"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/readme/banner-still.webp" /><img src="./assets/readme/banner.webp" width="100%" alt="Visal Sattar. My security portfolio, visalsattar.github.io. Pixel art room at night: a person works at a computer that watches network traffic, a white cat sits on the rug, and the window looks over a city." /></picture></a>
 
-My security portfolio, drawn as pixel art rooms, by day and by night. **[Open the site →](https://visalsattar.github.io)** · [Recruiter view, one plain page →](https://visalsattar.github.io/?brief)
+My security portfolio, drawn as pixel art scenes that answer a tap, by day and by night. **[Open the site →](https://visalsattar.github.io)** · [Recruiter view, one plain page →](https://visalsattar.github.io/?brief)
 
 ### <img src="./assets/readme/heading-ids.svg" height="34" alt="IDS demo" />
 
@@ -168,14 +168,14 @@ assets/plan.js           reads the saved plan: a step number and ticks
 assets/site.css          shared styles (homepage and writeups)
 assets/site.js           terminal and IDS demo
 assets/game.js           AI guard, badges, sound, recruiter view
-assets/season.js         the day in the window: place, weather, season, special days
+assets/season.js         the day in the telescope and the window page: place, weather, season, special days
 assets/scenes.js         all pixel art scenes
 assets/motion.css, .js   movements on scroll, hover, tap and Tab (icon movements adapted from AnimateIcons, MIT)
 assets/design.css        layout of the homepage, loaded after site.css
 assets/theme.js          day and night, and a new wallpaper on each visit; runs before the page is drawn
 assets/writeup.js        the section list beside a writeup
 assets/window.css, .js   styles and code of the window page
-assets/media/            page wallpapers and footer pictures for day and night, and a still picture of the room for visitors without JavaScript
+assets/media/            page wallpapers and footer pictures for day and night, and a still picture of the roof for visitors without JavaScript
 assets/readme/           the pictures in this README
 assets/fonts/            self-hosted fonts
 assets/Visal_Sattar_CV.pdf  public CV (no photo, no phone number; the full one goes to employers directly)
