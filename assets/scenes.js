@@ -4,7 +4,7 @@
 (() => {
 const cv = document.querySelector("#room"); if (!cv && !document.querySelector("canvas[data-scene]")) return;   // a writeup has a small scene but no room
 const X = cv?.getContext("2d"), root = document.documentElement;
-const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)"), mouse = matchMedia("(hover: hover)");   // a phone keeps :hover after a tap, so there it does not count
 
 /* every colour is a [day, night] pair */
 const P = {
@@ -192,7 +192,7 @@ function draw(t) {
   // the cat sits, naps and sits again; a tap makes it hop
   const c = ago("cat", t), T = t % 44, foot = G + 20 - (c < 1.6 ? Math.round(Math.abs(Math.sin(c * 6)) * 6) : 0); cat(ox + 99, foot, T > 30 || c < 5 ? -1 : 1, T > 14 && T < 30 && c > 12 ? "nap" : "sit", t); if (c < 2.2) art([".h.h.", "hhhhh", ".hhh.", "..h.."], ox + 105, Math.round(G - 2 - c * 5), { h: "red" });
   // a small star shows, one after the other, what has not been tapped yet. Under the pointer and the Tab key it stays on
-  Object.entries(THINGS).forEach(([k, o], i, { length }) => { const v = t / 1.7, on = o.el?.matches(":hover,:focus-visible"); if (on && ago(k, t) > 2 || !used.has(k) && k !== open && (reduce.matches || Math.floor(v) % length === i)) hint(ox + o.x + 11, Math.max(6, G + o.y - 10), on || reduce.matches ? .5 : v % 1); });
+  Object.entries(THINGS).forEach(([k, o], i, { length }) => { const v = t / 1.7, on = o.el?.matches((mouse.matches ? ":hover, " : "") + ":focus-visible"); if (on && ago(k, t) > 2 || !used.has(k) && k !== open && (reduce.matches || Math.floor(v) % length === i)) hint(ox + o.x + 11, Math.max(6, G + o.y - 10), on || reduce.matches ? .5 : v % 1); });
   shine();
 }
 
@@ -446,7 +446,7 @@ rooms.draw = (o, dt) => {
   if (!o.bg || o.bgNight !== night) { o.bg = Object.assign(document.createElement("canvas"), { width: W, height: H }); g = o.bg.getContext("2d"); o.art.bg(); o.bgNight = night; }
   g = o.X; g.drawImage(o.bg, 0, 0);
   if (o.node) { const k = o.node.classList; if (k.contains("on") && !o.on) o.since = reduce.matches ? clock - 9 : clock; o.on = k.contains("on"); o.hit = k.contains("hit"); o.miss = k.contains("miss"); }
-  { const h = o.link ? o.link.matches(":hover, :focus-visible, :active") && !reduce.matches : clock - o.tapAt < 3.6; if (h && !o.hot) o.hotAt = o.link ? clock : o.tapAt; o.hot = h; }
+  { const h = o.link ? o.link.matches((mouse.matches ? ":hover, " : "") + ":focus-visible, :active") && !reduce.matches : clock - o.tapAt < 3.6; if (h && !o.hot) o.hotAt = o.link ? clock : o.tapAt; o.hot = h; }
   point(o.el, W, H); o.art.fg(clock, o); shine();
   if (o.node) { const to = o.on ? o.miss ? .55 : 1 : o.hot ? 1 : 0; o.light = reduce.matches ? to : o.light + clamp(to - o.light, -dt * 4, dt * 4); g.globalAlpha = .42 * (1 - o.light); r(0, 0, W, H, "#0f1a26"); g.globalAlpha = 1; }
   C = keep;
