@@ -53,10 +53,14 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 .prompt{font:28px/44px var(--head);color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap}
 .nav{display:flex}
 .nav a{padding:9px 11px;color:var(--soft);text-decoration:none;font-size:15px;font-weight:500;white-space:nowrap;border-bottom:3px solid transparent}
-.nav a:hover{color:var(--ink)}.nav a[aria-current]{color:var(--ink);border-color:var(--accent)}
+.nav a[aria-current]{color:var(--ink);border-color:var(--accent)}
 .tools{display:flex;align-items:center}
 .tools button{min-width:44px;height:44px;padding:0 9px;background:none;border:0;border-radius:6px;font-size:15px;font-weight:500;white-space:nowrap;cursor:pointer}
-.tools button:hover{background:var(--tint)}.tools b{color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
+.tools b{color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
+/* pointed at, every item in the bar fills with green; the line under a name only marks the section you are in */
+.nav a,.tools :is(button,a){transition:color .15s,background-color .15s}.nav a{border-radius:6px 6px 0 0}
+:is(.nav,.tools) :is(a,button):is(:focus-visible,:active){color:var(--on);background-color:var(--accent)}:is(.nav,.tools) :is(a,button):is(:focus-visible,:active) b{color:inherit}
+@media(hover:hover){:is(.nav,.tools) :is(a,button):hover{color:var(--on);background-color:var(--accent)}:is(.nav,.tools) :is(a,button):hover b{color:inherit}.prompt:hover{color:var(--accent)}}   /* not on phones, where the colour would stay after a tap */
 .tools .icon{display:grid;place-items:center;padding:0}
 .tools svg{width:24px;height:24px;grid-area:1/1}
 #themeBtn svg,.theme svg{transition:opacity .2s,transform .25s}
