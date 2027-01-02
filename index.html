@@ -26,9 +26,9 @@
 <link rel="preload" href="/assets/fonts/jersey-10.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/assets/theme.js?v=7448f6ad"></script>
-<link rel="stylesheet" href="/assets/site.css?v=eaa2995a">
+<link rel="stylesheet" href="/assets/site.css?v=bb854ed9">
 <link rel="stylesheet" href="/assets/motion.css?v=a54e8005">
-<link rel="stylesheet" href="/assets/design.css?v=2519fe23">
+<link rel="stylesheet" href="/assets/design.css?v=bd428e10">
 <!-- recruiter? the terminal answers questions. hacker? there's more than one file in that directory. -->
 </head>
 <body>
@@ -37,11 +37,11 @@
   <div class="wrap">
     <a class="prompt" href="#top">Visal Sattar</a>
     <nav class="nav" aria-label="Sections">
-      <a href="#ids">IDS</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#guard">AI guard</a><a href="#writeups">Writeups</a><a href="#path">Path</a><a href="#education">Education</a><a href="#skills">Skills</a><a href="#contact">Contact</a>
+      <a href="#ids">IDS</a><a href="#projects">Projects</a><a href="#experience">Experience</a><a href="#guard">AI guard</a><a href="#writeups">Writeups</a><a href="#path">Path</a><a href="#education">Education</a><a href="#certificates">Certificates</a><a href="#skills">Skills</a><a href="#contact">Contact</a>
     </nav>
     <div class="tools needs-js">
       <div class="sound"><button type="button" class="icon" id="soundBtn" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 12 12" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 4h2V3h1V2h1V1h1v10H5v-1H4V9H3V8H1z"/><path class="waves" d="M8 4h1v4H8zM10 2h1v8h-1z"/><path class="mute" d="M7 4h1v1H7zM8 5h1v1H8zM9 6h1v1H9zM10 7h1v1h-1zM10 4h1v1h-1zM9 5h1v1H9zM8 6h1v1H8zM7 7h1v1H7z"/></svg></button><label class="vol"><span class="sr-only">Volume</span><input type="range" id="vol" min="0" max="100" step="5"></label></div>
-      <button type="button" id="badgeBtn" aria-haspopup="dialog">Badges <b id="badgeN">0/8</b></button>
+      <button type="button" id="badgeBtn" aria-haspopup="dialog">Badges <b id="badgeN">0/9</b></button>
       <button type="button" class="icon needs-js" id="themeBtn"><svg class="sun" viewBox="0 0 12 12" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 3h4v1h1v4H8v1H4V8H3V4h1zM5 0h2v2H5zM5 10h2v2H5zM0 5h2v2H0zM10 5h2v2h-2zM1 1h2v1H1zM1 2h1v1H1zM9 1h2v1H9zM10 2h1v1h-1zM1 10h2v1H1zM1 9h1v1H1zM9 10h2v1H9zM10 9h1v1h-1z"/></svg><svg class="moon" viewBox="0 0 12 12" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 1h3v1H6v1H5v3h1v1h1v1h3V7h1v2h-1v1H9v1H4v-1H3V9H2V8H1V4h1V3h1V2h1z"/></svg></button>
     </div>
   </div>
@@ -87,7 +87,7 @@
       <div class="status">
         <h2>What I am doing now</h2>
         <dl>
-          <div class="is-now"><dt>Studying</dt><dd><b>CompTIA Security+ (SY0-701)</b>Course in progress, notes in Obsidian, exam planned for early 2027</dd></div>
+          <div class="is-now"><dt>Studying</dt><dd><b>CompTIA Security+ (SY0-701)</b>Course in progress, notes in Obsidian</dd></div>
           <div><dt>Next up</dt><dd><b>PortSwigger labs</b>Web hacking practice, with writeups</dd></div>
           <div><dt>Published</dt><dd><b><a href="/writeups/cic-friday-botnet-beaconing-wireshark/">Second writeup</a></b>Finding botnet beaconing in Wireshark</dd></div>
           <div><dt>Done</dt><dd><b>BS Computer Science</b>Plus the Google Cybersecurity Professional Certificate</dd></div>
@@ -134,7 +134,7 @@
           <div class="facts">
             <div class="fact"><span class="n">99.50%</span><p><strong>Random Forest F1</strong> on a held-out CICIDS2017 split of 45,149 flows. DDoS traffic only.</p></div>
             <div class="fact"><span class="n">99.4%</span><p><strong>Replay recall</strong> at 100% precision, up from 52% after I fixed three mismatches in my feature extractor. Mostly training-period traffic, so it checks the extractor, not new attacks.</p></div>
-            <div class="fact"><span class="n">1 s</span><p><strong>Rate rule</strong> I added after the models missed a real flood from my phone.</p></div>
+            <div class="fact"><span class="n">1 s</span><p><strong>For my rate rule</strong> to catch a real flood from my phone. I added it after the models missed that flood.</p></div>
             <div class="fact"><span class="n">284</span><p><strong>Automated tests</strong> covering preprocessing, train/test leakage, fusion logic, route security and blocking.</p></div>
           </div>
         </div>
@@ -304,7 +304,7 @@
 
   <section class="sec" id="education">
     <div class="wrap">
-      <div class="sec-head"><h2><svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M5 1h2v1h-2zM3 2h6v1h-6zM1 3h10v1h-10zM0 4h12v1h-12zM1 5h10v1h-10zM3 6h6v1h-6zM10 6h1v1h-1zM2 7h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1zM2 8h1v1h-1zM9 8h1v1h-1zM11 8h1v1h-1zM2 9h8v1h-8zM11 9h1v1h-1zM11 10h1v1h-1z"/></svg>Education and <svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 0h6v1h-6zM2 1h1v1h-1zM9 1h1v1h-1zM1 2h1v1h-1zM5 2h2v1h-2zM10 2h1v1h-1zM1 3h1v1h-1zM4 3h4v1h-4zM10 3h1v1h-1zM1 4h1v1h-1zM5 4h2v1h-2zM10 4h1v1h-1zM2 5h1v1h-1zM9 5h1v1h-1zM3 6h6v1h-6zM3 7h2v1h-2zM7 7h2v1h-2zM2 8h3v1h-3zM7 8h3v1h-3zM2 9h2v1h-2zM8 9h2v1h-2zM2 10h1v1h-1zM9 10h1v1h-1z"/></svg>certificates</h2></div>
+      <div class="sec-head"><h2><svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M5 1h2v1h-2zM3 2h6v1h-6zM1 3h10v1h-10zM0 4h12v1h-12zM1 5h10v1h-10zM3 6h6v1h-6zM10 6h1v1h-1zM2 7h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1zM2 8h1v1h-1zM9 8h1v1h-1zM11 8h1v1h-1zM2 9h8v1h-8zM11 9h1v1h-1zM11 10h1v1h-1z"/></svg>Education</h2></div>
       <div class="cards">
       <article class="card wide">
         <canvas data-scene="edu" aria-hidden="true"></canvas>
@@ -316,14 +316,29 @@
           <p><b>Languages:</b> English (B2), Urdu (C1), Pashto (native)</p>
         </div>
       </article>
-      <article class="card wide">
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="certificates">
+    <div class="wrap">
+      <div class="sec-head"><h2><svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 0h6v1h-6zM2 1h1v1h-1zM9 1h1v1h-1zM1 2h1v1h-1zM5 2h2v1h-2zM10 2h1v1h-1zM1 3h1v1h-1zM4 3h4v1h-4zM10 3h1v1h-1zM1 4h1v1h-1zM5 4h2v1h-2zM10 4h1v1h-1zM2 5h1v1h-1zM9 5h1v1h-1zM3 6h6v1h-6zM3 7h2v1h-2zM7 7h2v1h-2zM2 8h3v1h-3zM7 8h3v1h-3zM2 9h2v1h-2zM8 9h2v1h-2zM2 10h1v1h-1zM9 10h1v1h-1z"/></svg>Certificates</h2></div>
+      <div class="cards">
+      <article class="card">
         <canvas data-scene="cert" aria-hidden="true"></canvas>
         <div class="card-text">
           <p class="when">Completed May 2026</p>
           <h3>Google Cybersecurity Professional Certificate</h3>
+          <p>Issued by Google, through Coursera.</p>
           <a class="more" href="https://www.credly.com/go/uoRYycZS" target="_blank" rel="noopener">Verify the certificate ↗</a>
-          <p class="when">In progress, exam planned for early 2027</p>
+        </div>
+      </article>
+      <article class="card">
+        <canvas data-scene="study" aria-hidden="true"></canvas>
+        <div class="card-text">
+          <p class="when">In progress</p>
           <h3>CompTIA Security+</h3>
+          <p>I am taking the course for the SY0-701 exam. I do not hold this certificate yet.</p>
         </div>
       </article>
       </div>
@@ -351,15 +366,15 @@
         <h2><svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M0 1h12v1h-12zM0 2h2v1h-2zM10 2h2v1h-2zM0 3h1v1h-1zM2 3h1v1h-1zM9 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM8 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM4 5h1v1h-1zM7 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM5 6h2v1h-2zM11 6h1v1h-1zM0 7h1v1h-1zM11 7h1v1h-1zM0 8h1v1h-1zM11 8h1v1h-1zM0 9h12v1h-12z"/></svg>Contact</h2>
       </div>
       <div class="contact">
-        <div>
-          <p>Based in Peshawar. Open to entry-level security and IT roles: on-site in Pakistan, remote, or relocating abroad. Found a flag? There are two. Email them to me.</p>
-          <div class="email"><a id="mail" href="mailto:visalsattar.dev@gmail.com">visalsattar.dev@gmail.com</a><button type="button" class="small needs-js" id="copyMail">Copy</button></div>
-          <div class="reach"><a href="mailto:visalsattar.dev@gmail.com"><svg viewBox="0 0 12 12" fill="currentColor" fill-rule="evenodd" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 2h12v8h-12zM1 3h10v6h-10zM1 3h2v1h-2zM3 4h2v1h-2zM5 5h2v1h-2zM7 4h2v1h-2zM9 3h2v1h-2z"/></svg>Email</a><a target="_blank" rel="noopener" href="https://linkedin.com/in/visalsattar"><svg viewBox="0 0 12 12" fill="currentColor" fill-rule="evenodd" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h12v12h-12zM2 2h2v1h-2zM2 4h2v6h-2zM5 4h2v6h-2zM7 4h2v1h-2zM9 5h1v5h-1z"/></svg>LinkedIn</a><a target="_blank" rel="noopener" href="https://github.com/visalsattar"><svg viewBox="0 0 12 12" fill="currentColor" fill-rule="evenodd" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 1h2v2h-2zM9 1h2v2h-2zM1 3h10v6h-10zM3 5h2v2h-2zM7 5h2v2h-2zM3 9h6v1h-6zM4 10h1v2h-1zM7 10h1v2h-1z"/></svg>GitHub</a><a target="_blank" rel="noopener" href="https://x.com/visalsattardev"><svg viewBox="0 0 12 12" fill="currentColor" fill-rule="evenodd" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 1h2v2h-2zM9 1h2v2h-2zM3 3h2v2h-2zM7 3h2v2h-2zM5 5h2v2h-2zM3 7h2v2h-2zM7 7h2v2h-2zM1 9h2v2h-2zM9 9h2v2h-2z"/></svg>X</a></div>
-        </div>
-        <div class="pics">
-          <div class="scene"><a class="pic" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=visalsattar.dev@gmail.com" target="_blank" rel="noopener"><canvas data-scene="post" aria-hidden="true"></canvas><span>Write to me in Gmail ↗</span></a></div>
-          <div class="scene"><a class="pic" href="/assets/Visal_Sattar_CV.pdf" download><canvas data-scene="cv" aria-hidden="true"></canvas><span>Download CV ↓</span></a></div>
-        </div>
+        <p>Based in Peshawar. Open to entry-level security and IT roles: on-site in Pakistan, remote, or relocating abroad. Found a flag? There are two. Email them to me.</p>
+        <div class="email"><a id="mail" href="mailto:visalsattar.dev@gmail.com">visalsattar.dev@gmail.com</a><button type="button" class="small needs-js" id="copyMail">Copy</button></div>
+      </div>
+      <div class="pics">
+        <div class="scene"><a class="pic" href="mailto:visalsattar.dev@gmail.com"><canvas data-scene="post" aria-hidden="true"></canvas><span>Email</span></a></div>
+        <div class="scene"><a class="pic" href="https://linkedin.com/in/visalsattar" target="_blank" rel="noopener"><canvas data-scene="net" aria-hidden="true"></canvas><span>LinkedIn ↗</span></a></div>
+        <div class="scene"><a class="pic" href="https://github.com/visalsattar" target="_blank" rel="noopener"><canvas data-scene="repo" aria-hidden="true"></canvas><span>GitHub ↗</span></a></div>
+        <div class="scene"><a class="pic" href="https://x.com/visalsattardev" target="_blank" rel="noopener"><canvas data-scene="chirp" aria-hidden="true"></canvas><span>X ↗</span></a></div>
+        <div class="scene"><a class="pic" href="/assets/Visal_Sattar_CV.pdf" download><canvas data-scene="cv" aria-hidden="true"></canvas><span>Download CV ↓</span></a></div>
       </div>
     </div>
   </section>
@@ -368,7 +383,7 @@
 <div class="brief" id="brief" hidden>
   <header class="top b-top">
     <div class="wrap">
-      <a class="prompt" href="#brief">Visal Sattar</a>
+      <a class="prompt" href="/?brief">Visal Sattar</a>
       <nav class="nav" aria-label="Recruiter view sections">
         <a href="#b-proj">Projects</a><a href="#b-write">Writeups</a><a href="#b-exp">Experience</a><a href="#b-edu">Education</a><a href="#b-cert">Certifications</a><a href="#b-skills">Skills</a><a href="#b-lang">Languages</a>
       </nav>
@@ -472,8 +487,8 @@
         <p class="b-where">Google, via Coursera · <a href="https://www.credly.com/go/uoRYycZS" target="_blank" rel="noopener">Verify on Credly ↗</a></p>
       </div>
       <div class="b-entry">
-        <div class="b-row"><h3>CompTIA Security+</h3><span class="b-date">Early 2027</span></div>
-        <p class="b-where">In progress, exam planned</p>
+        <div class="b-row"><h3>CompTIA Security+</h3><span class="b-date">In progress</span></div>
+        <p class="b-where">Taking the course for the SY0-701 exam</p>
       </div>
     </section>
 
@@ -494,8 +509,6 @@
       <h2 id="b-lang"><svg class="ico" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1h10v1h-10zM0 2h1v1h-1zM11 2h1v1h-1zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM0 5h1v1h-1zM11 5h1v1h-1zM0 6h1v1h-1zM11 6h1v1h-1zM1 7h3v1h-3zM5 7h6v1h-6zM3 8h1v1h-1zM5 8h1v1h-1zM3 9h2v1h-2zM3 10h1v1h-1z"/></svg>Languages</h2>
       <p class="b-langs">English (B2) · Urdu (C1) · Pashto (native)</p>
     </section>
-
-    <p class="b-back"><button type="button" class="btn ghost" id="gameBtn">← Back to the full site</button></p>
   </main>
 </div>
 
@@ -509,10 +522,10 @@
 
 <script src="/step.js"></script>
 <script src="/assets/plan.js?v=9ed49cd7"></script>
-<script src="/assets/site.js?v=e02132d3"></script>
-<script src="/assets/game.js?v=c22beef6"></script>
+<script src="/assets/site.js?v=61739923"></script>
+<script src="/assets/game.js?v=397059bd"></script>
 <script src="/assets/season.js?v=4a8fb6a3"></script>
-<script src="/assets/scenes.js?v=f55e78a1"></script>
-<script src="/assets/motion.js?v=e1dd7e51"></script>
+<script src="/assets/scenes.js?v=60ec608a"></script>
+<script src="/assets/motion.js?v=cae49d8c"></script>
 </body>
 </html>

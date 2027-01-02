@@ -214,7 +214,7 @@ const { bg: SB, line: SL, bar: OK, bar2: OK2, bad: BAD, text: ST } = SCREEN;
 const hill = x => Math.round(F - 6 - x / W * H * .3 - Math.sin(x / W * 9 + 1) * 3);
 
 // big letters for a board or a screen: each digit is one row of three squares
-const FONT = { K: "55655", H: "55755", O: "75557", R: "65655", J: "11157", G: "74557", N: "75555", Q: "75571", I: "72227", F: "74644", M: "57755", P: "75744", E: "74647", L: "44447", 1: "26227", 2: "71747", 3: "71317", 4: "55711", 5: "74717", 6: "74757" };
+const FONT = { K: "55655", H: "55755", O: "75557", R: "65655", J: "11157", G: "74557", N: "75555", Q: "75571", I: "72227", F: "74644", M: "57755", P: "75744", E: "74647", L: "44447", 1: "26227", 2: "71747", 3: "71317", 4: "55711", 5: "74717", 6: "74757", S: "34216", C: "34443", "+": "02720" };
 const word = (s, x, y, k) => [...s].forEach((ch, i) => [...FONT[ch]].forEach((d, j) => { for (let b = 0; b < 3; b++) if (d & (4 >> b)) r(x + i * 8 + b * 2, y + j * 2, 2, 2, k); }));
 
 const ART = {
@@ -357,13 +357,24 @@ const ART = {
     const u = s.hot ? clamp((t - s.hotAt) / 1.8, 0, 1) : 0, y = F - Math.round(Math.sin(u * Math.PI) * Math.min(26, F - 30)), q = Math.round(Math.sin(t * (u > 0 && u < 1 ? 12 : 1.6)) * (u > 0 && u < 1 ? 2 : 1));
     r(c + 14, y - 21, 17, 5, "dark"); r(c + 9, y - 24, 27, 3, "dark"); r(c + 15, y - 26, 15, 2, "dark"); r(c + 22, y - 25, 2, 1, "yellow"); r(c + 34, y - 23, 1, 4, "yellow"); r(c + 34 + q, y - 19, 1, 3, "yellow"); r(c + 33 + q, y - 16, 3, 2, "yellow");
   } },
-  // the certificate I have, and the book for the exam that is still ahead
-  cert: { min: [84, 43], bg() {
-    indoor(); r(c - 37, F - 32, 36, 25, "metal"); r(c - 35, F - 30, 32, 21, "paper"); r(c - 27, F - 27, 16, 1, "blue"); for (const y of [24, 21]) r(c - 31, F - y, 24, 1, "paperS"); for (let i = 0; i < 4; i++) r(c - 27 + i * 4, F - 16, 3, 3, ["blue", "red", "yellow", "leaf"][i]); table(c + 5, 34, 10);
+  // the certificate I have, in a frame on the wall
+  cert: { min: [84, 54], bg() {
+    indoor(); r(c - 36, F - 48, 72, 40, "metal"); r(c - 34, F - 46, 68, 36, "paper"); r(c - 34, F - 11, 68, 1, "paperS"); word("GOOGLE", c - 23, F - 41, "ink");
+    r(c - 23, F - 27, 46, 1, "metalL"); r(c - 29, F - 22, 38, 1, "paperS"); r(c - 29, F - 19, 32, 1, "paperS"); r(c - 29, F - 14, 16, 1, "metalL");
   }, fg(t, s) {
-    if (s.hot) for (let i = 0; i < 4; i++) { const p = Math.floor(t * 5 + i * 2) % 4; if (p < 2) { const [a, b] = [[-39, 34], [0, 31], [-40, 10], [0, 8]][i]; r(c + a - p, F - b, 1 + p * 2, 1, "yellow"); r(c + a, F - b - p, 1, 1 + p * 2, "yellow"); } }
-    r(c + 9, F - 8, 26, 2, "red"); r(c + 10, F - 12, 12, 4, "paper"); r(c + 22, F - 12, 12, 4, "paper"); r(c + 22, F - 12, 1, 4, "paperS"); for (const y of [11, 9]) { r(c + 12, F - y, 8, 1, "metalL"); r(c + 24, F - y, 8, 1, "metalL"); }
-    const u = t % 6; if (u < .7) r(c + 28 - u * 17, F - 14 - Math.sin(u / .7 * Math.PI) * 4, 6, 1, "paper");
+    const q = s.hot ? Math.round(Math.sin((t - s.hotAt) * 9)) : 0, x = c + 18; r(x + 2 - q, F - 14, 3, 8, "red"); r(x + 7 + q, F - 14, 3, 8, "red"); r(x + 1, F - 24, 10, 10, "red"); r(x, F - 22, 12, 6, "red"); r(x + 3, F - 21, 6, 4, "yellow");   // the seal, with its two ribbons
+    const u = (t % 5) / .8; if (u < 1) for (let j = 0; j < 36; j++) { const a = c - 34 + u * 66 - j * .3; if (a >= c - 34 && a < c + 32) { g.globalAlpha = .55; r(a, F - 46 + j, 2, 1, "shoe"); g.globalAlpha = 1; } }   // light runs over the glass
+    if (s.hot) for (let i = 0; i < 4; i++) { const p = Math.floor(t * 5 + i * 2) % 4; if (p < 2) { const [a, b] = [[-38, 46], [37, 40], [-38, 14], [37, 12]][i]; r(c + a - p, F - b, 1 + p * 2, 1, "yellow"); r(c + a, F - b - p, 1, 1 + p * 2, "yellow"); } }
+  } },
+  // the exam that is still ahead: me with the book, and its name on the board
+  study: { min: [84, 54], bg() {
+    indoor(); r(c - 4, F - 48, 42, 22, "woodD"); r(c - 2, F - 46, 38, 18, "dark"); word("SEC+", c + 1, F - 42, "paper"); table(c - 12, 50, 16);
+  }, fg(t, s) {
+    for (let i = 0; i < 3; i++) r(c + 1 + i * 11, F - 31, clamp(((s.hot ? (t - s.hotAt) * 3 : t) % 5 - i) * 8, 0, 8), 1, "metalL");   // the notes on the board are written again and again: not finished yet
+    person(c - 30, F + 4, 1, { sit: 1, type: 0, blink: t % 3.7 < .14 });
+    r(c - 6, F - 14, 26, 2, "red"); r(c - 5, F - 17, 12, 3, "paper"); r(c + 7, F - 17, 12, 3, "paper"); r(c + 7, F - 17, 1, 3, "paperS"); for (const a of [-3, 9]) r(c + a, F - 16, 8, 1, "metalL");
+    const u = s.hot ? (t - s.hotAt) * 2 % 1 : t % 5 / .7; if (u < 1) r(c + 13 - u * 17, F - 19 - Math.sin(u * Math.PI) * 4, 6, 1, "paper");
+    const w = t * 1.3; for (let i = 0; i < 2; i++) { const v = (w + i * .5) % 1; g.globalAlpha = .6 * (1 - v); r(c + 27 + Math.sin(w * 4 + i) * 1.2, F - 20 - v * 5, 1, 2, "metalL"); } g.globalAlpha = 1; r(c + 25, F - 17, 6, 5, "red"); r(c + 31, F - 16, 1, 3, "red"); r(c + 25, F - 17, 6, 1, "paper");
   } },
   // the tools: a rack on the wall, a laptop at work and a box for the rest
   tools: { min: [84, 54], bg() {
@@ -371,14 +382,34 @@ const ART = {
     table(c - 38, 76, 12); r(c - 32, F - 25, 28, 17, "dark"); r(c - 30, F - 23, 24, 13, SB); r(c - 35, F - 9, 34, 1, "metal");
     r(c + 8, F - 18, 24, 10, "red"); r(c + 8, F - 14, 24, 1, "woodD"); r(c + 18, F - 15, 4, 3, "yellow"); r(c + 14, F - 22, 12, 2, "metal"); r(c + 14, F - 21, 2, 3, "metal"); r(c + 24, F - 21, 2, 3, "metal");
   }, fg(t, s) { const k = s.hot ? (t - s.hotAt) * 2 : t % 7; if (s.hot) { const y = F - 24 - Math.round(Math.abs(Math.sin((t - s.hotAt) * 3)) * 12); r(c + 19, y, 2, 7, "metalL"); r(c + 17, y - 3, 2, 4, "metalL"); r(c + 21, y - 3, 2, 4, "metalL"); r(c + 18, y, 4, 1, "metalL"); } for (let i = 0; i < 4; i++) { const w = clamp((k - i) * 16, 0, [14, 18, 10, 16][i]); r(c - 28, F - 21 + i * 3, w, 1, i % 2 ? OK2 : OK); if (k >= i && k < i + 1) r(c - 27 + w, F - 21 + i * 3, 2, 1, OK); } } },
-  // the letter box: post arrives, and the cat keeps an eye on it
-  post: { min: [110, 78], bg() {
+  // the five pictures under "Contact" share one size. Email is the letter box: post arrives, and the cat keeps an eye on it
+  post: { min: [64, 54], bg() {
     bands(["sky1", "sky2", "sky3", "sky4"], F); orb(Math.round(W * .82), 15); for (let i = 0, q = -4; q < W; i++) { const w = 11 + Math.floor(hash(i, 17) * 9), h = Math.round(F * (.2 + hash(i, 18) * .32)); r(q, F - h, w, h, "far"); for (let a = 2; a < w - 3; a += 4) for (let b = 4; b < h - 2; b += 5) if (hash(i * 9 + a, b) < .3 + night * .25) r(q + a, F - h + b, 2, 2, night > .5 ? "lit" : "near"); q += w + 1; }
     r(0, F - 6, W, 6, "leaf"); dither(0, W, F - 9, 3, "leaf"); r(0, F, W, H - F, "metalL"); r(0, F, W, 1, "trimS"); for (let x = c % 24; x < W; x += 24) r(x, F + 1, 1, H, "metal");
-    const x = c - 30; r(x, F - 44, 2, 49, "dark"); r(x - 3, F - 50, 8, 7, "lit"); r(x - 4, F - 52, 10, 2, "dark"); r(x - 3, F + 3, 8, 2, "dark"); r(c + 2, F - 6, 4, 11, "woodD"); if (night > 0) { g.globalAlpha = .11 * night; for (const R of [24, 15]) for (let j = -R; j < R; j++) { const q = Math.round(Math.sqrt(R * R - j * j)); r(x + 1 - q, F - 46 + j, q * 2, 1, "lit"); } g.globalAlpha = 1; }
+    r(c + 2, F - 6, 4, 11, "woodD");
   }, fg(t, s) {
-    stars(F * .6, t); clouds(t, F); const u = s.hot ? (t - s.hotAt) % 3.6 : t % 12, k = clamp(u / 2.6, 0, 1); if (u < 2.8) { const a = 1 - ease(k); letter(c - 4 + a * W * .55, F - 23 - Math.sin(a * 2.4) * 22, false); }
-    r(c - 9, F - 26, 26, 20, "red"); r(c - 7, F - 28, 22, 2, "red"); r(c - 9, F - 8, 26, 2, "pot"); r(c - 6, F - 22, 12, 2, "dark"); r(c - 5, F - 17, 9, 6, "paper"); r(c - 3, F - 15, 5, 1, "metal"); const up = u > 2.7 && u < 9; r(c + 17, F - (up ? 30 : 20), 1, up ? 12 : 2, "yellow"); r(c + 17, F - (up ? 30 : 20), 5, 3, "yellow"); cat(c + 25, F + 5, -1, "sit", t);
+    stars(F * .6, t); clouds(t, F); const u = s.hot ? (t - s.hotAt) % 3.6 : t % 12, k = clamp(u / 2.6, 0, 1); if (u < 2.8) { const a = 1 - ease(k); letter(c - 4 + a * W * .55, F - 23 - Math.sin(a * 2.4) * 18, false); }
+    r(c - 9, F - 26, 26, 20, "red"); r(c - 7, F - 28, 22, 2, "red"); r(c - 9, F - 8, 26, 2, "pot"); r(c - 6, F - 22, 12, 2, "dark"); r(c - 5, F - 17, 9, 6, "paper"); r(c - 3, F - 15, 5, 1, "metal"); const up = u > 2.7 && u < 9; r(c + 17, F - (up ? 30 : 20), 1, up ? 12 : 2, "yellow"); r(c + 17, F - (up ? 30 : 20), 5, 3, "yellow"); cat(c - 28, F + 5, 1, "sit", t);
+  } },
+  // LinkedIn: people on a wall, and the news that runs between them
+  net: { min: [64, 54], bg: indoor, fg(t, s) {
+    const P = [[-20, 38, "hood", "hair"], [20, 42, "blue", "woodD"], [1, 16, "red", "hairL"]], T = s.hot ? (t - s.hotAt) * 2.4 : t * .5;
+    for (let i = 0; i < 3; i++) { const [a, b] = P[i], [x, y] = P[(i + 1) % 3], n = 24; for (let k = 0; k <= n; k++) if (k % 2) r(c + a + (x - a) * k / n, F - b + (b - y) * k / n, 1, 1, "woodD"); const u = (T + i / 3) % 1; r(c + a + (x - a) * u - 1, F - b + (b - y) * u - 1, 3, 3, "yellow"); }
+    P.forEach(([a, b, coat, hair], i) => { const x = c + a - 8, y = F - b - 8 - (s.hot ? Math.round(Math.abs(Math.sin((t - s.hotAt) * 5 + i)) * 3) : 0); r(x - 1, y - 1, 18, 18, "woodD"); r(x, y, 16, 16, "paper"); r(x + 4, y + 3, 8, 3, hair); r(x + 4, y + 5, 8, 5, "skin"); r(x + 4, y + 5, 1, 3, hair); if ((t + i * 1.3) % 4 > .15) { r(x + 7, y + 7, 1, 1, "ink"); r(x + 10, y + 7, 1, 1, "ink"); } r(x + 2, y + 11, 12, 5, coat); r(x + 7, y + 10, 2, 2, "skinS"); });
+  } },
+  // GitHub: the code on my screen, with a branch that goes its own way and comes back
+  repo: { min: [64, 54], bg() { indoor(); table(c - 29, 58, 12); r(c - 25, F - 46, 50, 33, "dark"); r(c - 23, F - 44, 46, 28, SB); r(c - 4, F - 13, 8, 4, "metal"); r(c - 9, F - 9, 18, 1, "metal"); }, fg(t, s) {
+    const k = s.hot ? (t - s.hotAt) * 4 : t % 9 * 1.1, x = c - 19, y = F - 23, at = n => k > n; r(x, y, clamp(k * 8, 0, 38), 1, OK2);
+    if (at(1.5)) for (let i = 0; i < clamp((k - 1.5) * 8, 0, 9); i++) r(x + 9 + i, y - i, 1, 1, "yellow"); if (at(2.6)) r(x + 17, y - 9, clamp((k - 2.6) * 8, 0, 8), 1, "yellow"); if (at(3.6)) for (let i = 0; i < clamp((k - 3.6) * 8, 0, 9); i++) r(x + 25 + i, y - 9 + i, 1, 1, "yellow");
+    for (const [a, b, n, col] of [[0, 0, 0, OK], [9, 0, 1.1, OK], [17, -9, 2.5, "yellow"], [25, -9, 3.5, "yellow"], [34, 0, 4.6, OK]]) if (at(n)) r(x + a - 1, y + b - 1, 3, 3, col);
+    for (let i = 0; i < 2; i++) r(x, F - 41 + i * 3, clamp((k - i) * 9, 0, [16, 11][i]), 1, i ? SL : ST); if (at(5)) { r(c + 13, F - 41, 2, 2, OK); r(c + 15, F - 39, 2, 2, OK); r(c + 17, F - 43, 2, 4, OK); }
+  } },
+  // X: a phone, and short posts that leave it
+  chirp: { min: [64, 54], bg() { bands(["sky1", "sky2", "sky3", "sky4"], F); for (let x = 0; x < W; x++) { const h = 9 + Math.sin(x * .09) * 4 + Math.sin(x * .23) * 2; r(x, F - h, 1, h, "far"); } r(0, F, W, H - F, "leaf"); r(0, F, W, 1, "leafL"); }, fg(t, s) {
+    stars(F * .6, t); clouds(t, F);
+    for (let i = 0; i < 4; i++) { const u = ((s.hot ? (t - s.hotAt) * .55 : t * .16) + i / 4) % 1, side = i % 2 ? 1 : -1, w = [17, 13, 15, 19][i], x = c + side * (12 + u * 9) - (side < 0 ? w : 0), y = F - 12 - u * 40; g.globalAlpha = clamp(Math.min(u * 6, (1 - u) * 5), 0, 1); r(x, y, w, 9, "paper"); r(side < 0 ? x + w - 3 : x + 1, y + 9, 2, 2, "paper"); r(x + 2, y + 2, w - 5, 1, "metal"); r(x + 2, y + 5, w - 8, 1, "metalL"); if (i === 1 || s.hot) r(x + w - 4, y + 5, 2, 2, "red"); } g.globalAlpha = 1;
+    r(c - 10, F - 37, 20, 38, "dark"); r(c - 8, F - 34, 16, 30, SB); r(c - 2, F - 36, 4, 1, "metal"); r(c - 2, F - 3, 4, 2, "metal"); const k = Math.floor(t * (s.hot ? 6 : 1.5));
+    for (let i = 0; i < 4; i++) { const y = F - 32 + i * 7; r(c - 6, y, 3, 3, ["blue", "yellow", "red", "leafL"][(i + k) % 4]); r(c - 2, y, 8, 1, ST); r(c - 2, y + 2, [5, 7, 4, 6][(i + k) % 4], 1, SL); }
   } },
   // the detection system in one picture: traffic runs from the server to the gate, and the gate stops the bad packets
   ids: { min: [120, 56], bg() { indoor(); r(c - 54, F - 34, 20, 38, "dark"); for (let i = 0; i < 5; i++) r(c - 52, F - 32 + i * 7, 16, 5, "metal"); table(c + 26, 32, 10); r(c + 29, F - 27, 26, 18, "dark"); r(c + 31, F - 25, 22, 14, SB); r(c + 39, F - 9, 6, 3, "metal"); r(c - 34, F - 11, 62, 2, "metal"); },
@@ -519,7 +550,7 @@ const note = make("div", { id: "note", hidden: true }), words = make("p", {}), w
 const shut = () => { if (!open) return; THINGS[open].el.setAttribute("aria-expanded", "false"); open = ""; note.hidden = true; if (reduce.matches) still(); };
 let calmT = 0;
 function press(k) {
-  const o = THINGS[k]; if (open !== k) shut(); open = k; used.add(k); tip.remove(); since[k] = clock - (reduce.matches ? 1.2 : 0);   // with reduced motion: one still moment of the scene instead
+  const o = THINGS[k]; if (open !== k) shut(); open = k; used.add(k); if (used.size === Object.keys(THINGS).length) call("found", "roof"); tip.remove(); since[k] = clock - (reduce.matches ? 1.2 : 0);   // with reduced motion: one still moment of the scene instead
   if (reduce.matches) { still(); clearTimeout(calmT); calmT = setTimeout(() => { delete since[k]; still(); }, 4000); }
   words.textContent = o.say; way.textContent = o.go + " →"; way.href = o.to; o.el.after(note); o.el.setAttribute("aria-expanded", "true"); note.hidden = false;
   const a = o.el.getBoundingClientRect(), b = room.getBoundingClientRect(), x = clamp(a.left - b.left + a.width / 2 - note.offsetWidth / 2, 8, Math.max(8, b.width - note.offsetWidth - 8)), y = o.low ? b.height - note.offsetHeight - 8 : Math.max(8, a.top - b.top - note.offsetHeight - 10);

@@ -57,7 +57,6 @@ const E = "ease-in-out", O = [0, .35, .7, 1], MOVES = [
   [".sun", { rotate: ["0deg", "14deg", "-6deg", "0deg"], offset: [0, .4, .75, 1], easing: E }, 800],
   [".moon", { rotate: ["0deg", "-16deg", "12deg", "-6deg", "0deg"], easing: E }, 800],
   ["#soundBtn svg", { scale: [1, 1.1, .96, 1], offset: O, easing: E }, 600],
-  [".reach svg", { scale: [1, 1.18, .96, 1], offset: O, easing: E }, 600],
   [".ar[data-a='→']", { translate: ["0px", "-2px", "4px", "0px"], offset: [0, .2, .6, 1], easing: E }, 600],
   [".ar[data-a='←']", { translate: ["0px", "2px", "-4px", "0px"], offset: [0, .2, .6, 1], easing: E }, 600],
   [".ar[data-a='↗']", { translate: ["0px 0px", "-1.5px 1.5px", "3px -3px", "0px 0px"], offset: [0, .2, .6, 1], easing: E }, 600],

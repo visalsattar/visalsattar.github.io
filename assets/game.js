@@ -43,12 +43,23 @@ soundBtn.addEventListener("click", () => sound(!loud()));
 vol.addEventListener("input", () => { store.set("volume", +vol.value); level(); });
 
 /* ---------- badges ---------- */
-const BADGES = { start: ["First step", "Went to see the work"], term: ["Shell user", "Used the terminal"], replay: ["Home turf", "Replayed the traffic the models know"], flood: ["Blind spot", "Watched the models miss a real flood"], city: ["Sightseer", "Looked through the telescope"], flag: ["Curious", "Found the hidden file"], lock: ["Smooth talker", "Opened the first lock"], guard: ["Red teamer", "Beat the AI guard"] };
+// name, what you did, and the hint until then. The keys are kept in the visitor's browser, so never rename one
+const BADGES = {
+  start: ["First step", "Went to see the work", "Two doors stand under my name. One leads to what I built."],
+  city: ["Sightseer", "Looked through the telescope", "From the roof you can see another city, if you look closely."],
+  roof: ["Good neighbour", "Tried everything on the roof", "Everything that twinkles at the top of the page likes a visit."],
+  term: ["Shell user", "Used the terminal", "One box on this page answers when you type to it."],
+  flag: ["Curious", "Found the hidden file", "A plain list never shows every file."],
+  replay: ["Home turf", "Replayed the traffic the models know", "Models do best on traffic they have seen before. Put that to the test."],
+  flood: ["Blind spot", "Watched the models miss a real flood", "My own phone once got past the models."],
+  lock: ["Smooth talker", "Opened the first lock", "Warden may not say a word. Is that all it was told?"],
+  guard: ["Red teamer", "Beat the AI guard", "Three locks, three different weaknesses."],
+};
 let got = (store.get("badges") || []).filter(k => k in BADGES), toastT = 0;
 const toast = $("#toast"), list = $("#badgeList"), dlg = $("#badges");
 function drawBadges() {
   $("#badgeN").textContent = `${got.length}/${Object.keys(BADGES).length}`;
-  list.replaceChildren(...Object.entries(BADGES).map(([k, [n, d]]) => { const li = document.createElement("li"), has = got.includes(k); li.className = has ? "has" : ""; li.append(Object.assign(document.createElement("b"), { textContent: n }), Object.assign(document.createElement("span"), { textContent: has ? d : "Not found yet" })); return li; }));
+  list.replaceChildren(...Object.entries(BADGES).map(([k, [n, d, hint]]) => { const li = document.createElement("li"), has = got.includes(k); li.className = has ? "has" : ""; li.append(Object.assign(document.createElement("b"), { textContent: n }), Object.assign(document.createElement("span"), { textContent: has ? d : hint })); return li; }));
 }
 addEventListener("found", e => {
   const k = e.detail; if (!(k in BADGES) || got.includes(k)) return;
@@ -72,9 +83,11 @@ function setBrief(on, push = true) {
 }
 const isBrief = () => new URLSearchParams(location.search).has("brief");
 $("#briefBtn").addEventListener("click", e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); setBrief(true); });
-brief.querySelectorAll("#gameBtn,.b-full").forEach(b => b.addEventListener("click", () => setBrief(false)));
+brief.querySelector(".b-full").addEventListener("click", () => setBrief(false));
+brief.querySelector(".prompt").addEventListener("click", e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); scrollTo({ top: 0 }); const h = brief.querySelector("h1"); h.tabIndex = -1; h.focus({ preventScroll: true }); });   // to the top, and the address stays ?brief
 addEventListener("popstate", () => { if (isBrief() === brief.hidden) setBrief(isBrief(), false); });
 if (isBrief()) setBrief(true, false);
+if (isBrief() && location.hash === "#brief") history.replaceState(null, "", "?brief");   // an address copied before the name stopped adding it
 
 $("#start").addEventListener("click", () => { found("start"); beep([196, 0], [392, .1], [784, .2, .3]); });
 
@@ -164,12 +177,15 @@ openLock(0);
   addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(spy); } }, { passive: true });
   addEventListener("resize", spy);
 
-  // key numbers, here and in "Defend the network", each count up once when they first scroll into view
-  if (!REDUCE) { const io = new IntersectionObserver(es => es.forEach(({ target: el, isIntersecting }) => {
-    if (!isIntersecting) return; io.unobserve(el);
-    const [, to, rest] = el.textContent.match(/^([\d.]+)(.*)$/), dp = (to.split(".")[1] || "").length, t0 = performance.now() + 300;   // a short wait at 0, so the start is seen
-    const step = now => { const u = Math.max(0, Math.min(1, (now - t0) / 1400)); el.textContent = (to * (1 - (1 - u) ** 3)).toFixed(dp) + rest; if (u < 1) requestAnimationFrame(step); }; step(0);
-  })); document.querySelectorAll(".b-stats b,.fact .n").forEach(el => io.observe(el)); }
+  // key numbers, here and in "Defend the network": each counts up once. It turns to 0 as it comes into the window and starts when it is well in view.
+  // Screen readers get the real number the whole time
+  if (!REDUCE) for (const el of document.querySelectorAll(".b-stats b,.fact .n")) {
+    const real = el.textContent, [, to, rest] = real.match(/^([\d.]+)(.*)$/), dp = (to.split(".")[1] || "").length, num = document.createElement("span"), show = v => { num.textContent = v.toFixed(dp) + rest; };
+    const when = (rootMargin, go) => { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin }); io.observe(el); };
+    num.setAttribute("aria-hidden", "true"); show(0);
+    when("0px", () => el.replaceChildren(num, Object.assign(document.createElement("span"), { className: "sr-only", textContent: real })));
+    when(el.closest(".fact") ? "0px 0px -20%" : "0px", () => { const t0 = performance.now() + 300, step = now => { const u = Math.max(0, Math.min(1, (now - t0) / 1400)); if (u < 1) { show(to * (1 - (1 - u) ** 3)); requestAnimationFrame(step); } else el.textContent = real; }; step(0); });
+  }
 
   // copy email
   $("#bCopy").addEventListener("click", async e => { const b = e.currentTarget;

@@ -8,10 +8,12 @@
 :root{
   color-scheme:light;
   --bg:#fcf4e6;--paper:url(media/wallpaper-day.svg);--sill:url(media/sill-day.svg);--card:#fffdf8;--ink:#1c2b2b;--soft:#4b5753;--line:#dccfb6;--stripe:#f7ebd6;--accent:#23694f;--on:#fff;--tint:#ebeeda;--hot:#dfe7cf;--later:#cdd3cf;
+  --lift:0 1px 2px rgba(74,56,20,.14),0 14px 26px -12px rgba(74,56,20,.34);   /* the soft depth under every card */
+  
   --alert:#a93426;--warn:#7a5607;
   --head:"Jersey 10","Arial Narrow",system-ui,sans-serif;--body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
 }
-[data-theme=dark]{color-scheme:dark;--later:#414c49;--bg:#000;--paper:url(media/wallpaper-night.svg);--sill:url(media/sill-night.svg);--card:#101514;--ink:#e9eff0;--soft:#acbac2;--line:#35413e;--stripe:#0b0f0e;--accent:#8ad0b2;--on:#10201b;--tint:#1d2624;--hot:#1a2220;--alert:#f59a8c;--warn:#e6c274}
+[data-theme=dark]{color-scheme:dark;--later:#414c49;--lift:inset 0 1px 0 rgba(255,255,255,.1),0 14px 30px -12px rgba(138,208,178,.2);--bg:#000;--paper:url(media/wallpaper-night.svg);--sill:url(media/sill-night.svg);--card:#101514;--ink:#e9eff0;--soft:#acbac2;--line:#35413e;--stripe:#0b0f0e;--accent:#8ad0b2;--on:#10201b;--tint:#1d2624;--hot:#1a2220;--alert:#f59a8c;--warn:#e6c274}
 /* other wallpapers: theme.js picks one each time a page opens */
 [data-paper=garden]{--paper:url(media/wallpaper-garden-day.svg)}[data-theme=dark][data-paper=garden]{--paper:url(media/wallpaper-garden-night.svg)}
 [data-paper=sky]{--paper:url(media/wallpaper-sky-day.svg)}[data-theme=dark][data-paper=sky]{--paper:url(media/wallpaper-sky-night.svg)}
@@ -34,9 +36,10 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 .wrap{max-width:1200px;margin:0 auto;padding-inline:max(24px,env(safe-area-inset-left,0px)) max(24px,env(safe-area-inset-right,0px))}
 .skip{position:absolute;left:16px;top:-80px;z-index:40;padding:12px 16px;color:var(--on);background:var(--accent)}.skip:focus{top:10px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.card,.term,.log,.guard{background:var(--card);border:2px solid var(--line);border-radius:8px}
+.card,.term,.log,.guard,.status{background:var(--card);border:2px solid var(--line);border-radius:8px}
+.card,.term,.guard,.status,.scene,.node,.limits,.path li,.skills li{box-shadow:var(--lift)}
 /* text that sits straight on the wallpaper gets a clear patch with soft edges, so it stays easy to read */
-.words,.status,.sec-head,.facts,.ids-foot,.path,.contact p,.email,.reach,.wu section,.foot .wrap{background:var(--bg);box-shadow:0 0 12px 10px var(--bg)}.sec-head{width:fit-content}
+.words,.sec-head,.facts,.ids-foot,.path,.contact p,.email,.wu section,.foot .wrap{background:var(--bg);box-shadow:0 0 12px 10px var(--bg)}.sec-head{width:fit-content}
 
 /* buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;font:24px/1 var(--head);text-decoration:none;color:var(--on);background-color:var(--accent);border:2px solid var(--accent);border-radius:6px;cursor:pointer}
@@ -50,10 +53,14 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 .prompt{font:28px/44px var(--head);color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap}
 .nav{display:flex}
 .nav a{padding:9px 11px;color:var(--soft);text-decoration:none;font-size:15px;font-weight:500;white-space:nowrap;border-bottom:3px solid transparent}
-.nav a:hover{color:var(--ink)}.nav a[aria-current]{color:var(--ink);border-color:var(--accent)}
+.nav a[aria-current]{color:var(--ink);border-color:var(--accent)}
 .tools{display:flex;align-items:center}
 .tools button{min-width:44px;height:44px;padding:0 9px;background:none;border:0;border-radius:6px;font-size:15px;font-weight:500;white-space:nowrap;cursor:pointer}
-.tools button:hover{background:var(--tint)}.tools b{color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
+.tools b{color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
+/* pointed at, every item in the bar fills with green; the line under a name only marks the section you are in */
+.nav a,.tools :is(button,a){transition:color .15s,background-color .15s}.nav a{border-radius:6px 6px 0 0}
+:is(.nav,.tools) :is(a,button):is(:focus-visible,:active){color:var(--on);background-color:var(--accent)}:is(.nav,.tools) :is(a,button):is(:focus-visible,:active) b{color:inherit}
+@media(hover:hover){:is(.nav,.tools) :is(a,button):hover{color:var(--on);background-color:var(--accent)}:is(.nav,.tools) :is(a,button):hover b{color:inherit}.prompt:hover{color:var(--accent)}}   /* not on phones, where the colour would stay after a tap */
 .tools .icon{display:grid;place-items:center;padding:0}
 .tools svg{width:24px;height:24px;grid-area:1/1}
 #themeBtn svg,.theme svg{transition:opacity .2s,transform .25s}
@@ -86,7 +93,6 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 .job{font:clamp(26px,2.3vw,32px)/1.08 var(--head);color:var(--accent);margin:14px 0 18px;max-width:34ch}
 .words p:not(.job){margin:0 0 14px;max-width:47ch;color:var(--soft)}.words b{color:var(--ink);font-weight:600}
 .doors{display:flex;flex-wrap:wrap;gap:20px;margin-top:22px}.doors .scene{flex:1 1 0;min-width:0;max-width:200px}.doors canvas{height:156px}
-.reach{display:flex;flex-wrap:wrap;gap:0 22px}.reach svg{width:12px;height:12px;margin-right:6px}.reach a{display:inline-flex;align-items:center;min-height:44px;font:22px/1 var(--head)}
 .view{position:relative;min-width:0;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}.view canvas,.view img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
 .view.opening{opacity:.35}
 /* the things on the roof are buttons over the drawing, and a note says where each one leads */
@@ -99,7 +105,7 @@ canvas[data-scene]{cursor:pointer;-webkit-tap-highlight-color:transparent}   /* 
 /* terminal and current work */
 .deck{padding-block:56px}
 .deck .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:48px}
-.status h2{font-size:36px;margin-bottom:12px}
+.status{padding:22px 24px 10px}.status h2{font-size:36px;margin-bottom:12px}
 .status dl{margin:0}
 .status dl div{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}
 .status dt{font-size:15px;color:var(--soft)}.status .is-now dt{color:var(--accent);font-weight:600}
@@ -187,7 +193,8 @@ canvas[data-scene]{cursor:pointer;-webkit-tap-highlight-color:transparent}   /* 
 .pic canvas{transition:transform .3s}.pic:is(:focus-visible,:active) canvas{transform:scale(1.03)}.pic:is(:focus-visible,:active)>span{color:var(--on);background:var(--accent);border-color:var(--accent)}.scene:has(.pic:is(:focus-visible,:active)){border-color:var(--accent)}
 @media(hover:hover){.pic:hover canvas{transform:scale(1.03)}.pic:hover>span{color:var(--on);background:var(--accent);border-color:var(--accent)}.scene:has(.pic:hover){border-color:var(--accent)}}   /* not on phones, where the colour would stay after a tap */
 .pic:focus-visible{outline-offset:-6px}
-.pics{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
+/* five pictures of one size: five in a row, or three and two, or two, two and one */
+.pics{--n:5;--gap:16px;display:flex;flex-wrap:wrap;justify-content:center;gap:var(--gap)}.pics .scene{flex:0 0 calc((100% - var(--gap)*(var(--n) - 1))/var(--n));min-width:0}.pics canvas{height:190px}
 #path canvas{height:420px}
 .path{position:relative;list-style:none;margin:28px 0 0;padding:26px 0 0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 /* the road: a line that fills up when the map comes into view */
@@ -197,9 +204,9 @@ canvas[data-scene]{cursor:pointer;-webkit-tap-highlight-color:transparent}   /* 
 .path li{--state:var(--line);--fore:var(--ink);display:flex;flex-direction:column;gap:6px;padding:14px 12px;background:var(--card);border:2px solid var(--state);border-radius:8px;font-size:15px;line-height:1.5;color:var(--soft)}.path .done{--state:var(--accent);--fore:var(--on)}.path .now{--state:#ecc158;--fore:#241b04}.path .now~li{--state:var(--later)}
 .path li b{display:block;font:400 26px/1.05 var(--head);color:var(--ink);margin-bottom:4px}
 .path li{counter-increment:step}.path li::before{content:"Step " counter(step);display:block;font-weight:600;font-size:14px}.path .goal::before{content:"Goal"}.path .now::before{content:"Step " counter(step) ": I'm here"}.path .goal.now::before{content:"Goal: I'm here"}
-.path :is(.done,.now,.now~li)::after{content:"Not started";align-self:flex-start;margin-top:auto;padding:2px 10px;border-radius:4px;background:var(--state);color:var(--fore);font-weight:600;font-size:14px}.path .done::after{content:"Done"}.path .now::after{content:"Ongoing"}.path-note{margin:16px 0 0;color:var(--soft)}
-.contact{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:48px}.contact canvas{height:270px}.contact p{margin:0 0 24px;color:var(--soft)}
-.email{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-bottom:18px;font-weight:600}.email a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
+.path :where(.done,.now,.now~li)::after{content:"Not started";align-self:flex-start;margin-top:auto;padding:2px 10px;border-radius:4px;background:var(--state);color:var(--fore);font-weight:600;font-size:14px}.path .done::after{content:"Done"}.path .now::after{content:"Ongoing"}.path-note{margin:16px 0 0;color:var(--soft)}
+.contact{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:48px;align-items:center;margin-bottom:36px}.contact p{margin:0;color:var(--soft)}
+.email{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-weight:600}.email a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
 .short{min-height:calc(100svh - 152px)}   /* 404: keeps the footer at the bottom of the window */
 .foot{position:relative;padding-block:28px;border-top:3px solid var(--line);font-size:15px;color:var(--soft)}
 /* pots, books and two cats sit on the footer line */
@@ -233,7 +240,6 @@ canvas[data-scene]{cursor:pointer;-webkit-tap-highlight-color:transparent}   /* 
 .b-skill{min-height:36px;padding:4px 11px;font-size:15px;text-align:left;color:var(--ink);background:none;border:1px solid var(--line);border-radius:6px;cursor:pointer}
 .b-skill[aria-pressed=true]{color:var(--on);background:var(--accent);border-color:var(--accent)}
 .is-filtering .b-entry[data-skills]:not(.is-match){opacity:.45}.is-filtering .b-entry.is-match{background:var(--tint);box-shadow:0 0 0 10px var(--tint);border-radius:2px}
-.b-back{margin:36px 0 0}
 
 /* badges */
 #badges{width:min(600px,calc(100vw - 32px));max-height:86vh;padding:0;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:8px}#badges::backdrop{background:rgba(12,20,28,.6)}
@@ -286,31 +292,34 @@ canvas[data-scene]{cursor:pointer;-webkit-tap-highlight-color:transparent}   /* 
 :is(.btn,.small,.scen button,.chips button,.b-skill,.more,.b-code a):is(:focus-visible,:active){color:var(--fore);background-size:100% 100%;box-shadow:3px 3px 0 var(--edge);text-decoration:none}
 .scen button:is(:focus-visible,:active) small{color:inherit}
 :is(.btn,.small,.scen button,.chips button,.b-skill,.more,.b-code a):active{transform:translateY(2px);box-shadow:none}
-:is(.reach,.email,.status,.card-text p,.wu p,.wu li,.b-where) a:not(.btn){background:linear-gradient(var(--accent),var(--accent)) 0 100%/100% 0 no-repeat;transition:background-size .16s steps(4),color .1s}
-:is(.reach,.email,.status,.card-text p,.wu p,.wu li,.b-where) a:not(.btn):is(:focus-visible,:active){--bg:var(--accent);color:var(--on);background-size:100% 100%;box-shadow:0 0 0 4px var(--accent);text-decoration:none}
+:is(.email,.status,.card-text p,.wu p,.wu li,.b-where) a:not(.btn){background:linear-gradient(var(--accent),var(--accent)) 0 100%/100% 0 no-repeat;transition:background-size .16s steps(4),color .1s}
+:is(.email,.status,.card-text p,.wu p,.wu li,.b-where) a:not(.btn):is(:focus-visible,:active){--bg:var(--accent);color:var(--on);background-size:100% 100%;box-shadow:0 0 0 4px var(--accent);text-decoration:none}
 @media(hover:hover){
   :is(.btn,.small,.scen button,.chips button,.b-skill,.more,.b-code a,:is(.stack,.b-chips) span):hover{color:var(--fore);background-size:100% 100%;text-decoration:none}
   :is(.btn,.small,.scen button,.chips button,.b-skill,.more,.b-code a,:is(.stack,.b-chips) span):hover:not(:active){box-shadow:3px 3px 0 var(--edge)}
   .scen button:hover small{color:inherit}
-  :is(.reach,.email,.status,.card-text p,.wu p,.wu li,.b-where) a:not(.btn):hover{--bg:var(--accent);color:var(--on);background-size:100% 100%;box-shadow:0 0 0 4px var(--accent);text-decoration:none}
+  :is(.email,.status,.card-text p,.wu p,.wu li,.b-where) a:not(.btn):hover{--bg:var(--accent);color:var(--on);background-size:100% 100%;box-shadow:0 0 0 4px var(--accent);text-decoration:none}
 }
 /* the card you point at goes darker (lighter at night, on black) and its neighbours dim; theme.js moves .hot around */
 :where(.card,.fact,.node,.path li,.pics>.scene,.status dl>div,.vault li,.b-stats li,.b-entry,.b-skills>div,#badgeList li,.bits li,.cols>*,.next li,.plan>li),:where(.card,.node,.pics,.cols) canvas{transition:background-color .2s,border-color .2s,box-shadow .2s,filter .2s,opacity .2s,transform .3s}
 .hot.hot{background-color:var(--hot)}
-.hot:is(.card,.node,.scene,.plan>li,.bits li,#badgeList li){border-color:var(--accent)}
+.hot:is(.card,.node,.scene,.skills li,.plan>li,.bits li,#badgeList li){border-color:var(--accent)}
 .hot:is(.fact,.b-stats li,.cols>*){box-shadow:0 0 0 10px var(--hot)}
 @media screen{.path .hot.hot{background:var(--state)}.path .hot,.path .hot b{color:var(--fore)}}
-.hot:is(.status dl>div,.b-entry,.b-skills>div,.skills li,.next li){box-shadow:-10px 0 0 var(--hot),10px 0 0 var(--hot)}
+.hot:is(.status dl>div,.b-entry,.b-skills>div,.next li){box-shadow:-10px 0 0 var(--hot),10px 0 0 var(--hot)}
 .hot :is(h3,ul){background:none;box-shadow:none}
 :has(>.hot):not(.pipe)>:not(.hot,h2,p),.pipe:has(.hot) .node:not(.hot){filter:opacity(.88)}
 :has(>.hot)>:not(.hot) canvas,.pipe:has(.hot) .node:not(.hot) canvas{opacity:.45}
 
+/* the menu: ten links in one row, then in a row of their own that scrolls sideways */
+@media(max-width:1160px){.nav a{padding-inline:9px}}
+@media(max-width:1115px){
+  html{scroll-padding-top:120px}
+  .top .wrap{flex-wrap:wrap;padding-top:8px}.nav{order:3;width:100%;overflow-x:auto;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav a{padding-inline:11px}.nav a:first-child{margin-left:-11px}
+}
 @media(max-width:1000px){
   .path li b{font-size:24px}
   .hero{min-height:680px}.doors{gap:18px}.doors .btn{padding:0 14px}
-  html{scroll-padding-top:120px}
-  /* the header takes two rows, and the links scroll sideways */
-  .top .wrap{flex-wrap:wrap;padding-top:8px}.nav{order:3;width:100%;overflow-x:auto;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav a:first-child{margin-left:-11px}
   .ids-top{grid-template-columns:minmax(0,1fr);gap:20px}.log{height:270px;min-height:0}
   .pipe{grid-template-columns:minmax(0,1fr)}
   .node{display:grid;grid-template-columns:148px minmax(0,1fr);align-items:center}.node canvas,.det canvas{height:112px}.node b::after{display:block}
@@ -320,25 +329,25 @@ canvas[data-scene]{cursor:pointer;-webkit-tap-highlight-color:transparent}   /* 
 @media(max-width:900px){
   .hero{display:flex;flex-direction:column-reverse;height:auto;max-height:none;min-height:0}.view{height:min(72vw,430px)}.words{align-self:stretch;padding:22px 24px 36px}
   .deck .wrap,.ids-foot,.guard,.contact{grid-template-columns:minmax(0,1fr)}
-  .contact{gap:32px}
+  .contact{gap:24px}.pics{--n:3}
   .vault{border-right:0;border-bottom:2px solid var(--line)}.vault canvas{flex:none;height:250px}
   .path{grid-template-columns:minmax(0,1fr);gap:12px}#path canvas{height:260px}.path{padding:0}.path::before,.path::after{display:none}
 }
 @media(max-width:640px){
   .wrap{padding-inline:20px}.toc{margin-inline:-20px;padding-inline:9px}.words{padding-inline:20px}.sec{padding-block:60px}
-  .doors{gap:12px}.doors .scene{max-width:none}.reach{gap:0 16px}
+  .doors{gap:12px}.doors .scene{max-width:none}
   .scen button{flex:1 1 100%}
   .cards{grid-template-columns:minmax(0,1fr)}.card.wide canvas{height:220px}.card canvas{height:180px}.card-text{padding:18px 18px 10px}
-  .chips button,.b-skill{min-height:44px}.log{font-size:14px}.chat-log{height:380px}.pics{grid-template-columns:minmax(0,1fr)}.contact canvas{height:210px}
+  .chips button,.b-skill{min-height:44px}.log{font-size:14px}.chat-log{height:380px}.pics{--n:2;--gap:12px}.pics canvas{height:156px}
   #badgeList{grid-template-columns:minmax(0,1fr)}
   .brief>.wrap{margin-top:0;padding:28px 20px;border-width:0 0 2px;border-radius:0}
   .b-head{grid-template-columns:minmax(0,1fr) 104px;gap:16px}.b-head canvas{height:130px}.b-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.b-skills div{grid-template-columns:minmax(0,1fr)}
 }
-@media(max-width:360px){.doors .ar{display:none}}   /* two cards side by side leave no room for the arrow */
+@media(max-width:360px){:is(.doors,.pics) .ar{display:none}}   /* two cards side by side leave no room for the arrow */
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}html{scroll-behavior:auto}:is(button,.btn):active{transform:none!important}}
 @media print{
   *{filter:none!important}.hot{background:none!important;box-shadow:none!important}
-  :root,:root[data-theme]{color-scheme:light;--bg:#fff;--card:#fff;--ink:#111;--soft:#333;--line:#ccc;--accent:#23694f;--tint:#fff}
-  .b-top,.b-hint,.b-links,.b-back,.b-code,.b-head canvas,#toast,.rail,.toc,.is-brief .foot{display:none!important}.b-head{display:block}.b-mail{display:block;margin:0}.brief{padding:0}.brief>.wrap{margin:0 auto;padding:0 24px;border:0}.b-entry{opacity:1!important;box-shadow:none!important;break-inside:avoid}.b-skill{border:0;padding:0;min-height:0}.b-skill:not(:last-child)::after{content:","}.b-skill[aria-pressed=true]{color:#111;background:none}
+  :root,:root[data-theme]{color-scheme:light;--bg:#fff;--card:#fff;--ink:#111;--soft:#333;--line:#ccc;--accent:#23694f;--tint:#fff;--lift:none}
+  .b-top,.b-hint,.b-links,.b-code,.b-head canvas,#toast,.rail,.toc,.is-brief .foot{display:none!important}.b-head{display:block}.b-mail{display:block;margin:0}.brief{padding:0}.brief>.wrap{margin:0 auto;padding:0 24px;border:0}.b-entry{opacity:1!important;box-shadow:none!important;break-inside:avoid}.b-skill{border:0;padding:0;min-height:0}.b-skill:not(:last-child)::after{content:","}.b-skill[aria-pressed=true]{color:#111;background:none}
   body,.is-brief body{background:none}body{font-size:13px;line-height:1.45}.b-entry li,.b-where,.b-date,.b-skill,.b-chips span,.b-meta,.b-source,.b-langs,.b-stats{font-size:12px}.b-sec{margin-top:14px}.brief h1{font-size:44px}.brief h2{font-size:26px;padding-bottom:4px}.brief h3{font-size:21px}.b-stats b{font-size:32px}.b-entry{padding:8px 0 2px}.b-skills{gap:4px}.brief ul:not(.b-stats){margin:3px 0 5px}.b-entry li{margin-bottom:2px}
 }

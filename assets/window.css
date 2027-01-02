@@ -1,6 +1,6 @@
 /* the locked page at /window/ */
 .window{max-width:1000px;padding-block:56px 88px}
-.tools a{display:inline-flex;align-items:center;min-height:44px;padding:0 9px;border-radius:6px;color:var(--ink);font-size:15px;font-weight:500;text-decoration:none;white-space:nowrap}.tools a:hover{background:var(--tint)}
+.tools a{display:inline-flex;align-items:center;min-height:44px;padding:0 9px;border-radius:6px;color:var(--ink);font-size:15px;font-weight:500;text-decoration:none;white-space:nowrap}
 @media(min-width:1100px){.window{margin-left:max(176px,calc((100% - 1000px)/2))}}   /* room for the marker */
 .window h1{font-size:clamp(48px,6vw,72px);outline:0}.window h2{font-size:clamp(36px,4vw,48px);margin-bottom:16px}.window h3{font-size:30px;margin-bottom:10px}
 .window .sec-head p{margin-top:14px}.window section{margin-top:64px}.window section>p{max-width:66ch;margin:0 0 20px;color:var(--soft)}

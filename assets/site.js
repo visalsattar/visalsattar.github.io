@@ -13,7 +13,7 @@ const CMDS = {
   help: () => [["h","commands:"],"  whoami     who I am","  projects   what I've built","  certs      certifications","  path       where I'm headed","  contact    how to reach me","  guard      try to trick the AI guard","  clear      clear the screen"],
   whoami: () => ["Visal Sattar. CS graduate (BS, 2026), Peshawar.","I build network security tools and test where they break.","Looking for an entry-level security role.","Working toward offensive security and AI red teaming."],
   projects: () => [["h","[1] AI-based intrusion detection"],"    live capture, Random Forest + Autoencoder, 99.50% F1 (DDoS)",["h","[2] Zehn Academy"],"    free learning site, 130+ courses",["h","[3] Underwater trash detection"],"    YOLOv8s segmentation, 0.712 box mAP@50",["h","[4] Small projects"],"    phishing triage, Caesar cipher cracker, password checker","scroll down to run the IDS demo."],
-  certs: () => ["Google Cybersecurity Professional Certificate  [done, May 2026]","CompTIA Security+                             [in progress, early 2027]"],
+  certs: () => ["Google Cybersecurity Professional Certificate  [done, May 2026]","CompTIA Security+                             [in progress]"],
   path: () => steps.map((li, i) => li.querySelector("b").textContent + (i < step - 1 ? "  [done]" : i === step - 1 ? "  [ongoing]" : "")),
   contact: () => ["email     visalsattar.dev@gmail.com","github    github.com/visalsattar","linkedin  linkedin.com/in/visalsattar","x         x.com/visalsattardev"],
   ls: a => a === "-a" || a === "-la" ? ["about.txt  projects/  writeups/  .flag.b64"] : ["about.txt  projects/  writeups/"],

@@ -121,10 +121,10 @@ My plan from here to an offensive security role: foundations, web hacking, certi
 
 ### <img src="./assets/readme/heading-certificates.svg" height="34" alt="Certificates" />
 
-<a href="https://visalsattar.github.io/#education"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/readme/certificates-still.webp" /><img src="./assets/readme/certificates.webp" width="100%" alt="Pixel art: a framed certificate beside an open book" /></picture></a>
+<a href="https://visalsattar.github.io/#certificates"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/readme/certificates-still.webp" /><img src="./assets/readme/certificates.webp" width="100%" alt="Pixel art: a framed certificate beside an open book" /></picture></a>
 
 - **Google Cybersecurity Professional Certificate**, completed May 2026 · [Verify →](https://www.credly.com/go/uoRYycZS)
-- **CompTIA Security+ (SY0-701)**, in progress, exam planned for early 2027
+- **CompTIA Security+ (SY0-701)**, in progress
 
 ### <img src="./assets/readme/heading-skills.svg" height="34" alt="Skills" />
 
