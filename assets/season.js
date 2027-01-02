@@ -1,5 +1,5 @@
-/* What the window shows today: a place in the world, its usual weather for the month, its season, and the day itself
-   when it is a special one. It is worked out from the date in Pakistan, so nothing is fetched and everybody sees the same day.
+/* What the telescope on the roof and the window page show today: a place in the world, its usual weather for the month, its season, and the day itself
+   when it is a special one. home is the weather over the roof itself, in Peshawar. It is worked out from the date in Pakistan, so nothing is fetched and everybody sees the same day.
    Add ?day=2027-03-12 to the address to look at another day. */
 const SEASON = (() => {
 const hash = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -52,8 +52,8 @@ const WORDS = { s: "clear", c: "cloudy", r: "rainy", m: "misty", w: "snowy" }, L
 function on(iso) {
   const n = Math.round(Date.parse(iso) / 864e5), month = +iso.slice(5, 7) - 1, friday = (n + 4) % 7 === 5, event = LUNAR(...moonDay(n)) || SOLAR[iso.slice(5)] || null;
   const name = event?.at || (friday || event?.moon || event?.sheep ? MOSQUES[(friday ? Math.floor(n / 7) : n) % MOSQUES.length] : PLACES[n * 5 % PLACES.length].name), place = PLACES.find(p => p.name === name);
-  const may = place.climate.split(" ")[month], weather = may[Math.floor(hash(n, 7) * may.length)], season = ["winter", "spring", "summer", "autumn"][Math.floor(((month + (place.half === "s" ? 7 : 1)) % 12) / 3)];
-  return { iso, place, weather, season, event, falls: place.half ? season : "", lights: event?.lights || LIGHTS[season], words: `${name}, ${WORDS[weather]}, ${season}${event ? ". " + event.name : friday ? ". Jumu'ah" : ""}` };
+  const skyOver = p => { const may = p.climate.split(" ")[month]; return may[Math.floor(hash(n, 7) * may.length)]; }, weather = skyOver(place), season = ["winter", "spring", "summer", "autumn"][Math.floor(((month + (place.half === "s" ? 7 : 1)) % 12) / 3)];
+  return { iso, place, weather, home: skyOver(PLACES[0]), season, event, falls: place.half ? season : "", lights: event?.lights || LIGHTS[season], words: `${name}, ${WORDS[weather]}, ${season}${event ? ". " + event.name : friday ? ". Jumu'ah" : ""}` };
 }
 const asked = typeof location === "object" && new URLSearchParams(location.search).get("day");
 const today = on(asked && !isNaN(Date.parse(asked)) && /^\d{4}-\d\d-\d\d$/.test(asked) ? asked : new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10));
@@ -69,8 +69,8 @@ const lights = (b, x, y, w, t, night, tall = 0) => {
 const flag = (b, x, y, t) => { if (!today.event?.flag) return; b(x, y - 11, 1, 11, "#c9d0d2"); for (let i = 0; i < 11; i++) { const q = Math.round(Math.sin(t * 4 - i * .7) * .6); b(x + 1 + i, y - 11 + q, 1, 7, i < 3 ? "#f4f1e4" : "#1f7a4d"); if (i === 6 || i === 7) b(x + 1 + i, y - 9 + q + (i === 7), 1, i === 6 ? 3 : 1, "#f4f1e4"); } };
 const LANTERN = ["..g..", ".ggg.", "gyyyg", "gyoyg", "gyyyg", ".ggg.", "..g.."], SHEEP = ["..wwwwww...", ".wwwwwwwwkk", "wwwwwwwwwkk", "wwwwwwwww..", ".wwwwwwww..", "..k.k.k.k..", "..k.k.k.k.."], INK = { g: "#c79a3c", y: "#ffdf8a", o: "#fff6d5", w: "#f4f1e4", k: "#4a4038" };
 const art = (b, rows, x, y) => rows.forEach((row, j) => [...row].forEach((c, i) => INK[c] && b(x + i, y + j, 1, 1, INK[c])));
-function air(b, w, h, t, night) {
-  const { weather, event, falls } = today, many = w * h / 4000;
+function air(b, w, h, t, night, { weather, event, falls } = today) {
+  const many = w * h / 4000;
   if (event?.stars) for (let i = 0; i < 26 * many; i++) b(hash(i, 21) * w, hash(i, 22) * h * .55, 1, 1, "#fff3c4", night * (Math.sin(t + i * 2) > 0 ? .9 : .4));
   if (weather !== "s") b(0, 0, w, h, night > .5 ? "#1a2336" : "#8796a3", weather === "c" || weather === "w" ? .16 : .26);
   if (weather === "c" || weather === "r" || weather === "w") for (let i = 0; i < w / 22; i++) { const x = (hash(i, 31) * w + i * 22 + t * 1.2) % (w + 34) - 30, y = 1 + hash(i, 32) * h * .16, c = night > .5 ? "#46536e" : weather === "r" ? "#9fb0bc" : "#e6edf0"; b(x + 5, y, 16, 3, c, .9); b(x, y + 3, 28, 4, c, .9); }

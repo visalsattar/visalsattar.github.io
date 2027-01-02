@@ -31,7 +31,7 @@ const badge = page => page.querySelectorAll("section h2").forEach(h => { const s
 const make = (tag, props = {}, ...kids) => { const el = Object.assign(document.createElement(tag), props); el.append(...kids); return el; };
 // the plan: every line gets a box. A tick is kept on this device at once; "Save for everyone" hands it to GitHub, where only the owner's save counts (see plan.js)
 const plan = list => {
-  const MINE = "plan-mine", steps = [...list.children].map(li => ({ li, head: li.querySelector("span"), dates: li.querySelector("span").textContent, boxes: [...li.querySelectorAll("ul li")].map(row => {
+  const MINE = PLAN.MINE, steps = [...list.children].map(li => ({ li, head: li.querySelector("span"), dates: li.querySelector("span").textContent, boxes: [...li.querySelectorAll("ul li")].map(row => {
     const box = make("input", { type: "checkbox", checked: row.classList.contains("ok") }); row.querySelector(".sr-only")?.remove(); row.className = ""; const label = make("label", {}, box, make("span", {}, ...row.childNodes)); row.append(label); return box; }) }));
   const boxes = steps.flatMap(s => s.boxes), ticks = () => steps.map(s => s.boxes.map(b => +b.checked).join("")).join("."), first = ticks(), shape = t => t.replace(/1/g, "0");
   const fits = p => p && shape(p.ticks) === shape(first), show = t => { const v = t.replace(/\./g, ""); boxes.forEach((b, i) => { b.checked = v[i] === "1"; }); };   // an old save for a plan with other lines is left out
@@ -40,7 +40,7 @@ const plan = list => {
   let saved = PLAN.known(), away = false, timer = 0, offline = false;
   const base = () => fits(saved) ? saved.ticks : first;
   const draw = () => {
-    const now = ticks(), open = steps.findIndex(s => s.boxes.some(b => !b.checked)), step = open < 0 ? 7 : open + 1, dirty = now !== base();
+    const now = ticks(), { step } = PLAN.where(now), dirty = now !== base();
     steps.forEach((s, i) => { const n = i + 1 < step ? "Done" : i + 1 === step ? "I am here" : ""; s.li.classList.toggle("done", n === "Done"); s.li.classList.toggle("now", n === "I am here"); s.head.textContent = [n, s.dates].filter(Boolean).join(" · "); });
     save.href = PLAN.link({ step, ticks: now }); save.hidden = undo.hidden = !dirty;
     info.textContent = dirty ? away ? "Waiting for GitHub. Press Create there, then come back here." : "Kept on this device only, for now." : offline ? "GitHub did not answer, so these are the last ticks this device knows." : away ? "Saved. Everyone sees these ticks now." : "Everyone sees these ticks.";

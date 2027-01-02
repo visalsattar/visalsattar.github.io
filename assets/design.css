@@ -84,4 +84,4 @@
   .bench .scen{flex-wrap:wrap}#projects .cards{gap:52px}#writeups .card{padding:22px 0}#writeups .card-text{padding:18px 0 0}
   .fact{grid-template-columns:116px minmax(0,1fr);gap:14px}.fact .n{font-size:44px}
 }
-@media(min-width:361px) and (max-width:389px){.doors .pic span{padding-inline:2px;font-size:20px}}
+@media(max-width:389px){.doors .pic span{padding-inline:2px;font-size:20px}}

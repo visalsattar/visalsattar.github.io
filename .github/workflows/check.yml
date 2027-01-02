@@ -12,3 +12,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: python3 tests/check.py
       - run: node tests/season.mjs
+      - run: node tests/plan.mjs
