@@ -36,7 +36,7 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .card,.term,.log,.guard{background:var(--card);border:2px solid var(--line);border-radius:8px}
 /* text that sits straight on the wallpaper gets a clear patch with soft edges, so it stays easy to read */
-.words,.status,.sec-head,.facts,.ids-foot,.path,.contact p,.email,.wu section,.foot .wrap{background:var(--bg);box-shadow:0 0 12px 10px var(--bg)}.sec-head{width:fit-content}
+.words,.status,.sec-head,.facts,.ids-foot,.path,.contact p,.email,.reach,.wu section,.foot .wrap{background:var(--bg);box-shadow:0 0 12px 10px var(--bg)}.sec-head{width:fit-content}
 
 /* buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;font:24px/1 var(--head);text-decoration:none;color:var(--on);background-color:var(--accent);border:2px solid var(--accent);border-radius:6px;cursor:pointer}
@@ -85,8 +85,8 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 .hero h1{font-size:clamp(60px,6.6vw,96px);line-height:.86;outline:0}
 .job{font:clamp(26px,2.3vw,32px)/1.08 var(--head);color:var(--accent);margin:14px 0 18px;max-width:34ch}
 .words p:not(.job){margin:0 0 14px;max-width:47ch;color:var(--soft)}.words b{color:var(--ink);font-weight:600}
-.doors{display:flex;align-items:center;gap:32px;margin-top:22px}.doors>div:first-child{flex:0 1 230px}.doors .scene{flex:0 0 200px}.doors canvas{height:156px}
-.reach{display:grid;grid-template-columns:repeat(2,max-content);gap:0 22px;margin-top:14px}.reach svg{width:12px;height:12px;margin-right:6px}.reach a{display:inline-flex;align-items:center;min-height:44px;font:22px/1 var(--head)}
+.doors{display:flex;align-items:center;gap:32px;margin-top:22px}.doors .scene{flex:0 0 200px}.doors canvas{height:156px}
+.reach{display:flex;flex-wrap:wrap;gap:0 22px}.reach svg{width:12px;height:12px;margin-right:6px}.reach a{display:inline-flex;align-items:center;min-height:44px;font:22px/1 var(--head)}
 .view{position:relative;min-width:0;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}.view canvas,.view img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
 .view.opening{opacity:.35}
 #windowBtn{position:absolute;padding:0;background:none;border:0;cursor:pointer;touch-action:inherit}
@@ -191,7 +191,6 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 .path li{counter-increment:step}.path li::before{content:"Step " counter(step);display:block;font-weight:600;font-size:14px}.path .goal::before{content:"Goal"}.path .done::before{content:"Done";color:var(--accent)}.path .now::before{content:"Step " counter(step) ": I am here";color:var(--accent)}.path .now~li b{color:var(--soft)}
 .contact{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:48px}.contact canvas{height:270px}.contact p{margin:0 0 24px;color:var(--soft)}
 .email{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-bottom:18px;font-weight:600}.email a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
-.links{display:flex;gap:12px;flex-wrap:wrap}
 .short{min-height:calc(100svh - 152px)}   /* 404: keeps the footer at the bottom of the window */
 .foot{position:relative;padding-block:28px;border-top:3px solid var(--line);font-size:15px;color:var(--soft)}
 /* pots, books and two cats sit on the footer line */
@@ -317,15 +316,15 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 }
 @media(max-width:640px){
   .wrap{padding-inline:20px}.toc{margin-inline:-20px;padding-inline:9px}.words{padding-inline:20px}.sec{padding-block:60px}
-  .doors{gap:14px}.doors>div:first-child{flex:1 0 auto}.doors .scene{flex:0 1 168px;min-width:0}.doors .btn{padding:0 14px}.reach{gap:0 16px}
+  .doors{gap:14px}.doors .scene{flex:0 1 168px;min-width:0;margin-left:auto}.doors .btn{flex:none;padding:0 14px}.reach{gap:0 16px}
   .scen button{flex:1 1 100%}
   .cards{grid-template-columns:minmax(0,1fr)}.card.wide canvas{height:220px}.card canvas{height:180px}.card-text{padding:18px 18px 10px}
   .chips button,.b-skill{min-height:44px}.log{font-size:14px}.chat-log{height:380px}.pics{grid-template-columns:minmax(0,1fr)}.contact canvas{height:210px}
-  #badgeList{grid-template-columns:minmax(0,1fr)}.links .btn{flex:1 1 auto}
+  #badgeList{grid-template-columns:minmax(0,1fr)}
   .brief>.wrap{margin-top:0;padding:28px 20px;border-width:0 0 2px;border-radius:0}
   .b-head{grid-template-columns:minmax(0,1fr) 104px;gap:16px}.b-head canvas{height:130px}.b-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.b-skills div{grid-template-columns:minmax(0,1fr)}
 }
-@media(max-width:360px){.doors{flex-direction:column;align-items:stretch}.doors .scene{flex:none}}
+@media(max-width:360px){.doors{flex-direction:column;align-items:stretch}.doors .scene{flex:none;margin:0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}html{scroll-behavior:auto}:is(button,.btn):active{transform:none!important}}
 @media print{
   *{filter:none!important}.hot{background:none!important;box-shadow:none!important}
