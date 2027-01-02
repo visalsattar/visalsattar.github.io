@@ -379,6 +379,12 @@ const ART = {
     const k = s.hot ? 4 : Math.floor(t * .9) % 7; for (let i = 0; i < 4; i++) { const y = F - 33 + i * 6; r(c + 6, y, 4, 4, i < k ? "leaf" : "paperS"); if (i < k) { r(c + 7, y + 2, 1, 1, "paper"); r(c + 8, y + 1, 1, 1, "paper"); } r(c + 12, y + 1, [11, 8, 10, 7][i], 1, "metal"); }
     person(c - 24, F + 4, 1, { step: 0, cup: s.hot ? .6 : 0, bob: Math.floor(t * 1.2) % 2, blink: t % 3.7 < .14 });
   } },
+  // the work: me at the desk, with the detection system on the screen. It finds something now and then, and when you point at it
+  work: { min: [64, 46], bg() { indoor(); table(c - 14, 45, 16); r(c - 11, F - 13, 9, 1, "metalL"); r(c + 12, F - 15, 7, 3, "metal"); r(c, F - 37, 31, 22, "dark"); r(c + 2, F - 35, 27, 18, SB); r(c + 4, F - 33, 10, 1, ST); for (const y of [29, 24, 19]) r(c + 4, F - y, 23, 1, SL); }, fg(t, s) {
+    const bad = s.hot || t % 9 > 6, n = Math.floor(t * 3);
+    for (let i = 0; i < 12; i++) { const hit = bad && i > 7 && i < 11, h = hit ? 10 + (n + i) % 3 : 2 + Math.floor(hash(n + i) * 6); r(c + 4 + i * 2, F - 18 - h, 1, h, hit ? BAD : i % 2 ? OK : OK2); } r(c + 23, F - 34, 4, 2, bad ? BAD : OK);
+    person(c - 30, F + 4, 1, { sit: 1, type: !s.hot && t % 6 > 4.6 ? 0 : Math.floor(t * 8) % 2, blink: t % 3.7 < .14 });
+  } },
   // writeup 1: three machines push a flood through the firewall, and the web server cannot keep up
   flood: { min: [116, 80], bg() {
     indoor(); for (const y of [54, 34, 14]) { r(c - 57, F - y + 12, 26, 2, "woodL"); r(c - 57, F - y + 14, 26, 1, "woodD"); r(c - 53, F - y, 18, 11, "dark"); r(c - 55, F - y + 11, 22, 1, "metalL"); }
