@@ -72,14 +72,10 @@
 @media(max-width:640px){.skills{grid-template-columns:minmax(0,1fr)}#skills canvas{height:210px}#education .cards{gap:52px}}
 .contact .email a{font:clamp(28px,2.9vw,40px)/1.1 var(--head)}
 .contact p{color:var(--ink);font-size:18px}
-.contact .links{gap:10px}.contact .links .btn{padding-inline:12px}   /* three in one row, on phones too */
 
 /* 8. fewer effects at once: what you point at darkens and the rest dims, and that is all */
-@supports(animation-timeline:view()){@media screen and (prefers-reduced-motion:no-preference){.card{animation:none}}}
-.card::after{content:none!important}
-.card.card:hover{transform:none;box-shadow:none}
+.card{position:relative}   /* the edge of a card you point at lies over the card before it */
 #experience .hot.hot,#education .hot.hot,#projects .hot.hot,#writeups .hot.hot{background-color:var(--hot);box-shadow:0 0 0 14px var(--hot);border-color:transparent;overflow:visible}
-.btn{translate:none!important}
 .btn,.small,.scen button,.chips button{transition-timing-function:cubic-bezier(.23,1,.32,1)}
 
 @media(max-width:1000px){#ids .ids-top{grid-template-columns:minmax(0,1fr)}#ids .node canvas,#ids .det canvas{height:112px}}
@@ -87,6 +83,5 @@
 @media(max-width:640px){
   .bench .scen{flex-wrap:wrap}#projects .cards{gap:52px}#writeups .card{padding:22px 0}#writeups .card-text{padding:18px 0 0}
   .fact{grid-template-columns:116px minmax(0,1fr);gap:14px}.fact .n{font-size:44px}
-  .contact .links{gap:8px}.contact .links .btn{padding-inline:8px}
 }
 @media(min-width:361px) and (max-width:389px){.doors .pic span{padding-inline:2px;font-size:20px}}

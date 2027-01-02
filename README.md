@@ -131,7 +131,7 @@ My plan from here to an offensive security role: foundations, web hacking, certi
 <a href="https://visalsattar.github.io/#skills"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./assets/readme/skills-still.webp" /><img src="./assets/readme/skills.webp" width="100%" alt="Pixel art: a laptop with lines of code and a red toolbox under a board of tools" /></picture></a>
 
 - **Security and networking:** network traffic analysis, intrusion detection, packet capture, TCP/IP, Scapy, Npcap, phishing email analysis
-- **Systems and tools:** Linux, Windows, PowerShell, Docker, Docker Compose, Git
+- **Systems and tools:** Linux, Windows, PowerShell, Wireshark, Docker, Docker Compose, Git
 - **Programming:** Python, SQL, JavaScript
 - **Machine learning:** scikit-learn, TensorFlow/Keras, Random Forest, Autoencoder, CNN, YOLOv8, PyTorch
 - **Backend and web:** Flask, Redis Streams, Socket.IO, React, HTML, CSS, Bootstrap, database design
@@ -154,7 +154,7 @@ There are two flags on the site. If you find one, email it to me.
 Plain HTML, CSS and JavaScript with no framework and no build step. GitHub Pages serves the files as they are.
 
 - The scenes are drawn in code on canvas, so day and night share one drawing. They pause off screen and stay still when the visitor asks for reduced motion.
-- Fonts are self-hosted. The only outside request is to the GitHub API, for the saved step of the quest map.
+- Fonts are self-hosted. There are two outside requests: to the GitHub API, for the saved step of the quest map, and, only once the window page is open, to a Supabase database that keeps its notes, already encrypted.
 - A Content Security Policy only allows resources from the site itself.
 
 <details>

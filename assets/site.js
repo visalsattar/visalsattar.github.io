@@ -8,6 +8,7 @@ const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // base64 of the flag; decoding it is the challenge
 const FLAG_B64 = "ZmxhZ3t2MXNhbF9zNHlzX2gzbGwwfQ==";
 const CMDS = {
+  __proto__: null,   // so that words like "constructor" are unknown commands too
   help: () => [["h","commands:"],"  whoami     who I am","  projects   what I've built","  certs      certifications","  path       where I'm headed","  contact    how to reach me","  guard      try to trick the AI guard","  clear      clear the screen"],
   whoami: () => ["Visal Sattar. CS graduate (BS, 2026), Peshawar.","I build network security tools and test where they break.","Looking for an entry-level security role.","Working toward offensive security and AI red teaming."],
   projects: () => [["h","[1] AI-based intrusion detection"],"    live capture, Random Forest + Autoencoder, 99.50% F1 (DDoS)",["h","[2] Zehn Academy"],"    free learning site, 130+ courses",["h","[3] Underwater trash detection"],"    YOLOv8s segmentation, 0.712 box mAP@50",["h","[4] Small projects"],"    phishing triage, Caesar cipher cracker, password checker","scroll down to run the IDS demo."],
@@ -33,10 +34,10 @@ function run(raw){
   const line = raw.trim();
   if (!line) return;
   const d = document.createElement("div"); d.className = "c"; d.textContent = line; out.appendChild(d);
-  const [cmd, arg] = line.split(/\s+/);
+  const [word, arg] = line.split(/\s+/), cmd = word.toLowerCase();
   if (cmd === "clear"){ out.textContent = ""; return; }
-  const f = CMDS[cmd.toLowerCase()];
-  print(f ? f(arg) : [["e",`${cmd}: command not found. type help`]]);
+  const f = CMDS[cmd];
+  print(f ? f(arg) : [["e",`${word}: command not found. type help`]]);
 }
 $("#termForm").addEventListener("submit", e => { e.preventDefault(); const i = $("#termIn"); if (i.value.trim()) found("term"); run(i.value); i.value = ""; });
 document.querySelectorAll(".chips button").forEach(b => b.addEventListener("click", () => { found("term"); run(b.dataset.cmd); }));

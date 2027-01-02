@@ -65,7 +65,7 @@ drawBadges();
 /* ---------- recruiter view: visalsattar.github.io/?brief opens it directly ---------- */
 const brief = $("#brief"), game = [$("#top"), $(".top")];
 function setBrief(on, push = true) {
-  brief.hidden = !on; game.forEach(e => e.hidden = on); root.classList.toggle("is-brief", on);
+  brief.hidden = !on; game.forEach(e => e.hidden = on); root.classList.toggle("is-brief", on); $(".skip").href = on ? "#b-main" : "#top";
   if (on) sound(false);
   if (push) { history.pushState(null, "", on ? "?brief" : "/"); scrollTo({ top: 0, behavior: "instant" }); const h = on ? brief.querySelector("h1") : $("#hero h1"); h.tabIndex = -1; h.focus({ preventScroll: true }); }
 }
@@ -124,7 +124,7 @@ inp.addEventListener("input", () => { inp.style.height = ""; inp.style.height = 
 $("#hintBtn").addEventListener("click", () => { if (lock < LOCKS.length) say("tip", LOCKS[lock].hint); });
 openLock(0);
 
-/* ---------- recruiter view: skill filter, section tabs, counting numbers, copy email, save as PDF ---------- */
+/* ---------- recruiter view: skill filter, section tabs, counting numbers, copy email ---------- */
 {
   const B = $("#brief"), entries = [...B.querySelectorAll(".b-entry[data-skills]")], skills = [...B.querySelectorAll(".b-skill")];
   const box = B.querySelector(".b-filter"), boxText = B.querySelector(".b-filter-text"), live = $("#bLive");
@@ -170,11 +170,9 @@ openLock(0);
     const step = now => { const u = Math.max(0, Math.min(1, (now - t0) / 1400)); el.textContent = (to * (1 - (1 - u) ** 3)).toFixed(dp) + rest; if (u < 1) requestAnimationFrame(step); }; step(0);
   })); document.querySelectorAll(".b-stats b,.fact .n").forEach(el => io.observe(el)); }
 
-  // copy email, and save the view as a PDF through the print dialog (prints as a plain white page)
+  // copy email
   $("#bCopy").addEventListener("click", async e => { const b = e.currentTarget;
     try { await navigator.clipboard.writeText("visalsattar.dev@gmail.com"); b.textContent = "Copied ✓"; } catch { b.textContent = "visalsattar.dev@gmail.com"; }
     setTimeout(() => b.textContent = "Copy email", 1800); });
-  // site.js declares its own global print() for the terminal, which replaces window.print, so call the browser's own
-  $("#bPrint").addEventListener("click", () => Window.prototype.print.call(window));
 }
 })();

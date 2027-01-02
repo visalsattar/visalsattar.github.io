@@ -485,15 +485,14 @@ document.querySelector("#windowBtn").title = "Today: " + SEASON.today.words; cv.
 document.querySelector("#windowBtn").addEventListener("click", () => {
   birds = reduce.matches ? clock - 2.5 : clock; if (reduce.matches) { still(); setTimeout(() => { birds = -9; still(); }, 3000); } dispatchEvent(new CustomEvent("found", { detail: "city" }));
 });
-// three quick taps anywhere on the room open the window page
+// three quick taps on the room open the window page. The window itself is a button with its own job, so it does not count
 const room = cv.parentElement; let taps = 0, tapped = 0;
 const tap = e => {
-  if (!e.isPrimary && e.type === "pointerup" || room.classList.contains("opening")) return;   // more taps while it opens would start the load again
+  if (!e.isPrimary || e.target.closest("#windowBtn") || room.classList.contains("opening")) return;   // more taps while it opens would start the load again
   taps = e.timeStamp - tapped < 1200 ? taps + 1 : 1; tapped = e.timeStamp;
   if (taps === 1) fetch("/window/").catch(() => {});   // gets the page ready, so the third tap opens it faster
   if (taps === 3) { room.classList.add("opening"); location.href = "/window/"; }
 };
 room.addEventListener("pointerup", tap);   // not click: phones drop some clicks when taps are fast
-room.addEventListener("click", e => { if (!e.detail) tap(e); });   // the keyboard
 addEventListener("pageshow", () => { taps = 0; room.classList.remove("opening"); });   // Back can bring this page back as it was
 })();

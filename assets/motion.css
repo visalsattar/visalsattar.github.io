@@ -1,34 +1,20 @@
-/* 1. Cards start dull and low, and get clear as they scroll up into view. Tied to the scroll, so it also runs backwards. */
-@supports(animation-timeline:view()){@media screen and (prefers-reduced-motion:no-preference){
-  .card{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 56%}
-  @keyframes rise{from{opacity:.4;translate:0 32px}}
-}}
-/* 2 and 3. With a mouse: a card lifts, and a stepped light follows the pointer. motion.js sets --mx and --my. */
-.card{position:relative}
-@media(hover:hover) and (prefers-reduced-motion:no-preference){
-  .card{transition:transform .2s,box-shadow .2s,border-color .15s,background-color .2s,filter .2s}
-  .card:has(a):hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:0 16px 32px color-mix(in srgb,var(--ink) 14%,transparent)}
-  .card::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .2s;
-    background:radial-gradient(circle at var(--mx,50%) var(--my,50%),#ffc62e2b 0 40px,#ffc62e1c 40px 80px,#ffc62e0f 80px 128px,#0000 128px)}
-  .card:hover::after{opacity:1}
-}
+/* 1. The light around the mouse, outside the pictures. scenes.js moves it. */
 .glow{position:fixed;left:0;top:0;z-index:30;width:156px;height:156px;pointer-events:none;visibility:hidden;mix-blend-mode:multiply}.glow.on{visibility:visible}[data-theme=dark] .glow{mix-blend-mode:normal;opacity:.6}
-/* 4. Buttons lean to the mouse. motion.js sets translate; the glide is in site.css with the fill. */
-/* 5. The line under the menu slides to the new section */
+/* 2. The line under the menu slides to the new section */
 .nav .ind{position:absolute;pointer-events:none;background:linear-gradient(var(--accent),var(--accent)) 0 100%/100% 3px no-repeat}
 .nav a.sl[aria-current]{border-color:transparent}
-/* 6. Day and night open as a circle from the button, in 14 steps */
+/* 3. Day and night open as a circle from the button, in 14 steps */
 ::view-transition{pointer-events:none}
 .turn *,.turn *::before,.turn *::after,.turn body{transition:none!important}
 .turn::view-transition-old(root){animation:none}
 .turn::view-transition-new(root){animation:open .45s steps(14);mix-blend-mode:normal}
 @keyframes open{from{clip-path:circle(0 at var(--sx) var(--sy))}to{clip-path:circle(150vmax at var(--sx) var(--sy))}}
-/* 7. Skeleton: a picture's place breathes until the picture is drawn over it */
+/* 4. Skeleton: a picture's place breathes until the picture is drawn over it */
 .card canvas{background:var(--tint);animation:breathe 1.2s steps(5) .15s 6 alternate}
 @keyframes breathe{to{background-color:var(--line)}}
 .wu img.wait{background:var(--tint);animation:breathe 1.2s steps(5) infinite alternate}
-/* 8. Arrows that move, and pixels that fly out of the Badges button */
+/* 5. Arrows that move, and pixels that fly out of the Badges button */
 .ar{display:inline-block;white-space:pre}
 .px1{position:fixed;z-index:50;width:8px;height:8px;margin:-4px;pointer-events:none}
-/* 9. Pages fade into each other */
+/* 6. Pages fade into each other */
 @media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
